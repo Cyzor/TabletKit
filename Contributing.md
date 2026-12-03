@@ -108,6 +108,7 @@ Problems with the MockTab app itself, like its settings window or installing it,
 - `Sources/TabletKit/Output/` builds the reports sent to tablets, such as LED colors and button labels.
 - `Sources/TabletKit/Smoothing/` holds the cursor and pressure filters.
 - `registry.json` copies the registry for scripts and other platforms. After you edit the registry, run `swift run registry-export` and commit the updated file. A test fails until you do.
+- `swift run registry-audit` lists the models whose control layout no other model shares, and the traits few models share, weakest evidence first. Code that only one model runs hides mistakes longest, so compare these rows with libwacom, the Linux driver, and captures first.
 
 ### File Headers
 

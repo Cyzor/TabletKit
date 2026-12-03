@@ -65,6 +65,11 @@ let package = Package(
             dependencies: ["TabletKit"],
             path: "Samples/registry-export"
         ),
+        .executableTarget(
+            name: "registry-audit",
+            dependencies: ["TabletKit"],
+            path: "Samples/registry-audit"
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
