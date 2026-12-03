@@ -1390,9 +1390,13 @@ extension WacomDeviceRegistry {
             confidence: .verified, activeWidthMM: 597, activeHeightMM: 336),
         .init(
             // Touch wiring and range: vendor model properties.
-            productID: 0x0325, name: "Wacom Cintiq Companion 2 (DTH-W1310)",  // ⚠ recognition-only (dims from kernel wacom_features_0x325)
+            // Keys: six ExpressKeys and a five-way rocker on report 0x11, in
+            // the kernel's order (CintiqPadLayout.companion2). The pen
+            // interface's descriptor (linuxwacom) declares 0x10 and 0x11 and
+            // no 0x0C.
+            productID: 0x0325, name: "Wacom Cintiq Companion 2 (DTH-W1310)",  // ⚠ no capture (dims from kernel wacom_features_0x325)
             format: .cintiqV1, maxX: 59552, maxY: 33848, maxPressure: 2047,
-            buttonCount: 4, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
+            buttonCount: 11, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             hasFingerTouch: true, maxTouchContacts: 10,
             touchMaxX: 2934, touchMaxY: 1650,  // 0x0326 descriptor (linuxwacom)
             isPenDisplay: true,

@@ -625,8 +625,8 @@ final class CintiqV1DecoderTests: XCTestCase {
     // MARK: - Report 0x11: 27QHD onboard panel buttons
     //
     // Literal bytes from a real DTH-2700 capture (2026-09-17). Byte[2] is the
-    // button bitmask; bytes 5/7/9 drift as an unrelated slow sensor and are
-    // deliberately not asserted.
+    // button bitmask; bytes 4-9 hold accelerometer axes and are deliberately
+    // not asserted.
 
     func testCintiqPadReportNoButtonsPressed() {
         var decoder = CintiqV1Decoder()
@@ -670,6 +670,42 @@ final class CintiqV1DecoderTests: XCTestCase {
         var state = CintiqV1Decoder.State()
         let bytes: [UInt8] = [0x11, 0x80]  // length 2, threshold is 3
         XCTAssertTrue(decode(bytes, decoder: &decoder, state: &state).isEmpty)
+    }
+
+    // MARK: - Report 0x11: Cintiq Companion 2 keys and rocker
+    //
+    // No capture exists. Bit positions follow the Linux driver's
+    // CINTIQ_COMPANION_2 branch, whose numbering libwacom's letters A–K
+    // share: A is the rocker's center, B–G the keys, H–K right, up, left,
+    // and down.
+
+    func testCompanion2ButtonsFollowKernelOrder() throws {
+        let bits: [(byte: Int, mask: UInt8, index: Int)] = [
+            (1, 0x01, 0), (1, 0x02, 1), (2, 0x01, 2), (2, 0x02, 3), (2, 0x04, 4), (2, 0x08, 5),
+            (1, 0x04, 6), (2, 0x10, 7), (2, 0x20, 8), (2, 0x40, 9), (2, 0x80, 10),
+        ]
+        for bit in bits {
+            var bytes: [UInt8] = [0x11, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+            bytes[bit.byte] = bit.mask
+            XCTAssertEqual(held(try registryPad(bytes, pid: 0x0325)), [bit.index],
+                           "byte \(bit.byte) mask 0x\(String(bit.mask, radix: 16))")
+        }
+    }
+
+    func testCompanion2ReportsEveryRegistryButton() throws {
+        let pad = try XCTUnwrap(try registryPad([0x11, 0, 0, 0, 0, 0, 0, 0, 0, 0], pid: 0x0325))
+        XCTAssertEqual(pad.buttons.count, WacomDeviceRegistry.spec(for: 0x0325)?.buttonCount)
+        XCTAssertEqual(held(pad), [])
+    }
+
+    // Its descriptor declares no 0x0C, so stray bytes there aren't keys.
+    func testCompanion2IgnoresReport0C() throws {
+        XCTAssertNil(try registryPad([0x0C, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF], pid: 0x0325))
+    }
+
+    // The 27QHD keeps its own 0x11 reading.
+    func test27QHDPanelKeysUnchangedByCompanion2Layout() throws {
+        XCTAssertEqual(held(try registryPad([0x11, 0x80, 0x02, 0, 0x04, 0x1E, 0, 0x04, 0xFF, 0x8C], pid: 0x032B)), [1])
     }
 
     // MARK: - In-range packets (status 0x20), DTH-2700 capture 2026-09-26

@@ -66,6 +66,7 @@ extension WacomEvidence {
         0x0325: [  // Wacom Cintiq Companion 2 (DTH-W1310)
             .penPosition: .init(.sourced, [.linuxKernel]),
             .pressure: .init(.sourced, [.linuxKernel]),
+            .tabletButtons: .init(.sourced, [.linuxKernel, .libwacom, .descriptorCorpus]),
         ],
         0x032A: [  // Cintiq 27QHD (DTK-2700)
             .penPosition: .init(.sourced, [.linuxKernel]),

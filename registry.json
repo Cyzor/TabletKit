@@ -2754,7 +2754,7 @@
     {
       "activeHeightMM" : 166,
       "activeWidthMM" : 294,
-      "buttonCount" : 4,
+      "buttonCount" : 11,
       "confidence" : "crossReferenced",
       "hasEraser" : true,
       "hasFingerTouch" : true,

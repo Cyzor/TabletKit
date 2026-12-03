@@ -126,7 +126,7 @@
 0x0333 inputs=1063 pen=46 tool=19 pad=367 dial=0 touch=0 device=15 digest=5b6d1247f80d2e4c  # Cintiq 13HD Touch (DTH-1300)
 0x032A inputs=1059 pen=40 tool=9 pad=301 dial=0 touch=0 device=0 digest=48bc0f8889afee6f  # Cintiq 27QHD (DTK-2700)
 0x032B inputs=1055 pen=93 tool=15 pad=316 dial=0 touch=0 device=2 digest=374b20801b3da17b  # Cintiq 27QHD Touch (DTH-2700)
-0x0325 inputs=1050 pen=187 tool=19 pad=206 dial=0 touch=0 device=0 digest=293f463db9815db2  # Wacom Cintiq Companion 2 (DTH-W1310)
+0x0325 inputs=1050 pen=141 tool=19 pad=240 dial=0 touch=0 device=0 digest=f8e3528302159934  # Wacom Cintiq Companion 2 (DTH-W1310)
 0x0326 inputs=1062 pen=120 tool=4 pad=328 dial=0 touch=0 device=0 digest=2ec4a0447907c19c  # Cintiq Companion 2 touch sensor (pairs 0x0325)
 0x0352 inputs=1058 pen=121 tool=29 pad=208 dial=0 touch=0 device=60 digest=d8b37d8c08539a63  # Cintiq Pro 32 (DTH-3220)
 0x034F inputs=1062 pen=235 tool=47 pad=276 dial=0 touch=0 device=108 digest=03bb5c1cba3166b2  # Wacom Cintiq Pro 13 (DTH-1320)

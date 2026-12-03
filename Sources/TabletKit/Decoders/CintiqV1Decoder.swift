@@ -9,16 +9,16 @@ import Foundation
 /// Handles the older Cintiqs (`.cintiqV1`): the 24HD (0x00F4, confirmed on
 /// hardware) and 24HD Touch (0x00F8), 22HD (0x00FA) and 22HD Touch
 /// (0x005B), 21UX (0x003F), 21UX2 (0x00CC), 20WSX (0x00C5), 12WX (0x00C6),
-/// DTK-2241 (0x0057) and DTH-2242 (0x0059), and the 27QHD (0x032A/0x032B).
-/// Touch models send touch on a separate interface, decoded by
-/// `Wacom24HDTDecoder`.
+/// DTK-2241 (0x0057) and DTH-2242 (0x0059), the 27QHD (0x032A/0x032B), and
+/// the Cintiq Companion 2 (0x0325). Touch models send touch on a separate
+/// interface, decoded by `Wacom24HDTDecoder`.
 ///
 /// **Reports:**
 ///   0x01 — tip switch (mouse-compatible collection)
 ///   0x02 — pen (10-byte IntuosV1 layout)
 ///   0x0C — express keys with rings or strips, in the layout
 ///          `CintiqPadLayout` picks
-///   0x11 — the 27QHD's panel buttons
+///   0x11 — the 27QHD's panel buttons, or the Companion 2's keys and rocker
 ///
 /// **Pen report type-nibble dispatch: `(status >> 1) & 0x0F`**
 ///   0x00–0x03: general pen packet (position, pressure, tilt, barrel buttons)
@@ -84,7 +84,8 @@ package struct CintiqV1Decoder: TabletReportDecoder {
             return decodeExpressKeys(report: report, spec: spec)
         }
         if id == 0x11 && report.count >= 3 {
-            return decodeCintiqPad(report: report)
+            return spec.cintiqPadLayout == .companion2
+                ? decodeCompanion2Pad(report: report) : decodeCintiqPad(report: report)
         }
         guard (id == 0x02 || id == 0x10) && report.count >= 10 else { return [] }
         return decodePen(
@@ -324,6 +325,7 @@ package struct CintiqV1Decoder: TabletReportDecoder {
 
         switch spec.cintiqPadLayout {
         case .standard, .panelKeys: break
+        case .companion2: return []  // Its descriptor declares no 0x0C; keys come on 0x11.
         case .byteSix:
             return [.aux(AuxButtons(buttons: (0..<8).map { (report[6] & (1 << $0)) != 0 }))]
         case .splitNibbles:
@@ -418,11 +420,25 @@ package struct CintiqV1Decoder: TabletReportDecoder {
     // MARK: - Report 0x11: 27QHD onboard panel buttons (`WACOM_REPORT_CINTIQPAD`)
     //
     // Byte[2] bits 0-2 are the three panel buttons (capture-confirmed).
-    // Bytes 5/7/9 drift slowly, unrelated to buttons (likely an ambient
-    // sensor) — left undecoded.
+    // Bytes 4-9 drift slowly, unrelated to buttons; the Linux driver reports
+    // them as three big-endian accelerometer axes. Left undecoded.
     private func decodeCintiqPad(report: HIDReport) -> [DecodeResult] {
         let mask = report[2]
         let buttons: [Bool] = (0..<3).map { bit in (mask & (1 << bit)) != 0 }
+        return [.aux(AuxButtons(buttons: buttons))]
+    }
+
+    // MARK: - Report 0x11: Cintiq Companion 2 keys and rocker
+
+    /// Eleven buttons in the Linux driver's order, which libwacom's letters
+    /// A–K follow: the rocker's center (byte 1 bit 0), six ExpressKeys
+    /// (byte 1 bit 1, byte 2 bits 0–3, byte 1 bit 2), then the rocker's
+    /// right, up, left, and down (byte 2 bits 4–7). The rocker has no ring,
+    /// so its center is an ordinary button.
+    private func decodeCompanion2Pad(report: HIDReport) -> [DecodeResult] {
+        let a = report[1], b = report[2]
+        let buttons: [Bool] = [a & 0x01, a & 0x02, b & 0x01, b & 0x02, b & 0x04, b & 0x08, a & 0x04,
+                               b & 0x10, b & 0x20, b & 0x40, b & 0x80].map { $0 != 0 }
         return [.aux(AuxButtons(buttons: buttons))]
     }
 
@@ -485,12 +501,15 @@ package enum CintiqPadLayout: Sendable, Equatable {
     case splitNibbles
     /// The DTK-2241 and DTH-2242: keys in byte 6 alone.
     case byteSix
+    /// The Cintiq Companion 2: keys and a five-way rocker on report 0x11.
+    case companion2
 
     package init(productID: Int) {
         switch productID {
         case 0x003F, 0x00C5, 0x00C6: self = .splitNibbles
         case 0x0057, 0x0059: self = .byteSix
         case 0x00FA, 0x005B: self = .panelKeys
+        case 0x0325: self = .companion2
         default: self = .standard
         }
     }
