@@ -13,7 +13,7 @@
 // don't exercise it. These tests lock in the dispatch, the genuine vs boundary
 // exit behavior, and the pen / mouse / aux sub-paths.
 import XCTest
-@testable import TabletKit
+@_spi(TabletKitInternals) @testable import TabletKit
 
 final class IntuosV2USBDecoderTests: XCTestCase {
 

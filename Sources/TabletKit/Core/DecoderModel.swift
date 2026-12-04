@@ -39,8 +39,9 @@ extension DecoderState {
 /// causes.
 package let proximityExitFrames = 3
 
-/// Settings for how decoders treat a pen at the edge of range.
-public enum EdgeOfRange {
+/// Settings for how decoders treat a pen at the edge of range. Set them
+/// before any tablet connects.
+@_spi(TabletKitInternals) public enum EdgeOfRange {
     /// USB IntuosV2 weak frames (status 0x40: sensed, not in range) that
     /// follow the pen's position before it counts as having left. The tablet
     /// sends these at the edge of range and while it switches between a
@@ -53,7 +54,7 @@ public enum EdgeOfRange {
     nonisolated(unsafe) public static var senseBandFollowFrames = 0
     /// Largest step, in tablet counts per frame, a weak frame may move the
     /// pen; a larger one keeps the previous position.
-    nonisolated(unsafe) public static var senseBandMaxStep = 1000
+    public static let senseBandMaxStep = 1000
 }
 
 /// One slot of a wireless receiver's pairing table. `serial` is the remote's

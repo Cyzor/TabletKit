@@ -81,7 +81,7 @@ public struct TabletPoint: Sendable {
     /// one. Separate from `mouseWheelDelta`, which is a relative ±1 step.
     public var airbrushWheel: Int? = nil
     /// A weak frame at the edge of range: sensed, not in range, its position
-    /// followed under ``EdgeOfRange/senseBandFollowFrames``. A tablet that
+    /// followed under `EdgeOfRange.senseBandFollowFrames`. A tablet that
     /// stops reporting after one has left; it sends no exit of its own.
     public var weakSignal: Bool = false
     /// A weak frame whose position jumped too far to trust, so the point
