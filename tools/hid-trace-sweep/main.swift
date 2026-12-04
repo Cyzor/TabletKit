@@ -7,7 +7,7 @@
 //
 // It reads hid-recorder files, the format of public recording collections
 // such as hid-tools' and bentiss/hid-devices, one trace per recorded device.
-// It also reads the JSON that `tools/hid_trace_parser.py --export-json PID`
+// It also reads the JSON that `tools/hid-trace-parser.py --export-json PID`
 // produces. Input is NOT vendored: no device data ships with this repo or
 // with TabletKit.
 //

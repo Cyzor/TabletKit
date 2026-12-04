@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""audit_registry.py — diff WacomDeviceRegistry against kernel wacom_features.
+"""audit-registry.py — diff WacomDeviceRegistry against kernel wacom_features.
 
 Reads:
   • TabletKit/Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift — our table
@@ -11,11 +11,11 @@ parser family are NOT checked — those need protocol-level judgement and
 are out of scope for this rote-comparison tool.
 
 Usage:
-    python3 tools/audit_registry.py                  # full audit
-    python3 tools/audit_registry.py --family X       # filter by name substring
-    python3 tools/audit_registry.py --only numeric   # show only maxX/Y/Pressure drift
-    python3 tools/audit_registry.py --only name      # show only name-string differences
-    python3 tools/audit_registry.py --only buttons   # show only buttonCount differences
+    python3 tools/audit-registry.py                  # full audit
+    python3 tools/audit-registry.py --family X       # filter by name substring
+    python3 tools/audit-registry.py --only numeric   # show only maxX/Y/Pressure drift
+    python3 tools/audit-registry.py --only name      # show only name-string differences
+    python3 tools/audit-registry.py --only buttons   # show only buttonCount differences
 """
 from __future__ import annotations
 import argparse
@@ -32,7 +32,7 @@ def parse_registry() -> dict[int, dict]:
 
     Collapses the shared parser's per-entry list to one row per PID, keeping
     the entry a device would actually resolve to.  Duplicate-PID detection is
-    audit_kernel_registry.py's job, not this rote field comparison's.
+    audit-kernel-registry.py's job, not this rote field comparison's.
     """
     rows: dict[int, dict] = {}
     for e in rl.parse_registry(REGISTRY):

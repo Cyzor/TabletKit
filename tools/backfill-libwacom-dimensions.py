@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""backfill_libwacom_dimensions.py — fill activeWidthMM/Height from libwacom
+"""backfill-libwacom-dimensions.py — fill activeWidthMM/Height from libwacom
 
 Reads every Wacom-branded `.tablet` file from a local libwacom checkout, builds
 a {PID → (widthMM, heightMM, modelName)} map, then walks
@@ -20,9 +20,9 @@ capture.  We therefore:
     libwacom-advertised rather than hand-measured.
 
 Usage:
-    python3 tools/backfill_libwacom_dimensions.py \\
+    python3 tools/backfill-libwacom-dimensions.py \\
         --libwacom-data /path/to/libwacom/data [--registry <path>]
-    python3 tools/backfill_libwacom_dimensions.py ... --dry-run   # preview only
+    python3 tools/backfill-libwacom-dimensions.py ... --dry-run   # preview only
 """
 
 from __future__ import annotations

@@ -746,7 +746,7 @@ final class IntuosV3DecoderTests: XCTestCase {
     // MARK: - 0x1A Bluetooth LE report (PTK-870, real captures)
     //
     // Bytes taken verbatim from raw sequential HID logs captured 2026-09-17
-    // via `tools/capture/hid_input_capture.c` against a real PTK-870 over
+    // via `tools/capture/hid-input-capture.c` against a real PTK-870 over
     // BLE (see IntuosV3Decoder.swift's decodeBLEReport doc comment for the
     // full field-confirmation methodology).
 

@@ -84,10 +84,10 @@ Two cautions:
 - **Many tablets, especially older Wacom models, describe their reports in private terms.** Every field sits on a vendor page (`usagePage` 65280, `0xFF00`, or higher) or uses codes nobody has documented, so nothing readable comes out. That's normal. Use the byte statistics above and the sources from Step 1 instead.
 - **A tablet's description can disagree with what it sends.** Many also offer a simple low-resolution pen mode with its own small ranges, and its `logicalMax` values look nothing like the real ones. Read the fields of the report the pen actually uses. When the descriptor and the Linux kernel disagree, trust the kernel.
 
-`tools/triage_discovery.py` does much of this for you. Unzip the file and run it on `summary.json`. It prints the tablet's details, its reports, how it compares with the kernel and OpenTabletDriver, and a draft registry entry to start from:
+`tools/triage-discovery.py` does much of this for you. Unzip the file and run it on `summary.json`. It prints the tablet's details, its reports, how it compares with the kernel and OpenTabletDriver, and a draft registry entry to start from:
 
 ```
-python3 tools/triage_discovery.py summary.json
+python3 tools/triage-discovery.py summary.json
 ```
 
 ## Step 4: Find a Neighbor in the Registry
@@ -143,7 +143,7 @@ swift test
 
 The tests confirm your entry didn't break anything else. They can't tell you whether a coordinate range is right.
 
-For a second opinion, `tools/verify_registry.py` and `tools/audit_registry.py` compare every registry entry with the Linux kernel and OpenTabletDriver and list where they disagree. They're plain Python and run by hand.
+For a second opinion, `tools/verify-registry.py` and `tools/audit-registry.py` compare every registry entry with the Linux kernel and OpenTabletDriver and list where they disagree. They're plain Python and run by hand.
 
 Then try it in MockTab. TabletKit is the `TabletKit/` folder inside a [MockTab](https://github.com/Cyzor/tablet-driver) checkout. Open `MockTab.xcodeproj` there, run the app, and plug in your tablet. Then check each of these:
 

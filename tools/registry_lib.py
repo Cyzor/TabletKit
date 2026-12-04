@@ -248,7 +248,7 @@ def find_otd_configs(base: Path | str) -> list[str]:
     OTD nests configurations one directory per vendor (Configurations/Wacom/…).
     A non-recursive glob here returns nothing and, worse, reads as "upstream has
     no entry for this device" downstream — which is how the OTD column in
-    verify_registry.py silently went empty.
+    verify-registry.py silently went empty.
     """
     return sorted(glob.glob(os.path.join(str(base), "**", "*.json"), recursive=True))
 
@@ -354,7 +354,7 @@ def swift_bytes_literal(byte_list: list[int]) -> str:
 
 #: Per-axis LPI disagreement beyond this fraction means the coordinate range and
 #: the physical dimensions describe different devices — a stale upstream row or
-#: a cross-product PID collision.  Shared with backfill_libwacom_dimensions.py
+#: a cross-product PID collision.  Shared with backfill-libwacom-dimensions.py
 #: so the tools and the registry tests agree on what "consistent" means.
 LPI_TOLERANCE = 0.08
 

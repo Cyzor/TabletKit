@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""import_vendor_configs.py — OTD → VendorDeviceProfile importer
+"""import-vendor-configs.py — OTD → VendorDeviceProfile importer
 
 Parses OpenTabletDriver Configurations/<Vendor>/*.json files and emits Swift
 `VendorDeviceProfile(...)` entries for non-Wacom vendors.
 
-Unlike `import_otd_configs.py` (which targets Wacom devices in the full
+Unlike `import-otd-configs.py` (which targets Wacom devices in the full
 `WacomDeviceSpec` shape with decoder-bound fields), this script produces the
 recognition-only shape used by `VendorDeviceRegistry` for devices we name but
 don't yet decode.
 
 Usage:
-    python3 tools/import_vendor_configs.py [OTD Configurations dir] \\
+    python3 tools/import-vendor-configs.py [OTD Configurations dir] \\
         --vendors Huion Xencelabs XP-Pen
 
 The directory defaults to the OpenTabletDriver clone under upstream/ (see

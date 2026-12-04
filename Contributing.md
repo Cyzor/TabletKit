@@ -46,9 +46,9 @@ The zip holds only what your tablet sent and some details about your setup, like
 
 Beyond MockTab's own recording, a few command-line tools in the [MockTab repository](https://github.com/Cyzor/tablet-driver/tree/main/tools/capture) help.
 
-- **`hid_input_capture.c`** logs every report from any USB device. It runs alongside the tablet maker's own driver, so you can see what a tablet sends when its own software is in charge. Build it with `clang`, as its comments describe.
-- **`hid_traffic_capture.d`** logs the commands a driver sends to a tablet, including the setup commands that switch it on, and the replies to its requests. It uses dtrace, which only works with System Integrity Protection turned off. Turn it back on when you're done.
-- **`triage_discovery.py`**, in TabletKit's `tools/` folder, reads a recording's `summary.json`, compares the tablet with the kernel and OpenTabletDriver, and drafts a registry entry.
+- **`hid-input-capture.c`** logs every report from any USB device. It runs alongside the tablet maker's own driver, so you can see what a tablet sends when its own software is in charge. Build it with `clang`, as its comments describe.
+- **`hid-traffic-capture.d`** logs the commands a driver sends to a tablet, including the setup commands that switch it on, and the replies to its requests. It uses dtrace, which only works with System Integrity Protection turned off. Turn it back on when you're done.
+- **`triage-discovery.py`**, in TabletKit's `tools/` folder, reads a recording's `summary.json`, compares the tablet with the kernel and OpenTabletDriver, and drafts a registry entry.
 - **`hid-trace-sweep`**, in TabletKit's `tools/` folder, replays hid-recorder files, like those in public recording collections, through every decoder. It shows which one fits and whether the pen reached the registry's limits. Run `swift run hid-trace-sweep --summary *.hid` for one line per tablet.
 
 If you get stuck, open an issue with what you've found so far. Every little bit helps.
@@ -107,6 +107,7 @@ Problems with the MockTab app itself, like its settings window or installing it,
 - `Sources/TabletKit/Session/` finds tablets as they connect, opens them, and hands their reports to the host. It and `HID/` are the only code that uses IOKit.
 - `Sources/TabletKit/Output/` builds the reports sent to tablets, such as LED colors and button labels.
 - `Sources/TabletKit/Smoothing/` holds the cursor and pressure filters.
+- `Notes/` describes each report format the decoders read; `Notes/Evidence/` holds the captures behind key claims.
 - `registry.json` copies the registry for scripts and other platforms. After you edit the registry, run `swift run registry-export` and commit the updated file. A test fails until you do.
 - `swift run registry-audit` lists the models whose control layout no other model shares, and the traits few models share, weakest evidence first. Code that only one model runs hides mistakes longest, so compare these rows with libwacom, the Linux driver, and captures first.
 

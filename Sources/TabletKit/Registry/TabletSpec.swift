@@ -110,7 +110,7 @@ public enum DeviceFamily: String, Codable, Sendable, CaseIterable {
 ///   1. Live measurement on owned hardware (PTH-851, PTH-660, PTH-860, PTZ-631W, DTK-2400).
 ///   2. **libwacom** `.tablet` files (https://github.com/linuxwacom/libwacom) —
 ///      maintained per-device for hardware metadata; backfilled via
-///      `tools/backfill_libwacom_dimensions.py`. Authoritative for any
+///      `tools/backfill-libwacom-dimensions.py`. Authoritative for any
 ///      Wacom-vid model it covers.
 ///   3. Linux **input-wacom** driver `drivers/input/tablet/wacom_wac.c` — its
 ///      `wacom_features_0x…` tables and family resolution constants
@@ -125,14 +125,14 @@ public enum DeviceFamily: String, Codable, Sendable, CaseIterable {
 ///   5. **linuxwacom HID descriptors corpus**
 ///      (https://github.com/linuxwacom/wacom-hid-descriptors) — drives
 ///      recognition-only newer-device entries and `.experimental` →
-///      `.crossReferenced` promotions via `tools/audit_wacom_hid_descriptors.py`.
+///      `.crossReferenced` promotions via `tools/audit-wacom-hid-descriptors.py`.
 ///
 /// For *non-Wacom* hardware (Huion / Xencelabs / XP-Pen / UC-Logic) the
 /// priority inverts: OpenTabletDriver configs are the primary public source
 /// and the kernel rarely covers them.
 ///
 /// **Known divergences from OpenTabletDriver.** The 27 rows
-/// `verify_registry.py` marks `otd_disagrees` all agree with the kernel;
+/// `verify-registry.py` marks `otd_disagrees` all agree with the kernel;
 /// don't "fix" them toward OTD on the audit verdict alone.
 ///
 ///   * **Pressure, 18 rows:** OTD has exactly 2× ours (2046 vs 1023) on
@@ -140,7 +140,7 @@ public enum DeviceFamily: String, Codable, Sendable, CaseIterable {
 ///     shared extraction formula spans 11 bits, which is why the decoders
 ///     shift right when `spec.maxPressure <= 1023`. Raising the value without
 ///     removing that shift would halve pressure; see `KERNEL_HALF_SCALE_PIDS`
-///     in `tools/verify_registry.py`.
+///     in `tools/verify-registry.py`.
 ///
 ///   * **Dimensions, 9 rows:** OTD's maxima work out to exactly 100.0
 ///     units/mm (CTE-460, CTE-660, CTL-671), back-computed from rounded

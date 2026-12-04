@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""triage_discovery.py — first pass over a submitted device-capture file.
+"""triage-discovery.py — first pass over a submitted device-capture file.
 
 MockTab's *Collect Device Data…* flow produces a JSON file that users paste
 into a device-support issue.  This tool reads one such file and prints a
@@ -21,8 +21,8 @@ Nothing here decides support on its own — the draft entry is a starting point
 for human review against real hardware, never a paste-and-ship artifact.
 
 Usage:
-    python3 tools/triage_discovery.py path/to/capture.json
-    python3 tools/triage_discovery.py capture.json --no-upstream   # skip kernel/OTD
+    python3 tools/triage-discovery.py path/to/capture.json
+    python3 tools/triage-discovery.py capture.json --no-upstream   # skip kernel/OTD
 """
 
 from __future__ import annotations

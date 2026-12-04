@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // Entries are mixed-provenance: some hand-authored and hardware-verified,
-// some imported from OpenTabletDriver's configs (`tools/import_otd_configs.py`),
-// and some backfilled from libwacom (`tools/backfill_libwacom_dimensions.py`).
+// some imported from OpenTabletDriver's configs (`tools/import-otd-configs.py`),
+// and some backfilled from libwacom (`tools/backfill-libwacom-dimensions.py`).
 // The tools keep each entry traceable to its source.
 //
 // Scope: ISDv4/ISDv5 tablet-PC digitizers are left out on purpose; claiming

@@ -8,7 +8,7 @@ Keeps only what routing reads: each interface's top-level collections, per
 product ID and transport. No reports, serials, or submitter details.
 
 Usage (from TabletKit's root):
-    tools/build_interface_routing_corpus.py <captures-dir> <upstream-dir>
+    tools/build-interface-routing-corpus.py <captures-dir> <upstream-dir>
 
 <upstream-dir> holds the clones, named hid-devices, linux-hid-selftests, and
 wacom-hid-descriptors. It may sit inside <captures-dir>; it's skipped there.
@@ -17,7 +17,7 @@ import json, os, sys, zipfile
 from pathlib import Path
 
 if len(sys.argv) != 3:
-    sys.exit("usage: tools/build_interface_routing_corpus.py <captures-dir> <upstream-dir>")
+    sys.exit("usage: tools/build-interface-routing-corpus.py <captures-dir> <upstream-dir>")
 ROOT = Path(__file__).resolve().parents[1]
 CAPTURES = Path(sys.argv[1]).resolve()
 UPSTREAM = Path(sys.argv[2]).resolve()

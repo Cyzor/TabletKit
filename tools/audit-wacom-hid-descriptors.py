@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""audit_wacom_hid_descriptors.py — cross-reference registry against linuxwacom
+"""audit-wacom-hid-descriptors.py — cross-reference registry against linuxwacom
 
 Walks the `linuxwacom/wacom-hid-descriptors` GitHub repository, extracts the
 USB VID/PID for each Wacom-branded device from its sysinfo dump filenames
@@ -20,7 +20,7 @@ standard collection is a compatibility view (X clamped at 0x7FFF, pressure
 Older models expose only an opaque vendor blob and confirm nothing.
 
 Usage:
-    python3 tools/audit_wacom_hid_descriptors.py \\
+    python3 tools/audit-wacom-hid-descriptors.py \\
         > Wacom-Descriptor-Audit-$(date +%Y-%m-%d).md
 """
 

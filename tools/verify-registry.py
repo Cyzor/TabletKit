@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_registry.py — Cross-reference WacomDeviceRegistry against canonical sources.
+"""verify-registry.py — Cross-reference WacomDeviceRegistry against canonical sources.
 
 Compares every entry in TabletKit/Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift
 against:
@@ -21,7 +21,7 @@ Verdicts:
   name_only        — registry carries no dims at all (no decoder for the family);
                      nothing to compare, so this is not a disagreement.  Matches
                      the registry's own "Name-only:" section comments.  Beware:
-                     audit_registry.py counts a "name-only" bucket meaning
+                     audit-registry.py counts a "name-only" bucket meaning
                      something else entirely — rows where *only the name* differs
                      from the kernel's.  Same phrase, unrelated measure.
   unknown          — neither source has the PID
@@ -30,11 +30,11 @@ Verdicts:
 Every path argument defaults to the standard in-repo layout, so the common case
 is just:
 
-    python3 tools/verify_registry.py
+    python3 tools/verify-registry.py
 
 Or point it elsewhere:
 
-    python3 tools/verify_registry.py \\
+    python3 tools/verify-registry.py \\
         --registry  TabletKit/Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift \\
         --kernel    /path/to/input-wacom/4.18/wacom_wac.c \\
         --otd       /path/to/OpenTabletDriver/Configurations \\
@@ -179,7 +179,7 @@ def map_kernel_parser(t: str) -> Optional[str]:
     return None
 
 
-# OTD class-name suffix → parser (mirrors import_otd_configs.py)
+# OTD class-name suffix → parser (mirrors import-otd-configs.py)
 OTD_TYPE_TO_PARSER = {
     "IntuosReportParser": "intuosV1",
     "IntuosV1ReportParser": "intuosV1",

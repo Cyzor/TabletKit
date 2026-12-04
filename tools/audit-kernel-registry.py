@@ -20,7 +20,7 @@ Known acceptable findings (do not "fix" without thought):
     is real: those tablets have genuinely different per-axis resolution.
 
 Usage:
-    python3 tools/audit_kernel_registry.py \
+    python3 tools/audit-kernel-registry.py \
         [path/to/wacom_wac.c] [path/to/WacomDeviceRegistry+Devices.swift]
 
 Both default to the standard in-repo layout (see registry_lib).
