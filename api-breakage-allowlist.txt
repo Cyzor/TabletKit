@@ -547,3 +547,9 @@ API breakage: class LatencyProbe has been removed
 
 # 0.7.0: package Effect gains a pen scan restart for CTL-6100 pens left unidentified.
 API breakage: enumelement TabletInput.Effect.restartPenScan has been added as a new enum case
+
+# Package-level pad layout for the Cintiq Companion 2's keys and rocker.
+API breakage: enumelement CintiqPadLayout.companion2 has been added as a new enum case
+
+# Package Effect gains a tablet restart for pens scan restarts leave unidentified.
+API breakage: enumelement TabletInput.Effect.restartTablet has been added as a new enum case
