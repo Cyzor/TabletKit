@@ -49,7 +49,7 @@ Beyond MockTab's own recording, a few command-line tools in the [MockTab reposit
 - **`hid_input_capture.c`** logs every report from any USB device. It runs alongside the tablet maker's own driver, so you can see what a tablet sends when its own software is in charge. Build it with `clang`, as its comments describe.
 - **`hid_traffic_capture.d`** logs the commands a driver sends to a tablet, including the setup commands that switch it on, and the replies to its requests. It uses dtrace, which only works with System Integrity Protection turned off. Turn it back on when you're done.
 - **`triage_discovery.py`**, in TabletKit's `tools/` folder, reads a recording's `summary.json`, compares the tablet with the kernel and OpenTabletDriver, and drafts a registry entry.
-- **`hid-trace-sweep`**, one of TabletKit's samples, replays hid-recorder files, like those in public recording collections, through every decoder. It shows which one fits and whether the pen reached the registry's limits. Run `swift run hid-trace-sweep --summary *.hid` for one line per tablet.
+- **`hid-trace-sweep`**, in TabletKit's `tools/` folder, replays hid-recorder files, like those in public recording collections, through every decoder. It shows which one fits and whether the pen reached the registry's limits. Run `swift run hid-trace-sweep --summary *.hid` for one line per tablet.
 
 If you get stuck, open an issue with what you've found so far. Every little bit helps.
 
@@ -67,7 +67,7 @@ Mention your sources in a comment above the entry, including the project and com
 
 ### Add a Test
 
-Tests keep a fix from quietly breaking later. Add yours to `Tests/TabletKitTests/`, next to the decoder's existing `…DecoderTests.swift` file.
+Tests keep a fix from quietly breaking later. Add yours under `Tests/TabletKitTests/`, next to the decoder's existing `…DecoderTests.swift` file.
 
 The easiest test uses reports from your recording. Paste them into the test as text, and `CaptureLogParser` turns them back into bytes. It reads [hid-recorder](https://github.com/hidutils/hid-recorder) dumps as they are. From `full-log.txt`, copy lines that show one report each, and delete the decoded summary after the `→` at the end of a line. Lines marked `×` stand for many reports and can't be used.
 
@@ -103,7 +103,7 @@ Problems with the MockTab app itself, like its settings window or installing it,
 - `Sources/TabletKit/Registry/` holds the registry of tablets and pens, and the evidence for what each model supports.
 - `Sources/TabletKit/Decoders/` has one decoder per report format.
 - `Sources/TabletKit/Core/` holds the types decoders share, like `TabletPoint`, `HIDReport`, and `DecodeResult`.
-- `Sources/TabletKit/HID/` talks to macOS about tablets: reading their descriptions of their reports, switching them on, and setting lights and screens.
+- `Sources/TabletKit/HID/` talks to macOS about tablets: reading their descriptions of their reports, choosing which interface carries each one, switching them on, and setting lights and screens.
 - `Sources/TabletKit/Session/` finds tablets as they connect, opens them, and hands their reports to the host. It and `HID/` are the only code that uses IOKit.
 - `Sources/TabletKit/Output/` builds the reports sent to tablets, such as LED colors and button labels.
 - `Sources/TabletKit/Smoothing/` holds the cursor and pressure filters.
@@ -128,7 +128,7 @@ The most common surprise: adding a property to a public type usually counts as a
 
 Some breaks are worth making, especially before 1.0. To keep one:
 
-1. Copy the check's message exactly into `api-breakage-allowlist.txt`, with a comment saying why.
+1. Copy the check's message exactly into `api/api-breakage-allowlist.txt`, with a comment saying why.
 2. Describe the change in `CHANGELOG.md` under **Changed** or **Removed**, including what other apps need to do about it.
 
 ## Forking

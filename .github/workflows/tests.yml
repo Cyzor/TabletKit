@@ -28,8 +28,8 @@ jobs:
 
   # The library compiles with no concurrency warnings at the strictest
   # checking level. Keeping it there means consumers on Swift 6 language
-  # mode never inherit a data-race warning from TabletKit. Samples aren't
-  # checked yet.
+  # mode never inherit a data-race warning from TabletKit. Samples and tools
+  # aren't checked yet.
   strict-concurrency:
     runs-on: macos-15
     steps:
@@ -44,7 +44,7 @@ jobs:
             -Xswiftc -warnings-as-errors
 
   # On next, the public API only shrinks: every public symbol must appear in
-  # public-api.txt, so an addition is a deliberate edit to that file.
+  # api/public-api.txt, so an addition is a deliberate edit to that file.
   public-api:
     if: github.ref_name == 'next' || github.base_ref == 'next'
     runs-on: macos-15
@@ -53,7 +53,7 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: "26.3"
-      - name: Compare public symbols with public-api.txt
+      - name: Compare public symbols with api/public-api.txt
         run: python3 tools/check-public-api.py
 
   api-breakage:
@@ -86,7 +86,7 @@ jobs:
           # compile diagnostics (error -> warning); it does not affect this
           # command's own summary or exit code (verified on Swift 6.4). So the
           # allowlist is applied here instead: fail only on a breakage line
-          # that isn't already recorded in api-breakage-allowlist.txt.
+          # that isn't already recorded in api/api-breakage-allowlist.txt.
           # `|| DIGESTER_EXIT=$?` is load-bearing: Actions runs this block as
           # `bash -e`, so an unguarded failing pipeline aborts the step on the
           # spot and every allowlist check below never executes — which made
@@ -106,7 +106,7 @@ jobs:
             case "$line" in
               *"💔 API breakage:"*)
                 MESSAGE=$(echo "$line" | sed 's/^.*💔 //')
-                if ! grep -qF "$MESSAGE" api-breakage-allowlist.txt; then
+                if ! grep -qF "$MESSAGE" api/api-breakage-allowlist.txt; then
                   echo "::error::New API breakage not in allowlist: $MESSAGE"
                   NEW_BREAKAGE=1
                 fi
@@ -117,8 +117,8 @@ jobs:
           if [ "$NEW_BREAKAGE" -eq 1 ]; then
             echo "One or more new API breaking changes were found. If intentional," \
                  "document them in CHANGELOG.md and add the exact message to" \
-                 "api-breakage-allowlist.txt."
+                 "api/api-breakage-allowlist.txt."
             exit 1
           fi
 
-          echo "All reported breakage is already recorded in api-breakage-allowlist.txt."
+          echo "All reported breakage is already recorded in api/api-breakage-allowlist.txt."

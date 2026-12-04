@@ -4,6 +4,17 @@
 
 import Foundation
 
+public struct BLEPenResult: Sendable {
+    /// The pen sample.
+    public let point: TabletPoint
+    /// The pen's serial number.
+    public let serial: UInt32
+    /// The pen's tool code.
+    public let toolCode: UInt16
+    /// Whether the tool is a mouse.
+    public let isMouse: Bool
+}
+
 // MARK: - BLE HOGP Report Decoders
 
 /// Decode a BLE HOGP pen report (Report ID 0x01, 23 bytes) common to all

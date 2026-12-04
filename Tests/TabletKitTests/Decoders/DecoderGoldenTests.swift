@@ -290,7 +290,7 @@ private func runRow(_ row: GoldenRow, export: Bool) -> RowRun {
 final class DecoderGoldenTests: XCTestCase {
 
     private static var goldenURL: URL {
-        URL(fileURLWithPath: #filePath)
+        URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/Goldens/decoder-events.txt")
     }

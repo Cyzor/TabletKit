@@ -93,7 +93,7 @@ final class TabletSessionReplayTests: XCTestCase {
     /// The routing corpus through the session, interfaces in listed order:
     /// every registered device gets exactly one tablet with a transport.
     func testRoutingCorpusThroughTheSession() throws {
-        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/InterfaceRouting")
         var checked = 0
         var failures: [String] = []

@@ -40,12 +40,12 @@ let package = Package(
         .executableTarget(
             name: "descriptor-dump",
             dependencies: ["TabletKit"],
-            path: "Samples/descriptor-dump"
+            path: "tools/descriptor-dump"
         ),
         .executableTarget(
             name: "hid-trace-sweep",
             dependencies: ["TabletKit"],
-            path: "Samples/hid-trace-sweep"
+            path: "tools/hid-trace-sweep"
         ),
         .executableTarget(
             name: "touch-surface",
@@ -65,12 +65,12 @@ let package = Package(
         .executableTarget(
             name: "registry-export",
             dependencies: ["TabletKit"],
-            path: "Samples/registry-export"
+            path: "tools/registry-export"
         ),
         .executableTarget(
             name: "registry-audit",
             dependencies: ["TabletKit"],
-            path: "Samples/registry-audit"
+            path: "tools/registry-audit"
         ),
     ],
     swiftLanguageModes: [.v6]

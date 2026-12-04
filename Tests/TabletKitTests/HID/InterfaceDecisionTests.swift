@@ -111,7 +111,7 @@ final class InterfaceDecisionTests: XCTestCase {
     /// the whole decision rather than only the deferral rule.
     func testCorpusDevicesEachGetADriver() throws {
         struct Device: Decodable { let productID: String; let transport: String; let interfaces: [[[Int]]] }
-        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/InterfaceRouting")
         let corpus = try ["corpus.json", "corpus-linuxwacom.json"].flatMap {
             try JSONDecoder().decode([Device].self, from: Data(contentsOf: dir.appendingPathComponent($0)))

@@ -60,7 +60,7 @@ final class EvidenceTests: XCTestCase {
     /// `tools/verify_registry.py` writes the audit, and git ignores it, so
     /// the check runs only where someone has generated it.
     func testPenCitationsMatchTheAudit() throws {
-        let url = URL(fileURLWithPath: #filePath)
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("registry_audit.csv")
         guard FileManager.default.fileExists(atPath: url.path) else {

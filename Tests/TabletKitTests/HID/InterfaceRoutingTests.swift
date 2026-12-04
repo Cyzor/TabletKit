@@ -17,7 +17,7 @@ final class InterfaceRoutingTests: XCTestCase {
     }
 
     private func corpus(_ name: String) throws -> [Device] {
-        let url = URL(fileURLWithPath: #filePath)
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Fixtures/InterfaceRouting/\(name)")
         return try JSONDecoder().decode([Device].self, from: Data(contentsOf: url))

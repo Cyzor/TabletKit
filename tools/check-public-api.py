@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""check-public-api.py — compare TabletKit's public symbols with public-api.txt.
+"""check-public-api.py — compare TabletKit's public symbols with api/public-api.txt.
 
 On the next branch the public API should only shrink. CI runs this there and
-fails when a public symbol isn't in public-api.txt, so every addition is a
+fails when a public symbol isn't in api/public-api.txt, so every addition is a
 deliberate edit to that file, made in the same commit. Removals fail too, so
 the file stays exact; rerun with --update to record them.
 
@@ -10,7 +10,7 @@ Only symbols declared in TabletKit's source count. Members the compiler
 synthesizes (operators, hash(into:), Codable) vary between toolchains.
 
     python3 tools/check-public-api.py            # check
-    python3 tools/check-public-api.py --update   # rewrite public-api.txt
+    python3 tools/check-public-api.py --update   # rewrite api/public-api.txt
 """
 import atexit
 import glob
@@ -22,7 +22,7 @@ import tempfile
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LIST = ROOT / "public-api.txt"
+LIST = ROOT / "api" / "public-api.txt"
 HEADER = (
     "# TabletKit's public symbols, one per line: kind, then path.\n"
     "# Written by tools/check-public-api.py --update. Additions are deliberate;\n"
@@ -69,7 +69,7 @@ def main():
         print(f"removed: {line}")
     if added or removed:
         sys.exit(f"check-public-api: {len(added)} added, {len(removed)} removed. "
-                 "If intended, run tools/check-public-api.py --update and commit public-api.txt.")
+                 "If intended, run tools/check-public-api.py --update and commit api/public-api.txt.")
     print(f"check-public-api: {len(found)} public symbols, matching {LIST.name}")
 
 

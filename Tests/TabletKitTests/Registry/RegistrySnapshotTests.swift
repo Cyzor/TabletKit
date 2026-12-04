@@ -10,7 +10,7 @@ final class RegistrySnapshotTests: XCTestCase {
     /// registry.json must match the registry; `swift run registry-export`
     /// rewrites it.
     func testCommittedRegistryJSONIsCurrent() throws {
-        let url = URL(fileURLWithPath: #filePath)
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("registry.json")
         let committed = try JSONDecoder().decode(RegistrySnapshot.self, from: Data(contentsOf: url))

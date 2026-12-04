@@ -6,18 +6,6 @@ import Foundation
 
 // MARK: - TabletReportDecoder protocol
 
-/// Link state reported by a wireless receiver.
-public enum WirelessStatus: Sendable {
-    /// A tablet is linked to the receiver.
-    case active
-    /// The link to the tablet has dropped.
-    case lost
-    /// The linked tablet reports a low battery.
-    case lowBattery
-    /// A status byte this decoder doesn't recognize, passed through.
-    case unknown(UInt8)
-}
-
 /// What a decoder remembers between reports. Each decoder declares its own
 /// `State` with just the fields it needs.
 package protocol DecoderState: Sendable {
@@ -32,51 +20,6 @@ package protocol DecoderState: Sendable {
 extension DecoderState {
     package var prevInProximity: Bool { false }
     package var btTouchFrameStamps: [UInt16] { [] }
-}
-
-/// Consecutive weak frames after which a pen counts as having left. Bridges
-/// brief dropouts at the edge of range, such as an Art Pen's rotation sensor
-/// causes.
-package let proximityExitFrames = 3
-
-/// Settings for how decoders treat a pen at the edge of range. Set them
-/// before any tablet connects.
-@_spi(TabletKitInternals) public enum EdgeOfRange {
-    /// USB IntuosV2 weak frames (status 0x40: sensed, not in range) that
-    /// follow the pen's position before it counts as having left. The tablet
-    /// sends these at the edge of range and while it switches between a
-    /// sideways pen's tip and eraser; their positions are mostly real, with
-    /// occasional large jumps, which `senseBandMaxStep` skips. While
-    /// following, exit frames (status 0x00) count as weak frames too, so the
-    /// pen leaves only on the limit or, in the app, on silence. 0 repeats the
-    /// last position for `proximityExitFrames` frames and exits on the first
-    /// exit frame, as before.
-    nonisolated(unsafe) public static var senseBandFollowFrames = 0
-    /// Largest step, in tablet counts per frame, a weak frame may move the
-    /// pen; a larger one keeps the previous position.
-    public static let senseBandMaxStep = 1000
-}
-
-/// One slot of a wireless receiver's pairing table. `serial` is the remote's
-/// own 24-bit identifier, the same one its event frames carry.
-///
-/// `connected` is stored pairing state, not a live radio heartbeat: it stays
-/// set for a remote that is paired but asleep, so it answers "is this slot
-/// claimed" rather than "is this remote awake".
-public struct RemotePairingSlot: Sendable, Equatable {
-    /// The slot's position in the receiver's table, from 0.
-    public let index: Int
-    /// The paired remote's 24-bit serial, or 0 for an empty slot.
-    public let serial: UInt32
-    /// Whether the slot holds a pairing.
-    public let connected: Bool
-
-    /// Creates a pairing-table entry.
-    public init(index: Int, serial: UInt32, connected: Bool) {
-        self.index = index
-        self.serial = serial
-        self.connected = connected
-    }
 }
 
 /// One event decoded from a report. A single report can produce several,
@@ -128,45 +71,6 @@ package enum DecodeResult: Sendable {
     case touch([TouchContact])
 }
 
-/// A single capacitive contact point reported by a touch-capable Wacom display.
-/// `id` is a per-contact tracking identifier reused across frames for the same
-/// finger (typically 0–9 on 10-point devices). `contactArea` and
-/// `contactMinor` are optional raw major/minor footprint axes. They are only
-/// populated on devices that report those HID Digitizer usages.
-///
-/// Both producers agree on that quantity: `IntuosV2Decoder.decodeTouchReport`
-/// takes report 0x21's per-slot Width/Height bytes, and
-/// `PrecisionTouchDecoder` takes the HID Digitizer Width usage (0x0D/0x48).
-/// Units still differ per device — these are raw sensor values, not normalized
-/// ones, so any threshold tuned against them must be per-device.
-public struct TouchContact: Equatable, Sendable {
-    /// Tracking ID, stable for one finger across frames.
-    public let id: Int
-    /// X in the touch sensor's own units.
-    public let x: Int
-    /// Y in the touch sensor's own units.
-    public let y: Int
-    /// Contact width (major axis), raw; `nil` where not reported.
-    public let contactArea: Int?
-    /// Contact height (minor axis), raw; `nil` where not reported.
-    public let contactMinor: Int?
-
-    /// Creates a contact.
-    public init(
-        id: Int,
-        x: Int,
-        y: Int,
-        contactArea: Int?,
-        contactMinor: Int? = nil
-    ) {
-        self.id = id
-        self.x = x
-        self.y = y
-        self.contactArea = contactArea
-        self.contactMinor = contactMinor
-    }
-}
-
 /// One HID report family's decoder. Turns a raw input report into
 /// `DecodeResult`s; anything it remembers between reports lives in the
 /// decoder's own `State`, which its caller keeps. Apps use ``DeviceDecoder``,
@@ -202,17 +106,6 @@ extension TabletReportDecoder {
         state: inout State,
         deviceFamily: DeviceFamily
     ) -> [DecodeResult] { [] }
-}
-
-public struct BLEPenResult: Sendable {
-    /// The pen sample.
-    public let point: TabletPoint
-    /// The pen's serial number.
-    public let serial: UInt32
-    /// The pen's tool code.
-    public let toolCode: UInt16
-    /// Whether the tool is a mouse.
-    public let isMouse: Bool
 }
 
 // MARK: - Tool compatibility checking
