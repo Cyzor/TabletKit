@@ -703,7 +703,7 @@ extension WacomDeviceRegistry {
             format: .bamboo, maxX: 480, maxY: 320, maxPressure: 0,
             buttonCount: 4, hasTouchRing: false, hasEraser: false,
             hasFingerTouch: true, maxTouchContacts: 2, touchMaxX: 480, touchMaxY: 320,
-            seizeUSB: false, confidence: .verified,
+            seizeUSB: false, confidence: .crossReferenced,
             activeWidthMM: 120, activeHeightMM: 80),
         .init(
             // Pen active area 147.2×92.0mm per the CTT/CTL/CTH-460 manual,

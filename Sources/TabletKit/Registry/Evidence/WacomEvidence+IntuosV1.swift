@@ -51,8 +51,8 @@ extension WacomEvidence {
             .ring: .init(.sourced, [.libwacom]),
         ],
         0x002A: [  // Intuos5 M (PTK-650)
-            .penPosition: .init(.sourced, [.linuxKernel, .openTabletDriver]),
-            .pressure: .init(.sourced, [.linuxKernel, .openTabletDriver]),
+            .penPosition: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
             .tabletButtons: .init(.sourced, [.libwacom]),
             .ring: .init(.sourced, [.libwacom]),
         ],

@@ -136,5 +136,9 @@ final class EvidenceTests: XCTestCase {
         let summary = byStored.keys.sorted()
             .map { "\($0) \(byStored[$0]!.count)" }.joined(separator: ", ")
         print("Evidence tier mismatches: \(mismatched.count) of \(rows.count) rows (\(summary))")
+        for row in mismatched.sorted(by: { $0.productID < $1.productID }) {
+            print(String(format: "  0x%04X %@: stored %@, evidence %@", row.productID, row.name,
+                         "\(row.confidence)", "\(row.evidenceTier)"))
+        }
     }
 }

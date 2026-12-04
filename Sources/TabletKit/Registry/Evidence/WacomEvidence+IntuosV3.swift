@@ -21,6 +21,16 @@ extension WacomEvidence {
             .penPosition: .init(.sourced, [.openTabletDriver]),
             .pressure: .init(.sourced, [.openTabletDriver]),
         ],
+        0x0423: [  // Wacom One 14 Touch (DTH142)
+            .penPosition: .init(.sourced, [.descriptorCorpus]),
+            .pressure: .init(.sourced, [.descriptorCorpus]),
+            .touch: .init(.sourced, [.descriptorCorpus]),
+        ],
+        0x0428: [  // Wacom One 14 Touch (DTH142E)
+            .penPosition: .init(.sourced, [.descriptorCorpus]),
+            .pressure: .init(.sourced, [.descriptorCorpus]),
+            .touch: .init(.sourced, [.descriptorCorpus]),
+        ],
         0x03F0: [  // Wacom Movink 13 (DTH-135)
             .penPosition: .init(.sourced, [.openTabletDriver]),
             .pressure: .init(.sourced, [.openTabletDriver]),

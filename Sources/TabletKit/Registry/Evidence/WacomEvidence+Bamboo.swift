@@ -7,6 +7,7 @@ extension WacomEvidence {
     static let bamboo: Table = [
         0x00D0: [  // Bamboo Touch (CTT-460)
             .touch: .init(.hardware, [.testerHardware, .publicRecording]),
+            .tabletButtons: .init(.recorded, [.publicRecording, .libwacom]),
         ],
         0x00D1: [  // Bamboo Pen & Touch (CTH-460)
             .penPosition: .init(.sourced, [.linuxKernel, .openTabletDriver]),

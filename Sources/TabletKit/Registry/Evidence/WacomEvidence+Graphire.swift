@@ -89,5 +89,10 @@ extension WacomEvidence {
             .penPosition: .init(.sourced, [.linuxKernel]),
             .pressure: .init(.sourced, [.linuxKernel]),
         ],
+        0x0081: [  // Graphire 3 Wireless (CTE-630BT)
+            .penPosition: .init(.recorded, [.publicRecording, .linuxKernel]),
+            .pressure: .init(.recorded, [.publicRecording, .linuxKernel]),
+            .tabletButtons: .init(.sourced, [.libwacom]),
+        ],
     ]
 }
