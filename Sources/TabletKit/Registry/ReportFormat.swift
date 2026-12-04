@@ -72,8 +72,8 @@ public enum ReportFormat: String, Sendable {
     case cintiqV1
 
     /// Xencelabs Pen Tablet (VID 0x28BD) — 10-byte pen report dispatched on
-    /// byte-1 flags, XP-Pen-shaped aux report.  The only non-Wacom parser;
-    /// specs come from `VendorDeviceRegistry`, not this registry. Requires
+    /// byte-1 flags, XP-Pen-shaped aux report. Specs come from
+    /// `VendorDeviceRegistry`, not this registry. Requires
     /// the `[0x02, 0xB0, 0x04]` output-report init. Decoded by
     /// `XencelabsDecoder`.
     case xencelabs

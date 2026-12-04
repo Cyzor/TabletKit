@@ -1,3 +1,5 @@
+// TabletKit — HID decoder layer for drawing tablets
+// SPDX-FileCopyrightText: 2026 TabletKit contributors
 // SPDX-License-Identifier: MPL-2.0
 //
 // BPT3 touch/pad container fixtures (Report ID 0x02, 64 bytes) for the

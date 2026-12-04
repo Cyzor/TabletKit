@@ -1,3 +1,5 @@
+// TabletKit — HID decoder layer for drawing tablets
+// SPDX-FileCopyrightText: 2026 TabletKit contributors
 // SPDX-License-Identifier: MPL-2.0
 //
 // TabletInput's effects and gates on paths the report traces don't reach:

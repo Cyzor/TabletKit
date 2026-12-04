@@ -1,3 +1,5 @@
+// TabletKit — HID decoder layer for drawing tablets
+// SPDX-FileCopyrightText: 2026 TabletKit contributors
 // SPDX-License-Identifier: MPL-2.0
 //
 // WacomPLDecoder fixtures (PL-400 through PL-800 pen displays).

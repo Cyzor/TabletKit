@@ -1,3 +1,5 @@
+// TabletKit — HID decoder layer for drawing tablets
+// SPDX-FileCopyrightText: 2026 TabletKit contributors
 // SPDX-License-Identifier: MPL-2.0
 //
 // INTUOSHT3_BT (Report ID 0x81) decoder fixtures — consumer Intuos BT S/M
