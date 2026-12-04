@@ -6,7 +6,7 @@
 public enum WirelessStatus: Sendable {
     /// A tablet is linked to the receiver.
     case active
-    /// The link to the tablet has dropped.
+    /// The link to the tablet is lost.
     case lost
     /// The linked tablet reports a low battery.
     case lowBattery
