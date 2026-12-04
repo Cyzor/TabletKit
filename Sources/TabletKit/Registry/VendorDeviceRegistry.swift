@@ -60,11 +60,12 @@ public enum VendorDeviceRegistry: Sendable {
     /// which are regenerated wholesale: drivability depends on decoder
     /// coverage, not on the imported data.
     ///
-    /// Covers the Xencelabs Pen Tablet Medium (0x5201) and Small (0x5204),
-    /// Pen Display 24 (0x520D) and 16 (0x520B), Quick Keys (0x5202), and the
-    /// Quick Keys dongle (0x5203), all through `XencelabsDecoder`. The layout
-    /// is confirmed on the Pen Display 24 and Quick Keys; the others are
-    /// assumed to share their firmware family. The dongle relays an
+    /// Covers the Xencelabs Pen Tablet Medium (0x5201), Small (0x5204), and
+    /// Medium v2 (0x5211; 0x5214 for the SE); the Pen Display 24 (0x520D,
+    /// 0x520A) and 16 (0x520B, 0x520C); and the Quick Keys (0x5202) and its
+    /// dongle (0x5203), all through `XencelabsDecoder`. Captures confirm the
+    /// layout on the Pen Display 24 and Quick Keys; the others presumably
+    /// share their firmware family. The dongle relays an
     /// already-paired puck's frames byte for byte, so it needs no decode path
     /// of its own; pairing stays the Xencelabs driver's job. Huion and XP-Pen
     /// entries need string-descriptor matching before they can join.
@@ -72,8 +73,8 @@ public enum VendorDeviceRegistry: Sendable {
         forVendorID vendorID: Int, productID: Int
     ) -> VendorDeviceProfile? {
         guard vendorID == 0x28BD,
-            productID == 0x5201 || productID == 0x5202 || productID == 0x5204
-                || productID == 0x520D || productID == 0x520B || productID == 0x5203
+            [0x5201, 0x5202, 0x5203, 0x5204, 0x520A, 0x520B, 0x520C, 0x520D, 0x5211, 0x5214]
+                .contains(productID)
         else {
             return nil
         }
@@ -88,17 +89,36 @@ public enum VendorDeviceRegistry: Sendable {
     /// Keys, whose dial is a bare encoder like the PTK-x70's. Only it gets a
     /// ring: the pen tablets and displays have no keys or ring of their own.
     public static func drivableSpec(forVendorID vendorID: Int, productID: Int) -> TabletSpec? {
+        drivableSpec(forVendorID: vendorID, productID: productID, reportedSize: nil)
+    }
+
+    /// Whether the session asks a drivable device for its size at connect:
+    /// tablets with no capture yet, whose rows hold published figures. As
+    /// UGEE OEM hardware, they should answer string descriptor 100.
+    package static func asksTabletForSize(vendorID: Int, productID: Int) -> Bool {
+        vendorID == 0x28BD && (productID == 0x5211 || productID == 0x5214)
+    }
+
+    /// ``drivableSpec(forVendorID:productID:)`` with the coordinate range,
+    /// pressure levels, and size the tablet reported, when the answer fits
+    /// the row: positive ranges, and an active area within a fifth of the
+    /// row's, so a garbled answer can't misplace the pen. Otherwise the
+    /// row's values.
+    package static func drivableSpec(
+        forVendorID vendorID: Int, productID: Int, reportedSize: UCLogicTabletInfo?
+    ) -> TabletSpec? {
         guard let profile = drivableProfile(forVendorID: vendorID, productID: productID) else {
             return nil
         }
         let isAuxOnly = profile.maxX == nil
+        let reported = reportedSize.flatMap { fits($0, profile) ? $0 : nil }
         return TabletSpec(
             productID: productID,
             name: profile.productName,
             format: .xencelabs,
-            maxX: profile.maxX ?? 0,
-            maxY: profile.maxY ?? 0,
-            maxPressure: profile.maxPressure ?? 8191,
+            maxX: reported?.maxX ?? profile.maxX ?? 0,
+            maxY: reported?.maxY ?? profile.maxY ?? 0,
+            maxPressure: reported?.maxPressure ?? profile.maxPressure ?? 8191,
             buttonCount: profile.auxButtonCount ?? 0,
             bezelButtonCount: profile.bezelButtonCount ?? 0,
             hasTouchRing: isAuxOnly, hasMechanicalDial: isAuxOnly,
@@ -109,8 +129,16 @@ public enum VendorDeviceRegistry: Sendable {
             // Without the tablet-mode handshake the device stays a mouse.
             initSteps: [.outputReport([0x02, 0xB0, 0x04])],
             confidence: .experimental,
-            activeWidthMM: profile.activeWidthMM,
-            activeHeightMM: profile.activeHeightMM)
+            activeWidthMM: reported?.activeWidthMM ?? profile.activeWidthMM,
+            activeHeightMM: reported?.activeHeightMM ?? profile.activeHeightMM)
+    }
+
+    private static func fits(_ answer: UCLogicTabletInfo, _ profile: VendorDeviceProfile) -> Bool {
+        guard answer.maxX > 0, answer.maxY > 0, answer.maxPressure > 0,
+            let width = answer.activeWidthMM, let height = answer.activeHeightMM,
+            let rowWidth = profile.activeWidthMM, let rowHeight = profile.activeHeightMM
+        else { return false }
+        return abs(width / rowWidth - 1) <= 0.2 && abs(height / rowHeight - 1) <= 0.2
     }
 
     /// If `productID` has a companion peripheral (per its profile's
@@ -2402,6 +2430,22 @@ public enum VendorDeviceRegistry: Sendable {
             isPenDisplay: true,
             companions: [0x5202, 0x5203]),
 
+        // A second product ID for the Pen Display 24, with the same values.
+        // No capture yet. The dongle relay stays with 0x520D until this ID
+        // is seen relaying (`XencelabsRelayWatcher.relayProductIDs`).
+        VendorDeviceProfile(
+            vendor: "Xencelabs",
+            vendorID: 0x28BD, productID: 0x520A,
+            productName: "Xencelabs Pen Display",
+            activeWidthMM: 527.04, activeHeightMM: 296.46,
+            maxX: 105000, maxY: 59000,
+            maxPressure: 8191,
+            penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
+            otdParser: "XenceLabsReportParser",
+            productStringRegex: nil,
+            isPenDisplay: true,
+            companions: [0x5202, 0x5203]),
+
         // Hand-added from libwacom
         // (`upstream/libwacom/data/xencelabs-pen-display-16.tablet`, model
         // LPH1612U-A), which confirms the PID and dimensions. maxX/maxY apply
@@ -2416,6 +2460,21 @@ public enum VendorDeviceRegistry: Sendable {
         VendorDeviceProfile(
             vendor: "Xencelabs",
             vendorID: 0x28BD, productID: 0x520B,
+            productName: "Xencelabs Pen Display 16",
+            activeWidthMM: 344, activeHeightMM: 194,
+            maxX: 68577, maxY: 38669,
+            maxPressure: 8191,
+            penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
+            otdParser: "XenceLabsReportParser",
+            productStringRegex: nil,
+            isPenDisplay: true,
+            companions: [0x5202, 0x5203]),
+
+        // A second product ID for the Pen Display 16, with the same values.
+        // No capture yet.
+        VendorDeviceProfile(
+            vendor: "Xencelabs",
+            vendorID: 0x28BD, productID: 0x520C,
             productName: "Xencelabs Pen Display 16",
             activeWidthMM: 344, activeHeightMM: 194,
             maxX: 68577, maxY: 38669,
@@ -2456,6 +2515,35 @@ public enum VendorDeviceRegistry: Sendable {
             productName: "Xencelabs Pen Tablet Small",
             activeWidthMM: 178, activeHeightMM: 101,
             maxX: 35600, maxY: 20200,
+            maxPressure: 8191,
+            penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
+            otdParser: "XenceLabsReportParser",
+            productStringRegex: nil,
+            companions: [0x5202, 0x5203]),
+
+        // Pen Tablet Medium v2 and its white SE edition, with the v2 pens. No
+        // capture yet. The session asks each for its size at connect
+        // (`asksTabletForSize`); these values stand in without a usable
+        // answer: Xencelabs' published active area, 262.4 x 147.4 mm, at the
+        // family's 200 units/mm. Buttons and companions follow the Medium.
+        VendorDeviceProfile(
+            vendor: "Xencelabs",
+            vendorID: 0x28BD, productID: 0x5211,
+            productName: "Xencelabs Pen Tablet Medium v2",
+            activeWidthMM: 262.4, activeHeightMM: 147.4,
+            maxX: 52480, maxY: 29480,
+            maxPressure: 8191,
+            penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
+            otdParser: "XenceLabsReportParser",
+            productStringRegex: nil,
+            companions: [0x5202, 0x5203]),
+
+        VendorDeviceProfile(
+            vendor: "Xencelabs",
+            vendorID: 0x28BD, productID: 0x5214,
+            productName: "Xencelabs Pen Tablet Medium SE v2",
+            activeWidthMM: 262.4, activeHeightMM: 147.4,
+            maxX: 52480, maxY: 29480,
             maxPressure: 8191,
             penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
             otdParser: "XenceLabsReportParser",

@@ -166,6 +166,62 @@ final class UCLogicSessionTests: XCTestCase {
         XCTAssertFalse(backend.interfaces[1].writes.contains("string 100"))
     }
 
+    // MARK: - Xencelabs sizing
+
+    /// A UGEE v2 answer of 52324 x 29600 at 5080 LPI, 8192 levels.
+    let xencelabsMedium: [UInt8] = [0x0E, 0x03, 0x64, 0xCC, 0xA0, 0x73, 0x00, 0x00, 0xFF, 0x1F, 0xD8, 0x13]
+
+    private func xencelabs(_ product: Int, answer: [UInt8]?) -> [ReplayRecording.Interface] {
+        let strings: [UInt8: [UInt8]] = answer.map { [100: $0] } ?? [:]
+        return [iface(vendor: 0x28BD, product: product, page: 0x0D, usage: 2, strings: strings),
+                iface(vendor: 0x28BD, product: product, page: 0xFF0A, declaresOutput2: true, strings: strings)]
+    }
+
+    /// A Medium v2 takes its size from its own answer and keeps the
+    /// Xencelabs decoder. The interface that takes the switch-on sends it
+    /// before reading; the other reads directly.
+    func testXencelabsV2IsSizedByTheTablet() throws {
+        for order in [[0, 1], [1, 0]] {
+            let (session, backend, _) = run(xencelabs(0x5211, answer: xencelabsMedium), order, brands: [])
+            let transports = session.tablets.flatMap(\.transports)
+            XCTAssertEqual(transports.count, 1, "order \(order)")
+            let spec = try XCTUnwrap(transports.first?.spec)
+            XCTAssertEqual(spec.format, .xencelabs)
+            XCTAssertEqual(spec.name, "Xencelabs Pen Tablet Medium v2")
+            XCTAssertEqual(spec.maxX, 52324)
+            XCTAssertEqual(spec.maxY, 29600)
+            XCTAssertEqual(spec.maxPressure, 8191)
+            XCTAssertEqual(try XCTUnwrap(spec.activeWidthMM), 261.62, accuracy: 0.01)
+            let first = backend.interfaces[order[0]].writes
+            if order[0] == 1 {
+                XCTAssertEqual(Array(first.prefix(2)), ["output 02 b0 04 00 00 00 00 00", "string 100"])
+            } else {
+                XCTAssertEqual(first.first, "string 100")
+            }
+            XCTAssertFalse(backend.interfaces[order[1]].writes.contains("string 100"), "asked once")
+        }
+    }
+
+    /// No answer, or one that doesn't describe a tablet of the row's size,
+    /// leaves the row's values.
+    func testXencelabsV2KeepsTheRowWithoutAUsableAnswer() throws {
+        let name = Array("Xencelabs".utf16).flatMap { [UInt8($0 & 0xFF), UInt8($0 >> 8)] }
+        for answer in [nil, [UInt8(name.count + 2), 0x03] + name] {
+            let (session, _, _) = run(xencelabs(0x5214, answer: answer), [1, 0], brands: [])
+            let spec = try XCTUnwrap(session.tablets.first?.transports.first?.spec)
+            XCTAssertEqual(spec.name, "Xencelabs Pen Tablet Medium SE v2")
+            XCTAssertEqual(spec.maxX, 52480)
+            XCTAssertEqual(spec.maxY, 29480)
+        }
+    }
+
+    /// Captured tablets keep their rows and are never asked.
+    func testCapturedXencelabsTabletsAreNotAskedForSize() throws {
+        let (session, backend, _) = run(xencelabs(0x520D, answer: decoL), [1, 0], brands: [])
+        XCTAssertEqual(session.tablets.first?.transports.first?.spec.maxX, 105000)
+        XCTAssertFalse(backend.interfaces.contains { $0.writes.contains("string 100") })
+    }
+
     /// Huion and Gaomon share 0x006F; the firmware name says which, and
     /// names the model.
     func testFirmwareNamePicksBrandAndModel() throws {

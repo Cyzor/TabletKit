@@ -159,7 +159,9 @@ public final class TabletSession {
                     isWireless: true, identity: identity, joining: tablet)
 
         case .driver(let spec, let seize):
-            install(interface, spec: spec, seize: seize, isWireless: false, identity: identity, joining: tablet)
+            install(
+                interface, spec: sizedByTablet(spec, interface), seize: seize, isWireless: false,
+                identity: identity, joining: tablet)
 
         case .deferToSibling:
             heldSiblings.hold(holder(interface), under: rawProductID)
@@ -205,6 +207,31 @@ public final class TabletSession {
         case .skip:
             break
         }
+    }
+
+    /// `spec` with the tablet's own size, for tablets whose rows hold only
+    /// published figures. The interface that declares the switch-on command
+    /// sends it first, as UGEE tablets expect; any other reads the answer
+    /// directly.
+    private func sizedByTablet(_ spec: TabletSpec, _ interface: any HIDInterface) -> TabletSpec {
+        let vendorID = interface.vendorID, productID = interface.productID
+        guard VendorDeviceRegistry.asksTabletForSize(vendorID: vendorID, productID: productID) else { return spec }
+        let answer: UCLogicTabletInfo?
+        if let switchOn = UCLogicTabletInfo.switchOns(for: interface).first {
+            answer = switchOn.run(on: interface)
+        } else {
+            answer = interface.readString(index: 100).flatMap(UCLogicTabletInfo.init(ugeeDescriptor100:))
+        }
+        guard let answer,
+            let sized = VendorDeviceRegistry.drivableSpec(
+                forVendorID: vendorID, productID: productID, reportedSize: answer),
+            sized.maxX == answer.maxX
+        else {
+            logger.info("\(spec.name, privacy: .public): no usable size from the tablet, using \(spec.maxX, privacy: .public) × \(spec.maxY, privacy: .public)")
+            return spec
+        }
+        logger.info("\(spec.name, privacy: .public): sized by the tablet, \(sized.maxX, privacy: .public) × \(sized.maxY, privacy: .public)")
+        return sized
     }
 
     /// Switches on an interface of an enabled brand, or holds it until a

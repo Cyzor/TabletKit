@@ -6,10 +6,10 @@ import Foundation
 
 /// Decoder for the Xencelabs Pen Tablet / Pen Display HID report format.
 ///
-/// Used by the Xencelabs line (VID 0x28BD): Pen Tablet Medium (0x5201) and
-/// Small (0x5204), Pen Display 24 (0x520D) and 16 (0x520B), and the Quick
-/// Keys puck (0x5202) and its dongle (0x5203), which send aux frames only.
-/// `VendorDeviceRegistry.drivableProfile` is the authoritative list.
+/// Used by the Xencelabs line (VID 0x28BD): the Pen Tablet Medium, Small,
+/// and Medium v2; the Pen Display 24 and 16; and the Quick Keys puck and its
+/// dongle, which send aux frames only. `VendorDeviceRegistry.drivableProfile`
+/// lists the product IDs.
 ///
 /// Pen data arrives on report ID 2 (vendor page 0xFF0A), in the UGEE/XP-Pen
 /// layout; the hardware is a UGEE OEM. The standard digitizer collection on

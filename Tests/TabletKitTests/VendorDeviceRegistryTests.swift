@@ -149,6 +149,50 @@ final class VendorDeviceRegistryTests: XCTestCase {
         XCTAssertTrue(profile?.isPenDisplay == true)
     }
 
+    /// Second product IDs for both Pen Displays carry their values; the
+    /// Medium v2 pair carries published figures. None has a capture yet.
+    func testUncapturedXencelabsRowsAreDrivable() throws {
+        func spec(_ productID: Int) throws -> TabletSpec {
+            try XCTUnwrap(VendorDeviceRegistry.drivableSpec(forVendorID: 0x28BD, productID: productID))
+        }
+        for (sibling, original) in [(0x520A, 0x520D), (0x520C, 0x520B)] {
+            let (a, b) = (try spec(sibling), try spec(original))
+            XCTAssertEqual(a.name, b.name)
+            XCTAssertEqual(a.maxX, b.maxX)
+            XCTAssertEqual(a.maxY, b.maxY)
+            XCTAssertEqual(a.activeWidthMM, b.activeWidthMM)
+            XCTAssertTrue(a.isPenDisplay)
+        }
+        for (productID, name) in [(0x5211, "Xencelabs Pen Tablet Medium v2"), (0x5214, "Xencelabs Pen Tablet Medium SE v2")] {
+            let v2 = try spec(productID)
+            XCTAssertEqual(v2.name, name)
+            XCTAssertEqual(v2.format, .xencelabs)
+            XCTAssertEqual(v2.maxX, 52480)
+            XCTAssertEqual(v2.maxY, 29480)
+            XCTAssertEqual(v2.bezelButtonCount, 3)
+            XCTAssertFalse(v2.isPenDisplay)
+            XCTAssertTrue(VendorDeviceRegistry.asksTabletForSize(vendorID: 0x28BD, productID: productID))
+        }
+        XCTAssertFalse(VendorDeviceRegistry.asksTabletForSize(vendorID: 0x28BD, productID: 0x5201))
+    }
+
+    /// A reported size replaces the row's only when it's close to the row's
+    /// active area and says its resolution.
+    func testReportedSizeMustFitTheRow() throws {
+        func answer(maxX: Int, maxY: Int, lpi: Int) -> UCLogicTabletInfo? {
+            UCLogicTabletInfo(ugeeDescriptor100: [
+                0x0E, 0x03, UInt8(maxX & 0xFF), UInt8(maxX >> 8), UInt8(maxY & 0xFF), UInt8(maxY >> 8),
+                0x00, 0x00, 0xFF, 0x1F, UInt8(lpi & 0xFF), UInt8(lpi >> 8)])
+        }
+        func maxX(_ reported: UCLogicTabletInfo?) -> Int? {
+            VendorDeviceRegistry.drivableSpec(forVendorID: 0x28BD, productID: 0x5211, reportedSize: reported)?.maxX
+        }
+        XCTAssertEqual(maxX(answer(maxX: 52324, maxY: 29600, lpi: 5080)), 52324)
+        XCTAssertEqual(maxX(answer(maxX: 52324, maxY: 29600, lpi: 0)), 52480, "no resolution")
+        XCTAssertEqual(maxX(answer(maxX: 35600, maxY: 20200, lpi: 5080)), 52480, "a Small's size")
+        XCTAssertEqual(maxX(nil), 52480)
+    }
+
     // MARK: - transportPriority
 
     func testWiredPuckOutranksWirelessDongle() {
