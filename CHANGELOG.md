@@ -9,59 +9,68 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Added
 
-- `TabletSpec.touchStripCount`. The Intuos3 4×5 and 4×6 have one strip.
-- Preliminary Graphire 3 Wireless (CTE-630BT) support over Bluetooth,
-  untested on hardware.
-- Cintiq Partner (PTU-600) support, untested on hardware.
+- Graphire 3 Wireless (CTE-630BT) over Bluetooth (preliminary).
+- Cintiq Partner (PTU-600), preliminary.
+- The small 2026 Intuos sold in China, pen only (preliminary).
+- Wacom One 14 (DTC-141, DTH-142) pen reports (preliminary).
+- Xencelabs Pen Tablet Medium v2 and Medium SE v2 (preliminary).
+- Second product IDs for the Xencelabs Pen Display 24 and 16 (preliminary).
+- Cintiq Companion 2 keys and rocker (preliminary).
+- MobileStudio Pro keys, rocker, ring, and touch mode (preliminary).
+- Finger touch on the Bamboo Pen & Touch 6×8 (CTH-661), preliminary.
 - The Cintiq 22HD's three top panel keys.
-- Finger touch on the Bamboo Pen & Touch 6×8 models (CTH-661, CTH-661SE),
-  with the range read from the touch interface's descriptor; untested on
-  hardware.
-- MobileStudio Pro keys, four-way rocker, ring, and touch mode, from the
-  MobileStudio Pro 13's descriptor. The rocker reports after the keys,
-  and the ring scales to 72 steps. Untested on hardware.
-- The small 2026 Intuos sold in China, pen only. Untested on hardware.
+- The Graphire4 pad wheel on two-button models.
+- `TabletSpec.touchStripCount`; the small Intuos3 models have one strip.
+- `TabletPoint.weakSignal` and `weakSignalHeld` for faint edge-of-range points.
+- `LEDColor.xencelabsPalette` and `LEDColor.xencelabsModeDefaults`.
+- `Notes/` with report-format pages and their captures; a registry audit tool.
 
 ### Changed
 
-- An Art Pen on Intuos4 and Intuos5-era tablets reports at the full rate:
-  each rotation packet now yields a point, not just an angle.
-- Intuos4 key labels without spaces, as in Japanese, wrap where macOS's
-  line-break rules allow.
-- The Cintiq 21UX2 and Cintiq 24HD Touch carry `.verified` confidence,
-  after tests on hardware.
-- `swift run registry-export` writes `registry.json` from the registry
-  itself, with sorted keys, and a test fails when the committed copy falls
-  behind.
-- Closing a tablet no longer waits on its queued writes; stopping waits at
-  most 250 ms so restores still land.
-- The 2017 Cintiq Pro 16 (DTH-1620) starts as the 2021 model does: pen
-  scan on before data mode, and multi-touch mode for its touch sensor.
-  Untested on hardware.
-- The 2017 Cintiq Pro 13 (DTH-1320) starts as the Cintiq Pro 16 does and
-  takes the same touch mode write. It also gains its product name and the
-  active area its coordinate range implies. Untested on hardware.
-- Stopping a session darkens Intuos4 key displays, which burn in. The
-  ring light keeps its mode.
-- The Intuos5 M (PTK-650) carries `.verified` confidence; an owner
-  confirmed it.
+- Art Pen on Intuos4 and Intuos5-era tablets reports at the full rate.
+- The Intuos Pen reports 4,096 pressure levels, like every CTL-x100.
+- Cintiq Pro 16 (2017) and MobileStudio Pro 13 pen margins trimmed; recalibrate.
+- The 2017 Cintiq Pro 13 and 16 start like the 2021 model (preliminary).
+- Stopping a session darkens Intuos4 key displays, not the ring light.
+- Intuos4 key labels without spaces, as in Japanese, wrap correctly.
+- Closing a tablet no longer waits on queued writes; stopping waits ≤ 250 ms.
+- Cintiq 21UX2, Cintiq 24HD Touch, and Intuos5 M are now `.verified`.
+- Support levels cite their evidence.
+- The Bamboo Touch moves from verified to cross-referenced.
+- A corrected PL eraser reading names the pen; unlisted erasers are identified.
+- `swift run registry-export` writes `registry.json`; a test keeps it current.
 - The log keeps ExpressKey Remote serials private.
+- Sources, tests, and tools grouped by area; the Wacom registry by family.
 
 ### Fixed
 
-- Firm presses no longer read as side buttons on Grip Pens that send native
-  pressure on Intuos Pro (2017). Button unpacking now applies only to a pen
-  that shows it packs buttons into pressure.
-- Intuos4, Intuos5, and Intuos Pro gen 1 hold side buttons through the
-  in-range reports near the edge of range.
-- The Bamboo Touch (CTT-460) reads its four ExpressKeys.
-- Intuos4 key displays paint once when the tablet turns, not first with
-  the old labels.
-- The Cintiq 24HD Touch's pen keeps working once touch starts.
+- A CTL-6100 pen that moves but can't click gets up to two scan restarts.
+- Pen scanning switches on at connect and at wake.
+- Firm presses no longer read as side buttons on Grip Pens on Intuos Pro (2017).
+- Intuos3 through Intuos Pro gen 1 hold side buttons near the edge of range.
+- A missed Bluetooth pen announcement no longer invents a new pen.
 - Intuos Pro (2025) over Bluetooth names the eraser end correctly.
-- A missed Bluetooth pen announcement no longer invents a new pen; the
-  current pen carries over until a real announcement arrives.
+- A held pen releases when a wireless link is lost.
+- The Cintiq 24HD Touch's pen keeps working once touch starts.
+- The Bamboo Touch (CTT-460) reads its four ExpressKeys.
+- Graphire4 and Bamboo Fun pads read while the mouse is in range.
+- Intuos4 key displays paint once when the tablet turns.
+- ExpressKey Remote ring and Quick Keys labels stay in range.
+- The Cintiq Companion 2's report 0x11 no longer reads as 27QHD keys.
 - The 2020 Wacom One's active area matches its pen range.
+- The Intuos Pro S (PTH-460) touch range is corrected.
+- A malformed 64-bit descriptor field no longer traps.
+
+### Removed
+
+Source-breaking: now internal to TabletKit, since only its session uses them.
+
+- `TabletQuirks` and `TabletSpec.with(quirks:)`.
+- `IdleReportWatcher`, `DongleBatteryWatcher`, and `DonglePairingWatcher`.
+- `WacomOutputProtocol` and `IntuosOLEDImageEncoder`.
+- `XencelabsOutputProtocol`; its colors are now on `LEDColor`.
+- `EdgeOfRange`, the edge-of-range settings.
+- `LatencyProbe`, which moved to MockTab.
 
 ## [0.6.0] — 2026-10-24
 
