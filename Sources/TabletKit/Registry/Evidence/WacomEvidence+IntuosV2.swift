@@ -74,13 +74,13 @@ extension WacomEvidence {
             .bluetooth: .init(.hardware, [.maintainerHardware, .libwacom]),
         ],
         0x0374: [  // Wacom CTL-4100
-            .penPosition: .init(.sourced, [.openTabletDriver]),
-            .pressure: .init(.sourced, [.openTabletDriver]),
+            .penPosition: .init(.hardware, [.testerHardware, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .openTabletDriver]),
             .tabletButtons: .init(.sourced, [.libwacom]),
         ],
         0x0375: [  // Wacom CTL-6100
-            .penPosition: .init(.sourced, [.openTabletDriver]),
-            .pressure: .init(.sourced, [.openTabletDriver]),
+            .penPosition: .init(.hardware, [.testerHardware, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .openTabletDriver]),
             .tabletButtons: .init(.sourced, [.libwacom]),
         ],
         0x0376: [  // Wacom CTL-4100WL
@@ -167,8 +167,8 @@ extension WacomEvidence {
             .tabletButtons: .init(.sourced, [.libwacom]),
         ],
         0x03C7: [  // Wacom CTL-6100WL
-            .penPosition: .init(.sourced, [.openTabletDriver]),
-            .pressure: .init(.sourced, [.openTabletDriver]),
+            .penPosition: .init(.hardware, [.testerHardware, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .openTabletDriver]),
             .tabletButtons: .init(.sourced, [.libwacom]),
         ],
         0x03C8: [  // Wacom CTL-6100WL

@@ -158,7 +158,7 @@ extension WacomDeviceRegistry {
             format: .graphire, maxX: 21648, maxY: 13530, maxPressure: 511,
             buttonCount: 4, hasTouchRing: true, hasEraser: true,
             seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .crossReferenced, activeWidthMM: 216, activeHeightMM: 135),
+            confidence: .verified, activeWidthMM: 216, activeHeightMM: 135),
         .init(
             // Active area as the Graphire4 6×8 (CTE-640), which shares its
             // maxX/maxY.
@@ -390,7 +390,7 @@ extension WacomDeviceRegistry {
             format: .intuosV1, maxX: 44704, maxY: 27940, maxPressure: 2047,
             buttonCount: 8, hasTouchRing: true, hasKeyOLEDs: true, hasEraser: true, tiltMaxDegrees: 64.0,
             seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .crossReferenced, activeWidthMM: 224, activeHeightMM: 140)
+            confidence: .verified, activeWidthMM: 224, activeHeightMM: 140)
             .withQuirks(intuos4USB),
         .init(
             // Dimensions corrected to kernel wacom_features_0xBA (65024×40640).
@@ -1006,13 +1006,13 @@ extension WacomDeviceRegistry {
             productID: 0x0374, name: "Wacom CTL-4100",  // ⚠ from OTD
             format: .intuosV2, maxX: 15200, maxY: 9500, maxPressure: 4095,
             buttonCount: 4, hasTouchRing: false, hasEraser: false,
-            seizeUSB: false, confidence: .crossReferenced,
+            seizeUSB: false, confidence: .verified,
             activeWidthMM: 152, activeHeightMM: 95),
         .init(
             productID: 0x0375, name: "Wacom CTL-6100",  // ⚠ from OTD
             format: .intuosV2, maxX: 21600, maxY: 13500, maxPressure: 4095,
             buttonCount: 4, hasTouchRing: false, hasEraser: false,
-            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 216, activeHeightMM: 135)
+            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], confidence: .verified, activeWidthMM: 216, activeHeightMM: 135)
             // Issue #35: its pen sometimes stays sensed but unidentified.
             // The descriptor declares feature 0x0D as a one-bit switch.
             .withQuirks { $0.usbPenScanSwitch = 0x0D },
@@ -1067,7 +1067,7 @@ extension WacomDeviceRegistry {
             productID: 0x03C7, name: "Wacom CTL-6100WL",  // ⚠ from OTD
             format: .intuosV2, maxX: 21600, maxY: 13500, maxPressure: 4095,
             buttonCount: 4, hasTouchRing: false, hasEraser: true,
-            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 216, activeHeightMM: 135),
+            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], confidence: .verified, activeWidthMM: 216, activeHeightMM: 135),
         .init(
             // Bluetooth PID of the later-generation CTL-6100WL (USB side is
             // 0x03C7 above). Bluetooth decode is verified on the CTL-4100WL,
@@ -1723,7 +1723,7 @@ extension WacomDeviceRegistry {
             format: .intuosV3, maxX: 30931, maxY: 17399, maxPressure: 4095,
             buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 309, activeHeightMM: 174)
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .verified, activeWidthMM: 309, activeHeightMM: 174)
             // Report 0x06 is this family's real pen report, not an idle frame.
             .withQuirks { $0.usbIdleReport = nil },
         // Rows below exist only in vendor model properties:

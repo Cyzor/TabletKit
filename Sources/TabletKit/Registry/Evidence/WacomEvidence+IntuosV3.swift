@@ -21,6 +21,10 @@ extension WacomEvidence {
             .penPosition: .init(.sourced, [.openTabletDriver]),
             .pressure: .init(.sourced, [.openTabletDriver]),
         ],
+        0x040F: [  // Wacom One 14 (DTC-141)
+            .penPosition: .init(.hardware, [.testerHardware]),
+            .pressure: .init(.hardware, [.testerHardware]),
+        ],
         0x0423: [  // Wacom One 14 Touch (DTH142)
             .penPosition: .init(.sourced, [.descriptorCorpus]),
             .pressure: .init(.sourced, [.descriptorCorpus]),

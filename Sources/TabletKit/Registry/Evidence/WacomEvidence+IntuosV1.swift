@@ -78,10 +78,11 @@ extension WacomEvidence {
             .ring: .init(.sourced, [.libwacom]),
         ],
         0x00B9: [  // Intuos4 M (PTK-640)
-            .penPosition: .init(.sourced, [.linuxKernel, .openTabletDriver]),
-            .pressure: .init(.sourced, [.linuxKernel, .openTabletDriver]),
-            .tabletButtons: .init(.sourced, [.libwacom]),
+            .penPosition: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
+            .tabletButtons: .init(.hardware, [.testerHardware, .libwacom]),
             .ring: .init(.sourced, [.libwacom]),
+            .keyDisplays: .init(.hardware, [.testerHardware]),
         ],
         0x00BA: [  // Intuos4 L (PTK-840)
             .penPosition: .init(.sourced, [.linuxKernel, .openTabletDriver]),

@@ -42,8 +42,8 @@ extension WacomEvidence {
             .ring: .init(.sourced, [.libwacom]),
         ],
         0x0018: [  // Bamboo Fun medium (CTE-650)
-            .penPosition: .init(.sourced, [.linuxKernel, .openTabletDriver]),
-            .pressure: .init(.sourced, [.linuxKernel, .openTabletDriver]),
+            .penPosition: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
+            .pressure: .init(.hardware, [.testerHardware, .linuxKernel, .openTabletDriver]),
             .tabletButtons: .init(.sourced, [.libwacom]),
             .ring: .init(.sourced, [.libwacom]),
         ],
