@@ -90,12 +90,11 @@ extension IntuosV2Decoder {
         // 0x04 = BTN_STYLUS2 (barrel button 2)
         // 0x02 = BTN_STYLUS (barrel button 1)
 
-        let toolCode: UInt16 = report.count >= 105 ? UInt16(report.le16(at: 103)) : 0
         // Without the serial a pen was filed under its tool code over
         // Bluetooth and its serial over USB: two entries, two sets of settings.
-        let serial: UInt32 = report.count >= 105
-            ? state.resolveSerial(report.le32(at: 99), toolCode: toolCode)
-            : 0
+        let (serial, toolCode): (UInt32, UInt16) = report.count >= 105
+            ? state.resolveIdentity(serial: report.le32(at: 99), toolCode: UInt16(report.le16(at: 103)))
+            : (0, 0)
         let isMouse = (toolCode & 0x000F) == 0x0006
         // Art Pen tool codes: 0x0804, 0x1108.
         // Note: 0x1108 has bit3 set, so the standard (toolCode & 0x0008) eraser test

@@ -2,9 +2,10 @@
 // SPDX-FileCopyrightText: 2026 TabletKit contributors
 // SPDX-License-Identifier: MPL-2.0
 //
-// Misread pen serials on IntuosV2 tablets. A PTH-860 reported a Pro Pen 2's
-// serial 0x7180BD4C with some 1-bits read as 0, tool code intact, in frames
-// marked high confidence. `resolveSerial` maps those back to the pen.
+// Misread pen identities on IntuosV2 tablets. A PTH-860 reported a Pro Pen
+// 2's serial 0x7180BD4C with some 1-bits read as 0, and another reported a
+// Grip Pen's tool code 0x0802 as 0x0800 for several entries, in frames marked
+// high confidence. `resolveIdentity` maps both back to the pen.
 import XCTest
 @_spi(TabletKitInternals) @testable import TabletKit
 
@@ -175,5 +176,92 @@ final class IntuosV2SerialMisreadTests: XCTestCase {
                           String(format: "0x%08X", misread))
         }
         XCTAssertEqual(state.lastSerial, real)
+    }
+
+    // MARK: - Tool code
+
+    /// A Grip Pen frame from a PTH-860 over USB with its tool code read as
+    /// 0x0800, both copies; the serial is the capture's stand-in.
+    private let capturedMisread: [UInt8] = [
+        0x10, 0x60, 0x46, 0x56, 0x00, 0x35, 0x65, 0x00, 0x00, 0x00, 0xEC, 0xFB, 0xB2, 0xFE,
+        0x00, 0x00, 0x00, 0xDA, 0x37, 0xB3, 0x46, 0x00, 0x08, 0x10, 0x00, 0x00, 0x08,
+    ]
+    private let gripSerial: UInt32 = 0x46B3_37DA
+
+    /// The same frame as the pen normally sends it.
+    private var capturedNormal: [UInt8] {
+        var bytes = capturedMisread
+        bytes[21] = 0x02; bytes[25] = 0x02
+        return bytes
+    }
+
+    func testCapturedToolCodeMisreadEntersAsGripPen() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(enters(decode(capturedNormal, state: &state)).map(\.toolCode), [0x0802])
+        _ = decode(exitFrame, state: &state)
+        for entry in 1...3 {
+            let tools = enters(decode(capturedMisread, state: &state))
+            XCTAssertEqual(tools.map(\.toolCode), [0x0802], "entry \(entry)")
+            XCTAssertEqual(tools.map(\.serial), [gripSerial], "entry \(entry)")
+            XCTAssertTrue(enters(decode(capturedMisread, state: &state)).isEmpty)
+            XCTAssertEqual(state.currentToolCode, 0x0802)
+            _ = decode(exitFrame, state: &state)
+        }
+    }
+
+    func testPackingGripPenButtonsSurviveToolCodeMisread() {
+        var state = IntuosV2Decoder.State()
+        _ = decode(capturedNormal, state: &state)
+        state.packingGripPens.insert(gripSerial)
+        var bytes = capturedMisread
+        bytes[1] = 0x61; bytes[8] = 0x00; bytes[9] = 0x08  // lower button: exactly 2048, tip bit
+        let pen = decode(bytes, state: &state).compactMap { r -> TabletPoint? in
+            if case .pen(let p) = r { return p } else { return nil }
+        }.first
+        XCTAssertEqual(pen?.penButton1, true)
+        XCTAssertEqual(pen?.pressure, 0)
+
+        bytes[8] = 0xEA; bytes[9] = 0x04  // 1258, the session's peak: scaled like the pen's own
+        let pressed = decode(bytes, state: &state).compactMap { r -> TabletPoint? in
+            if case .pen(let p) = r { return p } else { return nil }
+        }.first
+        XCTAssertEqual(pressed?.pressure, 1258 * 8191 / 0x07FF)
+    }
+
+    func testTipAndEraserCodesStayApart() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(state.resolveToolCode(0x0842, serial: real), 0x0842)
+        XCTAssertEqual(state.resolveToolCode(0x084A, serial: real), 0x084A, "eraser isn't a tip misread")
+        XCTAssertEqual(state.resolveToolCode(0x0842, serial: real), 0x0842, "tip isn't an eraser misread")
+        XCTAssertEqual(state.resolveToolCode(0x0840, serial: real), 0x0842)
+        XCTAssertEqual(state.resolveToolCode(0x0848, serial: real), 0x084A, "eraser end misread")
+    }
+
+    func testToolCodeNeedsTheSameSerial() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveIdentity(serial: gripSerial, toolCode: 0x0802)
+        XCTAssertEqual(state.resolveIdentity(serial: real, toolCode: 0x0800).toolCode, 0x0800)
+    }
+
+    func testRealToolCodeReplacesEarlierMisread() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(state.resolveToolCode(0x0800, serial: gripSerial), 0x0800, "nothing to resolve against yet")
+        XCTAssertEqual(state.resolveToolCode(0x0802, serial: gripSerial), 0x0802)
+        XCTAssertEqual(state.seenToolCodes[gripSerial], [0x0802])
+        XCTAssertEqual(state.resolveToolCode(0x0800, serial: gripSerial), 0x0802)
+    }
+
+    func testAmbiguousToolCodePassesThrough() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveToolCode(0x0802, serial: gripSerial)
+        _ = state.resolveToolCode(0x0804, serial: gripSerial)
+        XCTAssertEqual(state.resolveToolCode(0x0800, serial: gripSerial), 0x0800)
+    }
+
+    func testBluetoothToolCodeMisreadIsNoToolChange() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(enters(decode(bt(serial: gripSerial, toolCode: 0x0802), state: &state)).map(\.toolCode), [0x0802])
+        XCTAssertTrue(enters(decode(bt(serial: gripSerial, toolCode: 0x0800), state: &state)).isEmpty)
+        XCTAssertEqual(state.currentToolCode, 0x0802)
     }
 }

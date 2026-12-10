@@ -212,8 +212,8 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         // Fire toolEnter whenever the active tool changes — either by serial (pens)
         // or by toolCode alone when serial = 0 (some mouse accessories).
         if report.count >= 27 {
-            let toolCode = UInt16(report.le16(at: 21))
-            let serial = state.resolveSerial(report.le32(at: 17), toolCode: toolCode)
+            let (serial, toolCode) = state.resolveIdentity(
+                serial: report.le32(at: 17), toolCode: UInt16(report.le16(at: 21)))
             // Boundary-noise frames (0x40) carry zero tool code. Don't overwrite the
             // valid code from the last good frame.
             if toolCode != 0 {
@@ -426,19 +426,19 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         else { return [] }
 
         var results: [DecodeResult] = []
-        let serial = state.resolveSerial(result.serial, toolCode: result.toolCode)
-        if result.toolCode != 0
-            && (serial != state.lastSerial || result.toolCode != state.lastToolCode)
+        let (serial, toolCode) = state.resolveIdentity(serial: result.serial, toolCode: result.toolCode)
+        if toolCode != 0
+            && (serial != state.lastSerial || toolCode != state.lastToolCode)
         {
             state.lastSerial = serial
-            state.lastToolCode = result.toolCode
-            state.currentToolCode = result.toolCode
+            state.lastToolCode = toolCode
+            state.currentToolCode = toolCode
             state.toolIsMouse = result.isMouse
             results.append(
                 .toolEnter(
                     ToolIdentity(
                         serial: serial,
-                        toolCode: result.toolCode,
+                        toolCode: toolCode,
                         isEraser: result.point.eraser,
                         isMouse: result.isMouse)))
         }
@@ -582,6 +582,8 @@ extension IntuosV2Decoder {
         /// Serials seen since connecting, by tool code, outermost only:
         /// none holds another's 1-bits. See `resolveSerial`.
         package var seenSerials: [UInt16: [UInt32]] = [:]
+        /// Tool codes seen since connecting, by serial. See `resolveToolCode`.
+        package var seenToolCodes: [UInt32: [UInt16]] = [:]
         /// The tool in range.
         package var currentToolCode: UInt16 = 0
         /// Whether the last report had the pen in range.
@@ -649,13 +651,41 @@ extension IntuosV2Decoder {
 }
 
 extension IntuosV2Decoder.State {
-    /// The serial a reported one stands for. The tablet sometimes reports
-    /// a pen's serial with some 1-bits read as 0, tool code intact, in a
-    /// frame it marks as good. A serial that drops 1-bits from exactly one
-    /// serial seen since connecting, with the same tool code, is that
-    /// serial. Two or more such serials leave it as reported, since it
-    /// can't be attributed. Anything else is a new pen, or a real serial
-    /// arriving after its own misreads, which then replaces them.
+    /// The pen a reported serial and tool code stand for. The tablet
+    /// sometimes reads some of a pen's 1-bits as 0, in the serial or in the
+    /// tool code, in frames it marks as good, and can keep a misread tool
+    /// code for several entries. The tool code resolves against the
+    /// serial, then the serial against the tool code, so a frame with both
+    /// misread passes as reported.
+    mutating func resolveIdentity(serial: UInt32, toolCode: UInt16) -> (serial: UInt32, toolCode: UInt16) {
+        guard serial != 0, toolCode != 0 else { return (serial, toolCode) }
+        let code = resolveToolCode(toolCode, serial: serial)
+        return (resolveSerial(serial, toolCode: code), code)
+    }
+
+    /// The tool code a reported one stands for: one seen with this serial
+    /// since connecting that holds all its bits, when exactly one does.
+    /// The eraser bit (0x0008) must match, since a tip's code is otherwise
+    /// a subset of its eraser's (0x0842 and 0x084A).
+    mutating func resolveToolCode(_ toolCode: UInt16, serial: UInt32) -> UInt16 {
+        func holds(_ full: UInt16, _ part: UInt16) -> Bool {
+            full & 0x0008 == part & 0x0008 && full & part == part
+        }
+        var known = seenToolCodes[serial] ?? []
+        let containing = known.filter { $0 != toolCode && holds($0, toolCode) }
+        if containing.count == 1 { return containing[0] }
+        if !containing.isEmpty || known.contains(toolCode) { return toolCode }
+        known.removeAll { holds(toolCode, $0) }
+        known.append(toolCode)
+        seenToolCodes[serial] = known
+        return toolCode
+    }
+
+    /// The serial a reported one stands for: one seen with this tool code
+    /// since connecting that holds all its 1-bits, when exactly one does.
+    /// Two or more leave it as reported, since it can't be attributed.
+    /// Anything else is a new pen, or a real serial arriving after its own
+    /// misreads, which then replaces them.
     mutating func resolveSerial(_ serial: UInt32, toolCode: UInt16) -> UInt32 {
         guard serial != 0, toolCode != 0 else { return serial }
         var known = seenSerials[toolCode] ?? []
