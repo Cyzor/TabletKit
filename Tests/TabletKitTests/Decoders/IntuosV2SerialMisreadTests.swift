@@ -1,0 +1,179 @@
+// TabletKit — HID decoder layer for drawing tablets
+// SPDX-FileCopyrightText: 2026 TabletKit contributors
+// SPDX-License-Identifier: MPL-2.0
+//
+// Misread pen serials on IntuosV2 tablets. A PTH-860 reported a Pro Pen 2's
+// serial 0x7180BD4C with some 1-bits read as 0, tool code intact, in frames
+// marked high confidence. `resolveSerial` maps those back to the pen.
+import XCTest
+@_spi(TabletKitInternals) @testable import TabletKit
+
+final class IntuosV2SerialMisreadTests: XCTestCase {
+
+    private let pth860 = DigitizerSpec(
+        maxX: 62200, maxY: 43200, maxPressure: 8191,
+        buttonCount: 8, hasTilt: true, hasDualRings: false,
+        isPenDisplay: false, ringSlotCount: 4, tiltMaxDegrees: 64.0)
+
+    private let real: UInt32 = 0x7180_BD4C
+    /// The six misreads from the report.
+    private let misreads: [UInt32] = [
+        0x7180_BD0C, 0x4180_2D4C, 0x7080_BC4C, 0x0080_0000, 0x7180_3D44, 0x0000_0008,
+    ]
+
+    private func decode(_ bytes: [UInt8], state: inout IntuosV2Decoder.State) -> [DecodeResult] {
+        let decoder = IntuosV2Decoder()
+        return HIDReport.withReport(bytes) { report -> [DecodeResult] in
+            decoder.decode(report: report, spec: pth860, state: &state, deviceFamily: .intuosProGen2)
+        }
+    }
+
+    /// USB pen report 0x10 with the serial at [17..20] and tool code at [21..22].
+    private func usb(serial: UInt32, toolCode: UInt16 = 0x0842, status: UInt8 = 0x60) -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: 192)
+        bytes[0] = 0x10
+        bytes[1] = status
+        bytes[2] = 0x10; bytes[5] = 0x10
+        if status & 0x01 != 0 { bytes[8] = 0x00; bytes[9] = 0x04 }
+        bytes[16] = 16
+        for i in 0..<4 { bytes[17 + i] = UInt8(truncatingIfNeeded: serial >> (i * 8)) }
+        bytes[21] = UInt8(toolCode & 0xFF)
+        bytes[22] = UInt8(toolCode >> 8)
+        return bytes
+    }
+
+    /// Bluetooth 361-byte container with one in-range frame and the serial at [99..102].
+    private func bt(serial: UInt32, toolCode: UInt16 = 0x0842) -> [UInt8] {
+        var bytes = [UInt8](repeating: 0, count: 361)
+        bytes[0] = 0x80
+        bytes[1] = 0xE0
+        for i in 0..<4 { bytes[99 + i] = UInt8(truncatingIfNeeded: serial >> (i * 8)) }
+        bytes[103] = UInt8(toolCode & 0xFF)
+        bytes[104] = UInt8(toolCode >> 8)
+        return bytes
+    }
+
+    private let exitFrame: [UInt8] = {
+        var bytes = [UInt8](repeating: 0, count: 192)
+        bytes[0] = 0x10
+        return bytes
+    }()
+
+    private func enters(_ results: [DecodeResult]) -> [ToolIdentity] {
+        results.compactMap { if case .toolEnter(let t) = $0 { return t } else { return nil } }
+    }
+
+    // MARK: - The rule
+
+    func testReportedMisreadsResolveToThePen() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(state.resolveSerial(real, toolCode: 0x0842), real)
+        for misread in misreads {
+            XCTAssertEqual(state.resolveSerial(misread, toolCode: 0x0842), real,
+                           String(format: "0x%08X", misread))
+        }
+        XCTAssertEqual(state.seenSerials[0x0842], [real], "misreads aren't remembered")
+    }
+
+    func testOtherToolCodeKeepsItsOwnSerials() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveSerial(real, toolCode: 0x0842)
+        XCTAssertEqual(state.resolveSerial(0x7180_BD0C, toolCode: 0x084A), 0x7180_BD0C,
+                       "the eraser end's tool code has no serials yet")
+    }
+
+    func testSerialWithAnExtraBitIsAnotherPen() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveSerial(real, toolCode: 0x0842)
+        XCTAssertEqual(state.resolveSerial(0x0280_0000, toolCode: 0x0842), 0x0280_0000)
+        XCTAssertEqual(state.seenSerials[0x0842]?.count, 2)
+    }
+
+    func testMisreadContainedInTwoPensPassesThrough() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveSerial(real, toolCode: 0x0842)
+        _ = state.resolveSerial(0x1480_A5B7, toolCode: 0x0842)
+        XCTAssertEqual(state.resolveSerial(0x0000_0004, toolCode: 0x0842), 0x0000_0004)
+        XCTAssertEqual(state.resolveSerial(0x7180_BD0C, toolCode: 0x0842), real,
+                       "a misread only one pen could give still resolves")
+    }
+
+    func testRealSerialReplacesEarlierMisreads() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(state.resolveSerial(0x7180_BD0C, toolCode: 0x0842), 0x7180_BD0C,
+                       "nothing to resolve against yet")
+        XCTAssertEqual(state.resolveSerial(real, toolCode: 0x0842), real)
+        XCTAssertEqual(state.seenSerials[0x0842], [real])
+        XCTAssertEqual(state.resolveSerial(0x7180_BD0C, toolCode: 0x0842), real)
+    }
+
+    func testZeroSerialAndToolCodePassThrough() {
+        var state = IntuosV2Decoder.State()
+        _ = state.resolveSerial(real, toolCode: 0x0842)
+        XCTAssertEqual(state.resolveSerial(0, toolCode: 0x0842), 0)
+        XCTAssertEqual(state.resolveSerial(0x0080_0000, toolCode: 0), 0x0080_0000)
+    }
+
+    // MARK: - USB path
+
+    func testEntryMisreadEntersAsThePen() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(enters(decode(usb(serial: real), state: &state)).map(\.serial), [real])
+        _ = decode(exitFrame, state: &state)
+        // Back in range, the entry frame misread, then the real serial.
+        XCTAssertEqual(enters(decode(usb(serial: 0x7180_BD0C), state: &state)).map(\.serial), [real])
+        XCTAssertTrue(enters(decode(usb(serial: real), state: &state)).isEmpty, "no second enter")
+    }
+
+    func testWholeSessionMisreadEntersOnceAsThePen() {
+        var state = IntuosV2Decoder.State()
+        _ = decode(usb(serial: real), state: &state)
+        _ = decode(exitFrame, state: &state)
+        var all: [ToolIdentity] = []
+        for _ in 0..<5 { all += enters(decode(usb(serial: 0x0080_0000), state: &state)) }
+        XCTAssertEqual(all.map(\.serial), [real])
+    }
+
+    func testMidStrokeMisreadIsNoToolChange() {
+        var state = IntuosV2Decoder.State()
+        _ = decode(usb(serial: real, status: 0x61), state: &state)
+        XCTAssertTrue(enters(decode(usb(serial: 0x7180_3D44, status: 0x61), state: &state)).isEmpty)
+        XCTAssertTrue(enters(decode(usb(serial: real, status: 0x61), state: &state)).isEmpty)
+        XCTAssertEqual(state.lastSerial, real)
+    }
+
+    func testPenSwapStillAnnouncesEachPen() {
+        var state = IntuosV2Decoder.State()
+        let other: UInt32 = 0x1480_A5B7
+        XCTAssertEqual(enters(decode(usb(serial: real), state: &state)).map(\.serial), [real])
+        XCTAssertEqual(enters(decode(usb(serial: other), state: &state)).map(\.serial), [other])
+        XCTAssertEqual(enters(decode(usb(serial: real), state: &state)).map(\.serial), [real])
+    }
+
+    func testPackingGripPenKeepsItsProofThroughAMisread() {
+        let gripPen: UInt32 = 0x2180_1D4E
+        var state = IntuosV2Decoder.State()
+        _ = decode(usb(serial: gripPen, toolCode: 0x0802), state: &state)
+        state.packingGripPens.insert(gripPen)
+        // Lower button held while hovering, from a misread serial.
+        var bytes = usb(serial: 0x2180_0D4E, toolCode: 0x0802, status: 0x61)
+        bytes[8] = 0x00; bytes[9] = 0x08  // exactly 2048
+        let pen = decode(bytes, state: &state).compactMap { r -> TabletPoint? in
+            if case .pen(let p) = r { return p } else { return nil }
+        }.first
+        XCTAssertEqual(pen?.penButton1, true, "the proven pen's button reads as a button")
+        XCTAssertEqual(pen?.pressure, 0)
+    }
+
+    // MARK: - Bluetooth path
+
+    func testBluetoothMisreadIsNoToolChange() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(enters(decode(bt(serial: real), state: &state)).map(\.serial), [real])
+        for misread in misreads {
+            XCTAssertTrue(enters(decode(bt(serial: misread), state: &state)).isEmpty,
+                          String(format: "0x%08X", misread))
+        }
+        XCTAssertEqual(state.lastSerial, real)
+    }
+}

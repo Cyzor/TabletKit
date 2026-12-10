@@ -94,7 +94,7 @@ extension IntuosV2Decoder {
         // Without the serial a pen was filed under its tool code over
         // Bluetooth and its serial over USB: two entries, two sets of settings.
         let serial: UInt32 = report.count >= 105
-            ? report.le32(at: 99)
+            ? state.resolveSerial(report.le32(at: 99), toolCode: toolCode)
             : 0
         let isMouse = (toolCode & 0x000F) == 0x0006
         // Art Pen tool codes: 0x0804, 0x1108.

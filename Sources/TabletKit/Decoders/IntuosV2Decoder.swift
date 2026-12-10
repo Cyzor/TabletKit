@@ -212,8 +212,8 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         // Fire toolEnter whenever the active tool changes — either by serial (pens)
         // or by toolCode alone when serial = 0 (some mouse accessories).
         if report.count >= 27 {
-            let serial = report.le32(at: 17)
             let toolCode = UInt16(report.le16(at: 21))
+            let serial = state.resolveSerial(report.le32(at: 17), toolCode: toolCode)
             // Boundary-noise frames (0x40) carry zero tool code. Don't overwrite the
             // valid code from the last good frame.
             if toolCode != 0 {
@@ -426,17 +426,18 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         else { return [] }
 
         var results: [DecodeResult] = []
+        let serial = state.resolveSerial(result.serial, toolCode: result.toolCode)
         if result.toolCode != 0
-            && (result.serial != state.lastSerial || result.toolCode != state.lastToolCode)
+            && (serial != state.lastSerial || result.toolCode != state.lastToolCode)
         {
-            state.lastSerial = result.serial
+            state.lastSerial = serial
             state.lastToolCode = result.toolCode
             state.currentToolCode = result.toolCode
             state.toolIsMouse = result.isMouse
             results.append(
                 .toolEnter(
                     ToolIdentity(
-                        serial: result.serial,
+                        serial: serial,
                         toolCode: result.toolCode,
                         isEraser: result.point.eraser,
                         isMouse: result.isMouse)))
@@ -578,6 +579,9 @@ extension IntuosV2Decoder {
         package var lastSerial: UInt32 = 0
         /// Tool code at the last tool change.
         package var lastToolCode: UInt16 = 0
+        /// Serials seen since connecting, by tool code, outermost only:
+        /// none holds another's 1-bits. See `resolveSerial`.
+        package var seenSerials: [UInt16: [UInt32]] = [:]
         /// The tool in range.
         package var currentToolCode: UInt16 = 0
         /// Whether the last report had the pen in range.
@@ -645,6 +649,25 @@ extension IntuosV2Decoder {
 }
 
 extension IntuosV2Decoder.State {
+    /// The serial a reported one stands for. The tablet sometimes reports
+    /// a pen's serial with some 1-bits read as 0, tool code intact, in a
+    /// frame it marks as good. A serial that drops 1-bits from exactly one
+    /// serial seen since connecting, with the same tool code, is that
+    /// serial. Two or more such serials leave it as reported, since it
+    /// can't be attributed. Anything else is a new pen, or a real serial
+    /// arriving after its own misreads, which then replaces them.
+    mutating func resolveSerial(_ serial: UInt32, toolCode: UInt16) -> UInt32 {
+        guard serial != 0, toolCode != 0 else { return serial }
+        var known = seenSerials[toolCode] ?? []
+        let containing = known.filter { $0 != serial && $0 & serial == serial }
+        if containing.count == 1 { return containing[0] }
+        if !containing.isEmpty || known.contains(serial) { return serial }
+        known.removeAll { $0 & serial == $0 }
+        known.append(serial)
+        seenSerials[toolCode] = known
+        return serial
+    }
+
     /// Some Intuos4 Grip Pens pack their barrel buttons into pressure, over
     /// USB and Bluetooth alike: bit 11 for the lower, bit 12 for the upper,
     /// with the tip bit set even while hovering, and their own pressure in
