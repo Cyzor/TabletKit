@@ -85,7 +85,17 @@ public final class IOKitHIDInterface: HIDInterface, @unchecked Sendable {
     /// The open callback's state, while one is registered.
     private var sink: ReportSink?
 
-    public init(_ device: IOHIDDevice) { self.device = device }
+    /// False for another reference to a service already read through one:
+    /// it still takes writes, but reading it too would deliver every report
+    /// twice.
+    let readsInput: Bool
+
+    public convenience init(_ device: IOHIDDevice) { self.init(device, readsInput: true) }
+
+    init(_ device: IOHIDDevice, readsInput: Bool) {
+        self.device = device
+        self.readsInput = readsInput
+    }
 
     public var vendorID: Int { hidIntProperty(device, kIOHIDVendorIDKey) }
     public var productID: Int { hidIntProperty(device, kIOHIDProductIDKey) }
@@ -133,7 +143,7 @@ public final class IOKitHIDInterface: HIDInterface, @unchecked Sendable {
     public func open(seize: Bool, onReport: @escaping @Sendable (HIDReport, UInt64) -> Void) -> IOReturn {
         let options = IOOptionBits(seize ? kIOHIDOptionsTypeSeizeDevice : kIOHIDOptionsTypeNone)
         let ret = IOHIDDeviceOpen(device, options)
-        guard ret == kIOReturnSuccess else { return ret }
+        guard ret == kIOReturnSuccess, readsInput else { return ret }
         let sink = ReportSink(size: max(maxInputReportSize, 192), onReport: onReport)
         self.sink = sink
         IOHIDDeviceRegisterInputReportWithTimeStampCallback(

@@ -117,9 +117,25 @@ package final class IOKitBackend: HIDBackend, @unchecked Sendable {
     @MainActor private func deviceAppeared(_ device: IOHIDDevice) {
         let key = ObjectIdentifier(device)
         guard interfaces[key] == nil, let attached else { return }
-        let interface = IOKitHIDInterface(device)
+        // An interface that more than one matching dictionary takes (a
+        // Xencelabs vendor tunnel that also declares a Pen collection)
+        // arrives once per dictionary, as another reference to the same
+        // service. It joins as before, so the tablet's setup runs for it,
+        // but only the first reference reads input.
+        let id = Self.serviceID(device)
+        let isDuplicate = id != nil && interfaces.values.contains { Self.serviceID($0.device) == id }
+        let interface = IOKitHIDInterface(device, readsInput: !isDuplicate)
         interfaces[key] = interface
         attached(interface)
+    }
+
+    /// The IOKit service's registry entry ID, shared by every reference to
+    /// it. Nil when IOKit can't say, so the reference counts as its own.
+    private static func serviceID(_ device: IOHIDDevice) -> UInt64? {
+        var id: UInt64 = 0
+        guard IORegistryEntryGetRegistryEntryID(IOHIDDeviceGetService(device), &id) == KERN_SUCCESS, id != 0
+        else { return nil }
+        return id
     }
 
     @MainActor private func deviceWent(_ device: IOHIDDevice) {
