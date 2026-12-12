@@ -14,7 +14,7 @@ Run it from the TabletKit folder:
 swift run pen-surface
 ```
 
-Quit MockTab or Wacom's driver first, or two drivers will move the cursor. The terminal needs Input Monitoring permission to read the tablet and Accessibility permission to move the cursor. Both are under System Settings › Privacy & Security.
+Quit MockTab or Wacom's driver first, or two drivers will move the cursor. The terminal needs Input Monitoring permission to read the tablet and Accessibility permission to move the cursor. Both are under System Settings › Privacy & Security. On macOS 27.3 and later, add the terminal to System & App Protection Override instead, choosing Override System Protections.
 
 ## Find the Tablet
 
