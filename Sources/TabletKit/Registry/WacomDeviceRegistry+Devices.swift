@@ -1258,7 +1258,7 @@ extension WacomDeviceRegistry {
             format: .cintiqV1, maxX: 95840, maxY: 54260, maxPressure: 2047,
             buttonCount: 18, bezelButtonCount: 3, hasTouchRing: false, hasTouchStrips: true, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 483, activeHeightMM: 279),
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .verified, activeWidthMM: 483, activeHeightMM: 279),
         .init(
             // Second interface of the DTK-2200 at 0x00FA, not a separate
             // tablet. OTD carries both under one config, split by report

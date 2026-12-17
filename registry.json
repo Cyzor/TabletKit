@@ -2557,7 +2557,7 @@
       "activeHeightMM" : 279,
       "activeWidthMM" : 483,
       "buttonCount" : 18,
-      "confidence" : "crossReferenced",
+      "confidence" : "verified",
       "hasEraser" : true,
       "hasFingerTouch" : false,
       "hasTouchRing" : false,

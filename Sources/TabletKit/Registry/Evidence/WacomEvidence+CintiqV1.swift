@@ -59,9 +59,14 @@ extension WacomEvidence {
             .touch: .init(.hardware, [.testerHardware]),
         ],
         0x00FA: [  // Cintiq 22HD (DTK-2200)
-            .penPosition: .init(.recorded, [.publicRecording, .linuxKernel]),
-            .pressure: .init(.recorded, [.publicRecording, .linuxKernel, .openTabletDriver]),
-            .tabletButtons: .init(.sourced, [.libwacom]),
+            .penPosition: .init(.hardware, [.testerHardware, .publicRecording, .linuxKernel]),
+            .pressure: .init(.hardware, [.testerHardware, .publicRecording, .linuxKernel, .openTabletDriver]),
+            .tilt: .init(.hardware, [.testerHardware]),
+            .eraser: .init(.hardware, [.testerHardware]),
+            .tabletButtons: .init(
+                .hardware, [.testerHardware, .libwacom, .linuxKernel],
+                note: "The three panel keys are untested on hardware; their bits match the kernel."),
+            .strips: .init(.hardware, [.testerHardware, .linuxKernel]),
         ],
         0x0325: [  // Wacom Cintiq Companion 2 (DTH-W1310)
             .penPosition: .init(.sourced, [.linuxKernel]),
