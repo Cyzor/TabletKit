@@ -24,6 +24,8 @@ Each round teaches you a little more. Nothing replaces having the tablet in hand
 
 ## Choose How to Help
 
+Issues labeled [good first issue](https://github.com/Cyzor/TabletKit/labels/good%20first%20issue) are small and self-contained.
+
 ### Send a Recording
 
 **Anyone can do this, and it takes about five minutes.** It's also the most useful thing a person with an unsupported tablet can do. A recording often has everything someone else needs to add the tablet.
