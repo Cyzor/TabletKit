@@ -554,3 +554,6 @@ API breakage: enumelement CintiqPadLayout.companion2 has been added as a new enu
 # Package Effect gains a tablet restart, for pens a pen scan restart leaves
 # unidentified.
 API breakage: enumelement TabletInput.Effect.restartTablet has been added as a new enum case
+
+# Package-level HIDOutputQueue loses its unused synchronous perform.
+API breakage: func HIDOutputQueue.performAndWait(_:) has been removed
