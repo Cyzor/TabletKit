@@ -9,7 +9,7 @@ jobs:
   test:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
       - name: Build
         run: swift build
       - name: Test
@@ -20,7 +20,7 @@ jobs:
   fuzz:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
       - name: Fuzz decoders under the address sanitizer
         env:
           FUZZ_ITERS: "3000"
@@ -33,8 +33,8 @@ jobs:
   strict-concurrency:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0
         with:
           xcode-version: "26.3"
       - name: Build library with complete checking
@@ -49,8 +49,8 @@ jobs:
     if: github.ref_name == 'next' || github.base_ref == 'next'
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0
         with:
           xcode-version: "26.3"
       - name: Compare public symbols with api/public-api.txt
@@ -59,7 +59,7 @@ jobs:
   api-breakage:
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
         with:
           fetch-depth: 0
       # macos-15's default Xcode (16.4, Swift ~6.1) mis-diagnoses every public
@@ -69,7 +69,7 @@ jobs:
       # own comparison is wrong) — a toolchain-specific bug, not a real
       # regression. Pin the newer Xcode already on this runner image, which
       # doesn't hit it; matches "verified on Swift 6.4" below.
-      - uses: maxim-lobanov/setup-xcode@v1
+      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0
         with:
           xcode-version: "26.3"
       - name: Diagnose API breaking changes
