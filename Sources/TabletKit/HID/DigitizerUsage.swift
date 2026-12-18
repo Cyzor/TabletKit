@@ -15,7 +15,7 @@ import Foundation
 /// pages.** A Cintiq Pro's pen report declares Tip Switch as `0xFF0D`/`0x42`,
 /// pressure as `0xFF0D`/`0x30`, tilt as `0xFF0D`/`0x3D`—`0x3E` — the standard
 /// numbers, on a vendor page. Judging such a field by its page alone calls the
-/// most completely self-describing descriptors we have "opaque", which is
+/// most completely self-describing descriptors of all "opaque", which is
 /// exactly backwards and sends anyone reading a capture off to do correlation
 /// analysis against a descriptor that already spells out every field.
 ///

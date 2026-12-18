@@ -43,9 +43,9 @@ public struct ToolSpec: Codable, Identifiable, Equatable, Sendable {
     /// True if this tool supports rotation (twist) data.
     public let hasRotation: Bool
 
-    /// True if this tool has a wheel *we can decode* — not whether the
+    /// True if this tool has a wheel *TabletKit can decode* — not whether the
     /// hardware has one. Apps offer a bindable wheel row on this flag, so a
-    /// `true` we can't deliver advertises a dead control.
+    /// `true` it can't deliver advertises a dead control.
     ///
     /// Cordless mice, plus the Intuos4/5 airbrush (0x0902/0x090A) since
     /// `IntuosV1Decoder` gained the `0x0a` packet. The Intuos3 airbrushes

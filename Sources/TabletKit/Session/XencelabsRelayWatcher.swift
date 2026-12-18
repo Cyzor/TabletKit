@@ -20,7 +20,7 @@ package enum RemoteLinkChange: Sendable, Equatable {
 /// GetReport call or from the dongle's own descriptors — but the puck
 /// broadcasts it unprompted, unconditionally, in the trailer of every
 /// single report it sends (status or real data alike, over the dongle
-/// *and* direct USB), so we can read it off the wire instead of needing
+/// *and* direct USB), so it can be read off the wire instead of needing
 /// any prior pairing record. One-shot per dongle connection.
 ///
 /// One per receiver, used on the input thread.
