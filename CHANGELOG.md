@@ -44,6 +44,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Fixed
 
+- The 2015 Intuos (CTL/CTH-490 and -690) no longer reports its pen fully tilted; its Intuos Pen has no tilt sensor.
 - A CTL-6100 pen that moves but can't click gets up to two scan restarts.
 - Pen scanning switches on at connect and at wake.
 - Firm presses no longer read as side buttons on Grip Pens on Intuos Pro (2017).

@@ -338,6 +338,23 @@ public enum ToolCatalog: Sendable {
             supportedFamilies: [.intuosProGen1, .intuosProGen2]
         )
 
+        // Intuos Pen (LP-190) for the 2015 Intuos (CTL/CTH-490 and -690),
+        // per libwacom: pressure and hover distance, no tilt, no eraser.
+        // Seen from a CTH-690.
+        catalog[0x08E2] = ToolSpec(
+            toolCode: 0x08E2,
+            name: "Intuos Pen",
+            toolType: .stylus,
+            buttonCount: 2,
+            maxPressure: 2047,
+            hasTilt: false,
+            hasRotation: false,
+            hasWheel: false,
+            hasEraserVariant: false,
+            eraserToolCode: nil,
+            supportedFamilies: [.intuosProGen1]
+        )
+
         // MARK: - Art Pen (rotatable, ABS_Z barrel)
 
         // Art Marker / Art Pen (Intuos3 ZP-600 + Intuos4 — same code, same kernel is_art_pen flag)
@@ -1151,6 +1168,13 @@ public enum ToolCatalog: Sendable {
     /// signal is the only thing that ends proximity for an unrecognized pen.
     public static func hasRotation(toolCode: UInt16) -> Bool {
         spec(forToolCodeRaw: toolCode)?.hasRotation ?? false
+    }
+
+    /// Whether this tool is known to have no tilt sensor. Such pens leave
+    /// the tilt bytes empty, which decode as the pen lying flat, so decoders
+    /// report no tilt for them. Unknown tool code → false.
+    package static func lacksTilt(toolCode: UInt16) -> Bool {
+        spec(forToolCodeRaw: toolCode)?.hasTilt == false
     }
 
     /// Returns all tool specifications for a given device family.

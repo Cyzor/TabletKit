@@ -281,7 +281,8 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         // as the lowest pressure bit.
         let pressure = IntuosPenPacket.pressure(
             report, maxPressure: spec.maxPressure, statusBit: spec.maxPressure == 2047)
-        let tilt = IntuosPenPacket.tilt(report)
+        let tilt = ToolCatalog.lacksTilt(toolCode: state.currentToolCode)
+            ? (x: 0.0, y: 0.0) : IntuosPenPacket.tilt(report)
         state.lastPenButtons = ((status & 0x02) != 0, (status & 0x04) != 0)
         state.lastPenPacket = (pressure, tilt.x, tilt.y)
 
