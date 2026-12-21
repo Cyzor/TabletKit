@@ -45,14 +45,16 @@ final class TabletQuirksTests: XCTestCase {
     }
 
     /// The One S and M send real pen data in report 0x06; only the three
-    /// USB rows the driver exempted before quirks existed are exempt, plus
-    /// the CTK-4120, which reads like them.
+    /// USB rows the driver exempted before quirks existed are exempt. The
+    /// CTK models send report 0x1E and keep the rule.
     func testWacomOneRowsHaveNoIdleReport() {
-        for pid in [0x0100, 0x0102, 0x0104, 0x0109] {
+        for pid in [0x0100, 0x0102, 0x0104] {
             XCTAssertNil(WacomDeviceRegistry.spec(for: pid)?.quirks.usbIdleReport, "0x\(String(pid, radix: 16))")
         }
         XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x0105)?.quirks.usbIdleReport)
         XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x03F9)?.quirks.usbIdleReport)  // PTK-870
+        XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x0109)?.quirks.usbIdleReport)  // CTK-4120
+        XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x010A)?.quirks.usbIdleReport)  // CTK-6120
     }
 
     func testOverrideKeepsOtherDefaults() {

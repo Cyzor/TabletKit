@@ -1,5 +1,5 @@
 {
-  "deviceCount" : 198,
+  "deviceCount" : 199,
   "devices" : [
     {
       "activeHeightMM" : null,
@@ -2422,6 +2422,28 @@
       "touchMaxY" : 0
     },
     {
+      "activeHeightMM" : 135,
+      "activeWidthMM" : 240,
+      "buttonCount" : 0,
+      "confidence" : "experimental",
+      "hasEraser" : true,
+      "hasFingerTouch" : false,
+      "hasTouchRing" : false,
+      "isPenDisplay" : false,
+      "maxPressure" : 8191,
+      "maxTouchContacts" : 0,
+      "maxX" : 48000,
+      "maxY" : 27000,
+      "name" : "Wacom CTK-6120",
+      "outOfScope" : null,
+      "parser" : "intuosV3",
+      "productID" : "0x010A",
+      "productStringMatch" : null,
+      "seizeUSB" : false,
+      "touchMaxX" : 0,
+      "touchMaxY" : 0
+    },
+    {
       "activeHeightMM" : 330,
       "activeWidthMM" : 432,
       "buttonCount" : 8,
@@ -3096,7 +3118,7 @@
       "maxY" : 43884,
       "name" : "DTK-168E",
       "outOfScope" : null,
-      "parser" : "intuosV2",
+      "parser" : "intuosV3",
       "productID" : "0x03EE",
       "productStringMatch" : null,
       "seizeUSB" : true,
@@ -3294,7 +3316,7 @@
       "maxY" : 43884,
       "name" : "Wacom Cintiq 16 gen 3 (DTK-168)",
       "outOfScope" : null,
-      "parser" : "intuosV2",
+      "parser" : "intuosV3",
       "productID" : "0x03E6",
       "productStringMatch" : null,
       "seizeUSB" : true,

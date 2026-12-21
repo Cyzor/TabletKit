@@ -1164,15 +1164,24 @@ extension WacomDeviceRegistry {
         .init(
             // 2026 pen-only Intuos, launched in China and likely sold elsewhere
             // as "Wacom Intuos Small". Ships with the Lite Pen (two side
-            // buttons); Pro Pen 3 also works. Range, pressure, and init come
-            // from OTD, which reads it like the CTC rows above. Wacom's spec
-            // sheet gives 170 x 96 mm at 5080 lpi, exactly OTD's maxima.
-            productID: 0x0109, name: "Wacom CTK-4120",  // ⚠ from OTD only
+            // buttons); Pro Pen 3 also works. Wacom's spec sheet gives 170 x
+            // 96 mm at 5080 lpi, exactly the range a public recording
+            // reaches. Its pen report is 0x1E, with tilt, so 0x06 keeps the
+            // family's idle rule.
+            productID: 0x0109, name: "Wacom CTK-4120",  // ⚠ from OTD + public recording
             format: .intuosV3, maxX: 34000, maxY: 19200, maxPressure: 8191,
-            buttonCount: 0, hasTouchRing: false, hasEraser: true,
-            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 170, activeHeightMM: 96)
-            // Report 0x06 may be the real pen report, as on the CTC rows.
-            .withQuirks { $0.usbIdleReport = nil },
+            buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
+            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 170, activeHeightMM: 96),
+        .init(
+            // The CTK-4120's medium sibling, which calls itself "Wacom Intuos
+            // M". An owner's public recording reaches exactly this range and
+            // pressure (5080 lpi, like the small one), with tilt and two side
+            // buttons. Its pen report is 0x1E, so 0x06 keeps the family's
+            // idle rule.
+            productID: 0x010A, name: "Wacom CTK-6120",  // ⚠ from a public recording only
+            format: .intuosV3, maxX: 48000, maxY: 27000, maxPressure: 8191,
+            buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
+            seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 240, activeHeightMM: 135),
 
         // MARK: Cintiq through the 27QHD (cintiqV1, intuosV1)
         // These pen displays expose a mouse-compatible collection whose report
@@ -1625,9 +1634,9 @@ extension WacomDeviceRegistry {
         .init(
             // Pen range and pressure: vendor model properties.
             // libwacom wacom-dtk-168e.tablet: Width=356 Height=203mm, no touch,
-            // no buttons.
+            // no buttons. Format follows the DTK-168.
             productID: 0x03EE, name: "DTK-168E",  // ⚠ groundwork only
-            format: .intuosV2, maxX: 69736, maxY: 43884, maxPressure: 8191,
+            format: .intuosV3, maxX: 69736, maxY: 43884, maxPressure: 8191,
             buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219),
@@ -1709,9 +1718,11 @@ extension WacomDeviceRegistry {
             confidence: .crossReferenced,
             activeWidthMM: 457, activeHeightMM: 254),
         .init(
-            // Pen range and pressure: vendor model properties.
-            productID: 0x03E6, name: "Wacom Cintiq 16 gen 3 (DTK-168)",  // ⚠ pen range from vendor model properties only
-            format: .intuosV2, maxX: 69736, maxY: 43884, maxPressure: 8191,
+            // Pen range and pressure: vendor model properties, matched by a
+            // public recording. Its 0x1E reports fold back inside the edge as
+            // the pen leaves the glass, which only the intuosV3 decoder skips.
+            productID: 0x03E6, name: "Wacom Cintiq 16 gen 3 (DTK-168)",  // ⚠ from vendor model properties + public recording
+            format: .intuosV3, maxX: 69736, maxY: 43884, maxPressure: 8191,
             buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219),

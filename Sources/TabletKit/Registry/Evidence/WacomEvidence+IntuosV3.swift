@@ -18,8 +18,14 @@ extension WacomEvidence {
             .pressure: .init(.sourced, [.openTabletDriver]),
         ],
         0x0109: [  // Wacom CTK-4120
-            .penPosition: .init(.sourced, [.openTabletDriver]),
-            .pressure: .init(.sourced, [.openTabletDriver]),
+            .penPosition: .init(.recorded, [.publicRecording, .openTabletDriver]),
+            .pressure: .init(.recorded, [.publicRecording, .openTabletDriver]),
+            .tilt: .init(.recorded, [.publicRecording]),
+        ],
+        0x010A: [  // Wacom CTK-6120
+            .penPosition: .init(.recorded, [.publicRecording]),
+            .pressure: .init(.recorded, [.publicRecording]),
+            .tilt: .init(.recorded, [.publicRecording]),
         ],
         0x040F: [  // Wacom One 14 (DTC-141)
             .penPosition: .init(.hardware, [.testerHardware]),
@@ -34,6 +40,11 @@ extension WacomEvidence {
             .penPosition: .init(.sourced, [.descriptorCorpus]),
             .pressure: .init(.sourced, [.descriptorCorpus]),
             .touch: .init(.sourced, [.descriptorCorpus]),
+        ],
+        0x03E6: [  // Wacom Cintiq 16 gen 3 (DTK-168)
+            .penPosition: .init(.recorded, [.publicRecording]),
+            .pressure: .init(.recorded, [.publicRecording]),
+            .tilt: .init(.recorded, [.publicRecording]),
         ],
         0x03F0: [  // Wacom Movink 13 (DTH-135)
             .penPosition: .init(.sourced, [.openTabletDriver]),

@@ -4,7 +4,7 @@ This page covers what's particular to Wacom's pen displays (Cintiq and PL) and t
 
 - **Cintiq 12WX through 27QHD, and the 13HD:** the [Intuos 10-byte report](Wacom-Intuos-10-Byte-Protocol.md).
 - **Cintiq 16, 22, and 24, Cintiq Pro, Wacom One, and MobileStudio Pro:** the [Intuos Pro gen 2 report](Wacom-Intuos-Pro-Gen2-Protocol.md), some in its `0x1E` form.
-- **Movink 13:** the [gen 3 `0x1E` report](Wacom-Intuos-Pro-Gen3-Protocol.md).
+- **Movink 13 and Cintiq 16 (DTK-168):** the [gen 3 `0x1E` report](Wacom-Intuos-Pro-Gen3-Protocol.md).
 
 Each fact carries a label, as on the other pages: **observed** on hardware, from the Linux **kernel** source, or **unverified**.
 

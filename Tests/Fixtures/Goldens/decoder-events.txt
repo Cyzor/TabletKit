@@ -110,7 +110,8 @@
 0x0102 inputs=1059 pen=143 tool=20 pad=277 dial=319 touch=0 device=31 digest=ad95e7ad28d4f166  # Wacom One M (CTC-6110WL)
 0x0103 inputs=1068 pen=114 tool=22 pad=53 dial=103 touch=0 device=72 digest=f73865fe28eeec6b  # Wacom One M (CTC-6110WL, Bluetooth)
 0x0105 inputs=1051 pen=240 tool=66 pad=108 dial=73 touch=0 device=73 digest=70e47ef34644a91b  # Wacom One M (CTC-6110WL, Android)
-0x0109 inputs=1049 pen=78 tool=22 pad=321 dial=527 touch=0 device=37 digest=bc5176ead8dcd2c8  # Wacom CTK-4120
+0x0109 inputs=1049 pen=78 tool=22 pad=321 dial=527 touch=0 device=37 digest=185734e3611eb484  # Wacom CTK-4120
+0x010A inputs=1051 pen=25 tool=11 pad=267 dial=447 touch=0 device=43 digest=1079ffd6c7bf9760  # Wacom CTK-6120
 0x003F inputs=1044 pen=173 tool=30 pad=246 dial=0 touch=0 device=0 digest=434a2225b1e7856f  # Cintiq 21UX (DTZ-2100)
 0x00C5 inputs=1045 pen=193 tool=18 pad=255 dial=0 touch=0 device=0 digest=5138a678efb7a53d  # Cintiq 20WSX (DTZ-2000W)
 0x00C6 inputs=1051 pen=116 tool=11 pad=321 dial=0 touch=0 device=0 digest=53f07e98eb87007c  # Cintiq 12WX
@@ -141,7 +142,7 @@
 0x0391 inputs=1055 pen=288 tool=48 pad=256 dial=0 touch=0 device=29 digest=b8fe200f11509d83  # Cintiq 22 (DTK-2260)
 0x0396 inputs=1062 pen=384 tool=25 pad=164 dial=0 touch=44 device=23 digest=907d303907b1a364  # DTK-1660E
 0x03B0 inputs=1056 pen=206 tool=32 pad=248 dial=0 touch=0 device=6 digest=555e1adf02678362  # DTK-1660E
-0x03EE inputs=1053 pen=266 tool=45 pad=224 dial=0 touch=21 device=68 digest=8406cd379c645442  # DTK-168E
+0x03EE inputs=1051 pen=122 tool=42 pad=284 dial=447 touch=0 device=49 digest=ccac80e1179b6c7f  # DTK-168E
 0x03EF inputs=1061 pen=216 tool=56 pad=234 dial=0 touch=0 device=23 digest=0ef32c702724e242  # DTK-246E
 0x035A inputs=1051 pen=299 tool=16 pad=207 dial=0 touch=0 device=6 digest=d4ac0f1ee04702f2  # DTH-1152
 0x037D inputs=1069 pen=232 tool=19 pad=367 dial=0 touch=0 device=181 digest=2682fe98e84b8316  # DTH-2452
@@ -150,7 +151,7 @@
 0x03BD inputs=1052 pen=202 tool=42 pad=313 dial=0 touch=0 device=122 digest=1f2fdf6ef10ee222  # Wacom One (DTC-133)
 0x03CE inputs=1061 pen=121 tool=18 pad=346 dial=0 touch=0 device=86 digest=ad084c7ea5ec2741  # Wacom One Pen Display 12 (DTC-121)
 0x03D0 inputs=1058 pen=147 tool=30 pad=220 dial=0 touch=0 device=86 digest=2aad410a19ee3ee5  # Wacom Cintiq Pro 22 (DTH-227)
-0x03E6 inputs=1069 pen=275 tool=21 pad=303 dial=0 touch=0 device=96 digest=fe61c40b81d23f35  # Wacom Cintiq 16 gen 3 (DTK-168)
+0x03E6 inputs=1067 pen=99 tool=26 pad=151 dial=177 touch=0 device=80 digest=38ab900d432f7365  # Wacom Cintiq 16 gen 3 (DTK-168)
 0x040F inputs=1059 pen=154 tool=35 pad=120 dial=168 touch=0 device=53 digest=8abad562fd868dad  # Wacom One 14 (DTC-141)
 0x03E7 inputs=1062 pen=90 tool=19 pad=289 dial=0 touch=0 device=61 digest=eefd69d667a4e812  # Wacom Cintiq 24 (DTK246)
 0x03FD inputs=1071 pen=339 tool=112 pad=231 dial=0 touch=0 device=58 digest=50008710a8291a7f  # Wacom Cintiq 24 Touch (DTH246)
