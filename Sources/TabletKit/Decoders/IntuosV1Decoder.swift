@@ -11,7 +11,6 @@ import Foundation
 /// (0x00F4), and other tablets with the 10-byte IntuosV1 layout.
 ///
 /// Report IDs:
-///   0x01  BLE pen report (23 bytes)
 ///   0x02  USB pen report (10 bytes), or the 64-byte BPT3 touch/pad
 ///         container on INTUOSHT2 models (CTH-690)
 ///   0x03  pad: ring + express keys (10 bytes), over USB and the
@@ -43,11 +42,6 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         guard report.count >= 2 else { return [] }
         let id = report[0]
 
-        if id == 0x01 && report.count >= 11 {
-            return decodeBLEPen(
-                report: report, spec: spec, state: &state,
-                deviceFamily: deviceFamily)
-        }
         if id == 0x03 && report.count >= 22 {
             return decodeIntuos4WLAggregated(report: report, spec: spec, state: &state, deviceFamily: deviceFamily)
         }
@@ -55,7 +49,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
             return decodeIntuos4WLAggregated(report: report, spec: spec, state: &state, deviceFamily: deviceFamily)
         }
         if id == 0x03 && report.count >= 5 {
-            guard let aux = decodeBLEPadAux(report: report) else { return [] }
+            guard let aux = decodeIntuos5PadReport(report: report) else { return [] }
             return [.aux(aux)]
         }
         if id == 0x11 {
@@ -339,43 +333,6 @@ package struct IntuosV1Decoder: TabletReportDecoder {
             toolCode: toolCode, deviceFamily: deviceFamily,
             toolIsSupported: &state.toolIsSupported, results: &results)
 
-        return results
-    }
-
-    // MARK: - BLE HOGP pen (0x01)
-
-    private func decodeBLEPen(
-        report: HIDReport,
-        spec: DigitizerSpec,
-        state: inout State,
-        deviceFamily: DeviceFamily
-    ) -> [DecodeResult] {
-        // BLE uses 13-bit pressure regardless of the device's USB maxPressure.
-        let bleSpec = DigitizerSpec(maxX: spec.maxX, maxY: spec.maxY, maxPressure: 8191)
-        guard
-            let result = decodeBLEPenReport(
-                report: report, spec: bleSpec,
-                lastX: &state.lastX, lastY: &state.lastY
-            )
-        else { return [] }
-
-        var results: [DecodeResult] = []
-        if result.toolCode != 0
-            && (result.serial != state.lastSerial || result.toolCode != state.currentToolCode)
-        {
-            state.lastSerial = result.serial
-            state.currentToolCode = result.toolCode
-            state.isEraser = result.point.eraser
-            state.toolIsMouse = result.isMouse
-            results.append(
-                .toolEnter(
-                    ToolIdentity(
-                        serial: result.serial,
-                        toolCode: result.toolCode,
-                        isEraser: result.point.eraser,
-                        isMouse: result.isMouse)))
-        }
-        results.append(.pen(result.point))
         return results
     }
 

@@ -8,8 +8,8 @@ import XCTest
 final class ToolCatalogEraserTests: XCTestCase {
     /// An eraser end the catalog doesn't list is still an eraser, not its tip.
     func testUnlistedEraserIsNotItsTip() throws {
-        let listed = Set(ToolCatalog.allUniqueTools.map(\.toolCode))
-        let tip = try XCTUnwrap(ToolCatalog.allUniqueTools.first {
+        let listed = Set(ToolCatalog.allTools.keys)
+        let tip = try XCTUnwrap(ToolCatalog.allTools.values.first {
             $0.toolType == .stylus && $0.toolCode & 0x000F != 0x0006
                 && $0.toolCode & 0x0008 == 0 && !listed.contains($0.toolCode | 0x0008)
         })

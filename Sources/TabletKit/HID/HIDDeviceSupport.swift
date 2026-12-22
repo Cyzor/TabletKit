@@ -62,31 +62,6 @@ public struct DigitizerSpec: Sendable {
     /// `nil` means unknown: decoders must not substitute a guessed constant, and
     /// should keep the fraction unverified rather than silently claim an angle.
     public var tiltMaxDegrees: Double? = nil
-    /// Debug-only override for `penButton2`'s source bit, set from a
-    /// diagnostic UI when a device's real button-2 wire position is unknown
-    /// (see `IntuosV3Decoder.decodeStandardDigitizerReport`, built for the
-    /// CTC-4110WL — `Cyzor/tablet-driver` issue #16). `nil` means "use each
-    /// decoder's normal, hardcoded bit." Not read by any decoder other than
-    /// the one(s) explicitly wired to consult it — adding this field does
-    /// not by itself change behavior anywhere.
-    public var debugButton2Source: DebugBitSource? = nil
-
-    /// A raw byte index + bit index into a device's live report, for
-    /// `debugButton2Source`. Out-of-range `byteIndex` (past the report's
-    /// actual length) is handled by the consuming decoder, not here — this
-    /// is just a coordinate pair.
-    public struct DebugBitSource: Sendable, Equatable, Codable {
-        /// Byte offset in the report, counting the report ID as 0.
-        public var byteIndex: Int
-        /// Bit within that byte, 0 being the lowest.
-        public var bitIndex: Int
-        /// Creates a byte and bit position.
-        public init(byteIndex: Int, bitIndex: Int) {
-            self.byteIndex = byteIndex
-            self.bitIndex = bitIndex
-        }
-    }
-
     /// Creates a spec. For a registry device, use
     /// ``TabletSpec/digitizerSpec`` instead.
     public init(
@@ -101,8 +76,7 @@ public struct DigitizerSpec: Sendable {
         ringSlotCount: Int = 4,
         hasFingerTouch: Bool = false,
         maxTouchContacts: Int = 0,
-        tiltMaxDegrees: Double? = nil,
-        debugButton2Source: DebugBitSource? = nil
+        tiltMaxDegrees: Double? = nil
     ) {
         self.maxX = maxX
         self.maxY = maxY
@@ -116,7 +90,6 @@ public struct DigitizerSpec: Sendable {
         self.hasFingerTouch = hasFingerTouch
         self.maxTouchContacts = maxTouchContacts
         self.tiltMaxDegrees = tiltMaxDegrees
-        self.debugButton2Source = debugButton2Source
     }
 }
 
@@ -138,55 +111,6 @@ public func hidReportDescriptorHex(_ device: IOHIDDevice) -> String? {
     guard let data = IOHIDDeviceGetProperty(device, kIOHIDReportDescriptorKey as CFString) as? Data
     else { return nil }
     return data.map { String(format: "%02x", $0) }.joined()
-}
-
-/// Query the HID descriptor elements for the digitizer's coordinate and pressure ranges.
-///
-/// Returns `(maxX, maxY, maxPressure)` read from logical-maximum values on
-/// Generic Desktop X/Y and Digitizer Tip Pressure elements. Also returns
-/// `isLargeReport` (true when MaxInputReportSize > 64) to distinguish IntuosV1
-/// from IntuosV2 report families.
-///
-/// Used by `TabletManager` when building a `TabletSpec` at runtime —
-/// e.g. for the ACK-40401 wireless dongle whose paired-tablet dimensions are
-/// encoded in its HID descriptor rather than the static registry.
-public func queryHIDDigitizerSpec(_ device: IOHIDDevice)
-    -> (maxX: Int, maxY: Int, maxPressure: Int, isLargeReport: Bool)
-{
-    var maxX = 0
-    var maxY = 0
-    var maxP = 0
-    let maxReportSize = hidIntProperty(device, kIOHIDMaxInputReportSizeKey)
-    let isLargeReport = maxReportSize > 64
-
-    guard let elements = IOHIDDeviceCopyMatchingElements(device, nil, 0) else {
-        let fallbackP = isLargeReport ? 8191 : 1023
-        let (fallbackX, fallbackY) = isLargeReport ? (65535, 40960) : (22860, 14430)
-        return (fallbackX, fallbackY, fallbackP, isLargeReport)
-    }
-
-    let count = CFArrayGetCount(elements)
-    for i in 0..<count {
-        // Fix: Safely unwrap the optional pointer returned by CFArrayGetValueAtIndex
-        guard let rawPtr = CFArrayGetValueAtIndex(elements, i) else { continue }
-        let elem = Unmanaged<IOHIDElement>.fromOpaque(rawPtr).takeUnretainedValue()
-        let page = IOHIDElementGetUsagePage(elem)
-        let usage = IOHIDElementGetUsage(elem)
-        let logMax = IOHIDElementGetLogicalMax(elem)
-
-        if page == 0x01 {
-            if usage == 0x30 && logMax > maxX { maxX = logMax }
-            if usage == 0x31 && logMax > maxY { maxY = logMax }
-        }
-        if page == 0x0D && usage == 0x30 && logMax > maxP { maxP = logMax }
-    }
-
-    // Fallback values when descriptor doesn't specify X/Y. Large devices (192+ byte reports)
-    // get 65535x40960; smaller IntuosV1-family (10-byte) get 22860x14430.
-    if maxX == 0 { maxX = isLargeReport ? 65535 : 22860 }
-    if maxY == 0 { maxY = isLargeReport ? 40960 : 14430 }
-    if maxP == 0 { maxP = isLargeReport ? 8191 : 1023 }
-    return (maxX, maxY, maxP, isLargeReport)
 }
 
 /// Sends the HID Digitizer Input Mode feature report to switch the device into

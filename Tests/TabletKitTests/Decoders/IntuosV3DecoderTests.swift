@@ -1625,47 +1625,6 @@ final class IntuosV3DecoderTests: XCTestCase {
         XCTAssertEqual(pens(r).first?.penButton2, false)
     }
 
-    /// `debugButton2Source` lets a diagnostic UI point at any byte/bit; here
-    /// it's pointed at the same bit2 the previous test proves is otherwise
-    /// ignored, confirming the override actually takes effect.
-    func testDebugButton2SourceOverridesDecodedBit() {
-        var spec = ctc4110wl
-        spec.debugButton2Source = .init(byteIndex: 2, bitIndex: 2)
-        var st = IntuosV3Decoder.State()
-        let r = decode(make0x06(status: 0x46), state: &st, spec: spec)
-        XCTAssertEqual(pens(r).first?.penButton2, true)
-    }
-
-    /// A candidate the reporter picks that isn't actually set this frame
-    /// must read false, not just "some value" — proves the bit read, not
-    /// just the presence of an override, drives the result.
-    func testDebugButton2SourceReadsFalseWhenBitClear() {
-        var spec = ctc4110wl
-        spec.debugButton2Source = .init(byteIndex: 2, bitIndex: 2)
-        var st = IntuosV3Decoder.State()
-        let r = decode(make0x06(status: 0x42), state: &st, spec: spec)
-        XCTAssertEqual(pens(r).first?.penButton2, false)
-    }
-
-    /// An out-of-range pick (past this frame's actual length) must not trap
-    /// — a reporter clicking through candidates live shouldn't be able to
-    /// crash the app on a bad guess.
-    func testDebugButton2SourceOutOfRangeByteIsFalseNotATrap() {
-        var spec = ctc4110wl
-        spec.debugButton2Source = .init(byteIndex: 99, bitIndex: 0)
-        var st = IntuosV3Decoder.State()
-        let r = decode(make0x06(status: 0x42), state: &st, spec: spec)
-        XCTAssertEqual(pens(r).first?.penButton2, false)
-    }
-
-    func testDebugButton2SourceOutOfRangeBitIsFalseNotATrap() {
-        var spec = ctc4110wl
-        spec.debugButton2Source = .init(byteIndex: 2, bitIndex: 9)
-        var st = IntuosV3Decoder.State()
-        let r = decode(make0x06(status: 0x42), state: &st, spec: spec)
-        XCTAssertEqual(pens(r).first?.penButton2, false)
-    }
-
     func testRealCapturePositionAndPressureDecoded() {
         var st = IntuosV3Decoder.State()
         let r = decode(make0x06(status: 0x41, x: 3277, y: 2391, pressure: 4), state: &st, spec: ctc4110wl)

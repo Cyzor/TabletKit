@@ -64,6 +64,10 @@ private let formatTemplates: [ReportFormat: [[UInt8]]] = [
     .graphire: [hex("02 80 34 12 78 56 00 00"), hex("02 80 00 00 00 00 FF 01")],
     .pl: [hex("02 40 2A 20 00 1F 58 00"), hex("02 40 2A 20 08 1F 58 C8")],
     .bamboo: [hex("02 E1 34 12 45 23 E8 03 00")],
+    .intuosV1: [
+        hex("02 C2 80 20 00 00 00 00 00 00"), hex("02 E0 01 F4 07 D0 40 20 40 00"),
+        hex("0C 85 00 02 00 00 00 00 00 00"),
+    ],
     .intuosV2: [
         hex("1E 01 C1 DB FD 00 F4 8D 00 DB 01 0C 00 08 00 00 00 00 00 1F"),
         hex("11 00 00 00 7F 00 00 00 00"),

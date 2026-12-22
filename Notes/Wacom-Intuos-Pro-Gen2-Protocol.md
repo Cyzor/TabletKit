@@ -210,8 +210,6 @@ misses were the opening reports, which have no earlier position to hold.
 
 ## Unverified
 
-- **BLE pen report `0x01`** (23 bytes, tilt possibly scaled as a sine):
-  no capture exists.
 - **Pad data in the 99-byte container**: offset unknown.
 - **Touch report range on the PTH-860**: observed values reach
   12439 × 8639; nobody has read the descriptor yet.

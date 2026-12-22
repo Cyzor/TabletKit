@@ -79,6 +79,16 @@ Source-breaking: now internal to TabletKit, since only its session uses them.
 - `EdgeOfRange`, the edge-of-range settings.
 - `LatencyProbe`, which moved to MockTab.
 
+Source-breaking: gone, since nothing used them.
+
+- `decodeBLEPenReport` and `BLEPenResult`, for a Bluetooth pen format no
+  tablet is known to send, and `decodeBLEPadReport`.
+- `queryHIDDigitizerSpec`; `TabletSession` reads a tablet's ranges itself.
+- `DigitizerSpec.debugButton2Source` and `DebugBitSource`.
+- `CursorSmoother.jitterHistogram` and its bucket bounds.
+- `ToolSpec.baseCode` and `eraserCode`, `ToolCatalog.allUniqueTools` (use
+  `allTools`), and `WacomDeviceRegistry.hasLiveDecoder(for:)`.
+
 ## [0.6.0] — 2026-10-24
 
 A new decoding API, a session layer that runs tablets end to end, Huion,

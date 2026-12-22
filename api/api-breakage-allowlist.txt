@@ -557,3 +557,20 @@ API breakage: enumelement TabletInput.Effect.restartTablet has been added as a n
 
 # Package-level HIDOutputQueue loses its unused synchronous perform.
 API breakage: func HIDOutputQueue.performAndWait(_:) has been removed
+
+# Unused public API and the guessed Bluetooth LE pen decoder go before 0.7.0;
+# the changelog's Removed section lists the public names.
+API breakage: struct BLEPenResult has been removed
+API breakage: func decodeBLEPenReport(report:spec:lastX:lastY:) has been removed
+API breakage: func decodeBLEPadReport(report:) has been removed
+API breakage: func decodeBLEPadAux(report:) has been removed
+API breakage: var DigitizerSpec.debugButton2Source has been removed
+API breakage: struct DigitizerSpec.DebugBitSource has been removed
+API breakage: constructor DigitizerSpec.init(maxX:maxY:maxPressure:buttonCount:hasTilt:hasDualRings:bezelButtonCount:isPenDisplay:ringSlotCount:hasFingerTouch:maxTouchContacts:tiltMaxDegrees:debugButton2Source:) has been removed
+API breakage: func queryHIDDigitizerSpec(_:) has been removed
+API breakage: var ToolCatalog.allUniqueTools has been removed
+API breakage: var ToolSpec.eraserCode has been removed
+API breakage: var ToolSpec.baseCode has been removed
+API breakage: func WacomDeviceRegistry.hasLiveDecoder(for:) has been removed
+API breakage: var CursorSmoother.jitterHistogramBucketsPtPerSample has been removed
+API breakage: var CursorSmoother.jitterHistogram has been removed

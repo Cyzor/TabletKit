@@ -11,8 +11,8 @@ import Foundation
 /// and other tablets with the 192-byte IntuosV2 layout.
 ///
 /// Report IDs:
-/// 0x01 BLE pen report (23 bytes)
-/// 0x03 BLE pad report (9 bytes)
+/// 0x01 cordless mouse buttons (4 bytes)
+/// 0x03 pad report in the Intuos5 layout
 /// 0x10 USB pen report (192 bytes), the main path
 /// 0x11 express keys + touch ring
 /// 0x1E offset pen report; see `decodeOffsetPenReport`
@@ -36,17 +36,11 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         case 0x01:
             // The PTH-660/860 expose a standard USB HID mouse interface (usagePage=0x01)
             // that carries 4-byte button reports for cordless mouse accessories (KC-100).
-            // BLE HOGP pen reports share Report ID 0x01 but are ≥ 23 bytes.
-            // Distinguish by length: ≤ 8 bytes → USB mouse buttons; otherwise → BLE pen.
-            if report.count <= 8 {
-                // [0]=0x01 [1]=buttons(bit0=L,bit1=R,bit2=M) [2]=relX [3]=relY
-                return [.mouseButton(report[1])]
-            }
-            return decodeBLEPen(
-                report: report, spec: spec, state: &state,
-                deviceFamily: deviceFamily)
+            // [0]=0x01 [1]=buttons(bit0=L,bit1=R,bit2=M) [2]=relX [3]=relY
+            guard report.count <= 8 else { return [] }
+            return [.mouseButton(report[1])]
         case 0x03:
-            guard let aux = decodeBLEPadAux(report: report) else { return [] }
+            guard let aux = decodeIntuos5PadReport(report: report) else { return [] }
             return [.aux(aux)]
         case 0x10:
             // Body reads through report[16] (hover distance / mouse scroll counter)
@@ -409,42 +403,6 @@ package struct IntuosV2Decoder: TabletReportDecoder {
                     eraser: (status & 0x30) != 0,  // eraser or invert, as above
                     inProximity: true,
                     hoverDistance: hoverDistance))]
-    }
-
-    // MARK: - BLE HOGP pen (0x01)
-
-    private func decodeBLEPen(
-        report: HIDReport,
-        spec: DigitizerSpec,
-        state: inout State,
-        deviceFamily: DeviceFamily
-    ) -> [DecodeResult] {
-        guard
-            let result = decodeBLEPenReport(
-                report: report, spec: spec,
-                lastX: &state.lastX, lastY: &state.lastY)
-        else { return [] }
-
-        var results: [DecodeResult] = []
-        let (serial, toolCode) = state.resolveIdentity(serial: result.serial, toolCode: result.toolCode)
-        if toolCode != 0
-            && (serial != state.lastSerial || toolCode != state.lastToolCode)
-        {
-            state.lastSerial = serial
-            state.lastToolCode = toolCode
-            state.currentToolCode = toolCode
-            state.toolIsMouse = result.isMouse
-            results.append(
-                .toolEnter(
-                    ToolIdentity(
-                        serial: serial,
-                        toolCode: toolCode,
-                        isEraser: result.point.eraser,
-                        isMouse: result.isMouse)))
-        }
-
-        results.append(.pen(result.point))
-        return results
     }
 
     // MARK: - Aux / express key report (0x11)

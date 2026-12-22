@@ -86,11 +86,9 @@ TabletKit is an independent community project. Wacom Co., Ltd. and other device 
 - ``PrecisionTouchDecoder``
 - ``UCLogicTabletInfo``
 - ``UCLogicProtocol``
-- ``BLEPenResult``
 
 ### HID mechanics
 
-- ``queryHIDDigitizerSpec(_:)``
 - ``hidIntProperty(_:_:)``
 - ``hidReportDescriptorHex(_:)``
 - ``sendWacomInputModeInit(_:tag:)``

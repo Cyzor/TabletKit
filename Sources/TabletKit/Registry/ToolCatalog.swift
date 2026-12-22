@@ -1189,10 +1189,5 @@ public enum ToolCatalog: Sendable {
             maxPressure: 0
         )
     }
-
-    /// Returns all unique tool specifications.
-    public static var allUniqueTools: [ToolSpec] {
-        return Array(allTools.values)
-    }
 }
 

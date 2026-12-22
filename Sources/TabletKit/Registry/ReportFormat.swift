@@ -28,7 +28,6 @@ public enum ReportFormat: String, Sendable {
 
     /// IntuosV2 — Report ID 0x10, 192 bytes, LE24 coordinates, 13-bit pressure.
     /// Covers Intuos Pro second-generation (PTH-460/660/860) and newer.
-    /// Also used over BLE HOGP (Report ID 0x01 pen, 0x03 pad).
     case intuosV2
 
     /// IntuosV3 — pen on Report ID 0x1E (24-bit XY) over USB and 0x1A over

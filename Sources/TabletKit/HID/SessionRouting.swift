@@ -64,8 +64,7 @@ package enum SessionRouting {
     }
 
     /// The descriptor's largest X, Y, and tip pressure, across every report,
-    /// with the defaults a descriptor that declares none gets. The same
-    /// answer `queryHIDDigitizerSpec` reads from IOKit's elements.
+    /// with the defaults a descriptor that declares none gets.
     package static func digitizerRanges(of interface: any HIDInterface) -> (maxX: Int, maxY: Int, maxPressure: Int) {
         var maxX = 0, maxY = 0, maxP = 0
         if let layout = try? HIDReportDescriptorParser.parse(interface.reportDescriptor) {

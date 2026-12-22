@@ -544,7 +544,7 @@ extension WacomDeviceRegistry {
 
         // MARK: Second-generation Intuos Pro (intuosV2)
         // 192-byte reports, LE24 coordinates, 8192-level pressure (13-bit).
-        // Also BLE (Report IDs 0x01 pen, 0x03 pad). seizeUSB=true.
+        // seizeUSB=true.
         //
         //   PTH-460  S   USB 0x0392/0x03DC   BT Classic 0x0393/0x03DD
         //   PTH-660  M   USB 0x0357          BT Classic 0x0360

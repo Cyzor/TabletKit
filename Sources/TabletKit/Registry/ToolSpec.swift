@@ -92,17 +92,11 @@ public struct ToolSpec: Codable, Identifiable, Equatable, Sendable {
     /// Unique identifier (hex string matching toolCode).
     public var id: String { String(format: "0x%04X", toolCode) }
 
-    /// Returns the tool code with eraser bit set (bit 3 of low byte).
-    public var eraserCode: UInt16 { toolCode | 0x0008 }
-
     /// Returns true if this is an eraser tool.
     public var isEraser: Bool { toolType == .eraser }
 
     /// Returns true if this is a mouse/cursor tool.
     public var isMouse: Bool { toolType == .mouse }
-
-    /// Returns the base tool code without eraser bit.
-    public var baseCode: UInt16 { toolCode & ~UInt16(0x0008) }
 
     /// Returns true if this tool is compatible with the given device family.
     /// Empty `supportedFamilies`, or a `nil` family (device family unknown),

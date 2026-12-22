@@ -99,9 +99,7 @@ final class DecoderFuzzTests: XCTestCase {
         for _ in 0..<(Self.iterations * 4) {
             withExactReport(randomReport(&rng, ids: Self.ids)) { report in
                 _ = a.decode(report: report, spec: spec, state: &sa, deviceFamily: .cintiq)
-                var lx = 0, ly = 0
-                _ = decodeBLEPenReport(report: report, spec: spec, lastX: &lx, lastY: &ly)
-                _ = decodeBLEPadReport(report: report)
+                _ = decodeIntuos5PadReport(report: report)
                 _ = decodeWirelessReport(report: report)
             }
         }

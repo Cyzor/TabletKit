@@ -122,12 +122,6 @@ public enum WacomDeviceRegistry: Sendable {
             ?? "Wacom 0x\(String(productID, radix: 16, uppercase: true))"
     }
 
-    /// True when a real decoder exists for this device. Every parser family
-    /// has one, so this is true for every registry row.
-    public static func hasLiveDecoder(for productID: Int) -> Bool {
-        spec(for: productID) != nil
-    }
-
     /// Returns the canonical (USB) product ID for any transport variant of a tablet.
     ///
     /// If `productID` is a Bluetooth or wireless dongle variant, returns the equivalent USB PID.

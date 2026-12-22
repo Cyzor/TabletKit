@@ -801,7 +801,7 @@ package struct IntuosV3Decoder: TabletReportDecoder {
     ///            eraser pressed, bit5 invert (eraser end in range), bit6 in
     ///            range. bit5 is read as the eraser, so it counts in range.
     ///            The descriptor declares no second barrel button, so none is
-    ///            decoded; `debugBit` lets a reporter probe for one.
+    ///            decoded.
     ///   [3..4]   X, LE u16
     ///   [5..6]   Y, LE u16
     ///   [7..8]   pressure, LE u16
@@ -859,28 +859,11 @@ package struct IntuosV3Decoder: TabletReportDecoder {
                     pressure: pressure, maxPressure: spec.maxPressure,
                     tiltX: tiltX, tiltY: tiltY, rotation: 0.0,
                     penButton1: (status & 0x02) != 0,
-                    // No second barrel-switch usage exists in this report's
-                    // descriptor — see the doc comment above. Left false
-                    // unless a diagnostic override names a specific bit to
-                    // try instead (see `DigitizerSpec.debugButton2Source`).
-                    penButton2: Self.debugBit(
-                        spec.debugButton2Source, report: report),
+                    penButton2: false,
                     eraser: (status & 0x20) != 0,
                     inProximity: true,
                     hoverDistance: 0))
         ]
-    }
-
-    /// Reads `source`'s bit from `report`, or `false` if `source` is `nil` or
-    /// its `byteIndex` falls outside `report`'s actual length this frame —
-    /// never traps on an out-of-range diagnostic pick.
-    static func debugBit(
-        _ source: DigitizerSpec.DebugBitSource?, report: HIDReport
-    ) -> Bool {
-        guard let source, source.byteIndex >= 0, source.byteIndex < report.count,
-            source.bitIndex >= 0, source.bitIndex < 8
-        else { return false }
-        return (report[source.byteIndex] & (1 << source.bitIndex)) != 0
     }
 }
 
