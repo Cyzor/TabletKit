@@ -16,7 +16,8 @@ import Foundation
 /// report ID 7 never carries data.
 ///   [1]    tag bitfield (see below)
 ///   [2–3]  X low u16 LE; [10] is X's high byte. The Pen Display's X runs
-///          0–105000, past 16 bits.
+///          0–105000, past 16 bits. The Pen Tablet Medium's fits in 16, and
+///          its 10-byte reports end before [10].
 ///   [4–5]  Y low u16 LE; [11] is Y's high byte (0 in practice)
 ///   [6–7]  pressure, u16 LE (8192 levels)
 ///   [8]    tilt X, signed byte
@@ -87,8 +88,8 @@ package struct XencelabsDecoder: TabletReportDecoder {
         state: inout State,
         deviceFamily: DeviceFamily
     ) -> [DecodeResult] {
-        // Frame length varies: 10 bytes on the wired Quick Keys, 32 on the
-        // dongle and Pen Display. Every pen field fits in the first 10.
+        // Frame length varies: 10 bytes on the wired Quick Keys and the Pen
+        // Tablet Medium, 32 on the dongle and Pen Display.
         guard report.count >= 10, report[0] == Self.penReportID else { return [] }
 
         let tag = report[1]
@@ -131,8 +132,9 @@ package struct XencelabsDecoder: TabletReportDecoder {
             ]
         }
 
-        // The coordinates' high bytes sit at [10] and [11].
-        guard report.count >= 12 else { return [] }
+        // Reports this short come from a tablet or the Quick Keys, which has
+        // no pen.
+        guard report.count >= 12 || spec.maxX > 0 else { return [] }
 
         let isEraser = tag & Self.eraserBit != 0
         let toolCode: UInt16 =
@@ -158,8 +160,10 @@ package struct XencelabsDecoder: TabletReportDecoder {
         }
 
         // Clamped in case some firmware overshoots its active area.
-        let x = min(report.le16(at: 2) | Int(report[10]) << 16, spec.maxX)
-        let y = min(report.le16(at: 4) | Int(report[11]) << 16, spec.maxY)
+        // A report too short for the high bytes has none.
+        let (highX, highY) = report.count >= 12 ? (Int(report[10]), Int(report[11])) : (0, 0)
+        let x = min(report.le16(at: 2) | highX << 16, spec.maxX)
+        let y = min(report.le16(at: 4) | highY << 16, spec.maxY)
         let pressure = report.le16(at: 6)
         state.lastX = x
         state.lastY = y

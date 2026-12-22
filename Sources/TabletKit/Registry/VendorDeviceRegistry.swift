@@ -69,8 +69,8 @@ public enum VendorDeviceRegistry: Sendable {
     /// Medium v2 (0x5211; 0x5214 for the SE); the Pen Display 24 (0x520D,
     /// 0x520A) and 16 (0x520B, 0x520C); and the Quick Keys (0x5202) and its
     /// dongle (0x5203), all through `XencelabsDecoder`. Captures confirm the
-    /// layout on the Pen Display 24 and Quick Keys; the others presumably
-    /// share their firmware family. The dongle relays an
+    /// layout on the Pen Display 24, Pen Tablet Medium, and Quick Keys; the
+    /// others presumably share their firmware family. The dongle relays an
     /// already-paired puck's frames byte for byte, so it needs no decode path
     /// of its own; pairing stays the Xencelabs driver's job. Huion and XP-Pen
     /// entries need string-descriptor matching before they can join.
@@ -2891,8 +2891,9 @@ public enum VendorDeviceRegistry: Sendable {
             companions: [0x5202, 0x5203]),
 
         // Hand-added from OpenTabletDriver's configs (XenceLabs/Pen Tablet
-        // Medium.json, Pen Tablet Small.json). No capture; a strong estimate,
-        // like the Pen Display 16 above, because:
+        // Medium.json, Pen Tablet Small.json). A Medium's capture confirms its
+        // layout, Y range, pressure levels, and three buttons. The rest is a
+        // strong estimate, like the Pen Display 16 above, because:
         //
         // 1. Both land on exactly 200 units/mm (52324/261.62 and 29600/148;
         //    35600/178 and 20200/101), the family's density.
@@ -2900,7 +2901,7 @@ public enum VendorDeviceRegistry: Sendable {
         // 3. OTD's init string is 0x02 0xB0 0x04, the family's tablet-mode init.
         //
         // The three onboard buttons are bezel buttons, following the Pen
-        // Display 24 (unverified here). auxButtonCount is nil: the express
+        // Display 24. auxButtonCount is nil: the express
         // keys belong to the puck/dongle companion (see `companions` below).
         VendorDeviceProfile(
             vendor: "Xencelabs",

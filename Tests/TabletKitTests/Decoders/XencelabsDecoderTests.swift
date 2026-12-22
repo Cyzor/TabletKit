@@ -111,6 +111,43 @@ final class XencelabsDecoderTests: XCTestCase {
         XCTAssertFalse(p.eraser)
     }
 
+    /// The Pen Tablet Medium's 10-byte reports, captured verbatim: the pen
+    /// hovering, its eraser end pressed, and a side button held. The last,
+    /// the pen leaving, is built from the known tag.
+    func testCapturedPenTabletMediumFrames() throws {
+        var state = XencelabsDecoder.State()
+        let hover = try XCTUnwrap(penPoint(decode(frame("02 a0 e1 61 7a 42 00 00 00 00"), state: &state)))
+        XCTAssertTrue(hover.inProximity)
+        XCTAssertEqual(hover.x, 0x61e1)
+        XCTAssertEqual(hover.y, 0x427a)
+        XCTAssertEqual(hover.pressure, 0)
+
+        let eraser = try XCTUnwrap(penPoint(decode(frame("02 e0 6e 71 3b 4a 2b 0a f9 00"), state: &state)))
+        XCTAssertTrue(eraser.eraser)
+        XCTAssertEqual(eraser.x, 0x716e)
+        XCTAssertEqual(eraser.pressure, 0x0a2b)
+        XCTAssertEqual(eraser.tiltX, -7.0 / 60.0, accuracy: 0.001)
+
+        let button = try XCTUnwrap(penPoint(decode(frame("02 a4 43 65 28 43 00 00 10 18"), state: &state)))
+        XCTAssertTrue(button.penButton1)
+        XCTAssertEqual(button.tiltY, 24.0 / 60.0, accuracy: 0.001)
+
+        let away = try XCTUnwrap(penPoint(decode(frame("02 c0 00 00 00 00 00 00 00 00"), state: &state)))
+        XCTAssertFalse(away.inProximity)
+        XCTAssertEqual(away.x, 0x6543)
+    }
+
+    /// The Quick Keys sends reports as short, and has no pen.
+    func testShortPenFrameIsIgnoredWithoutAPenArea() {
+        var decoder = XencelabsDecoder(), state = XencelabsDecoder.State()
+        let results = HIDReport.withReport(frame("02 a0 e1 61 7a 42 00 00 00 00")) {
+            decoder.decode(
+                report: $0, spec: DigitizerSpec(maxX: 0, maxY: 0, maxPressure: 8191, buttonCount: 0, hasTilt: false),
+                state: &state, deviceFamily: .xencelabs)
+        }
+        XCTAssertTrue(results.isEmpty)
+    }
+
     // MARK: - Pen path
 
     func testToolEnterFiresOnRisingEdgeOnly() {

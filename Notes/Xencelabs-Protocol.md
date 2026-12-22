@@ -14,7 +14,8 @@ to it in `XencelabsOutputProtocol`.
 | Pen Display 24 | `0x520D` |
 
 Everything below comes from a Pen Display 24 and a Quick Keys, wired and
-through the dongle, except what's under Unverified. [The README](README.md)
+through the dongle, except the Pen Tablet Medium's report size and what's
+under Unverified. [The README](README.md)
 explains the labels. No Linux kernel driver exists to check against.
 
 ## The Vendor Tunnel, Report `0x02`
@@ -22,9 +23,9 @@ explains the labels. No Linux kernel driver exists to check against.
 All live data, in both directions, travels in report `0x02` on a vendor
 collection (usage page `0xFF0A`): input from the device and **output** from
 the host. The descriptor also declares a standard digitizer on report `0x07`,
-but it never carries data. Sizes vary: the wired Quick Keys sends 10 bytes,
-the dongle and Pen Display 32. Pad each write to the device's largest output
-report size.
+but it never carries data. Sizes vary: the wired Quick Keys and the Pen
+Tablet Medium send 10 bytes, the dongle and Pen Display 32. Pad each write to
+the device's largest output report size.
 
 **Setup:** send output report `[0x02, 0xB0, 0x04]`, zero-padded. Until
 then the device acts as a mouse.
@@ -59,8 +60,9 @@ vs. `0x20` hovering).
 | 9 | Tilt Y, same |
 
 The Pen Display 24's X range is 0–105000 (about 200 units/mm), so reading
-only `[2]`–`[3]` wraps mid-screen. Tilt follows the HID convention: +X
-right, +Y toward the user. Neither pen sends a serial or tool code, but bit
+only `[2]`–`[3]` wraps mid-screen. The Pen Tablet Medium's fits in 16 bits,
+and its reports end before the high bytes. Tilt follows the HID convention:
++X right, +Y toward the user. Neither pen sends a serial or tool code, but bit
 `0x80` tells them apart. In a capture with both pens, it tracks the pen and
 nothing else. The out-of-range tag `0xC0` sets the bit for both pens, so
 carry the last pen through it.
@@ -106,7 +108,7 @@ to dim it.
 
 ## Unverified
 
-- Pen Tablet Small and Medium, and the Pen Display 16: same family, untested.
+- Pen Tablet Small and the Pen Display 16: same family, untested.
 - Other Pen Display panel controls in the `0xB5` family.
 
 ## Tests
