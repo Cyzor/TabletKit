@@ -87,10 +87,9 @@ public enum DeviceFamily: String, Codable, Sendable, CaseIterable {
 
     /// PL-series (PL-400–PL-800, 1998–2005 LCD pen displays). Its own case,
     /// not `.graphire`: PL was the professional line, and nothing confirms
-    /// shared tools. No `ToolCatalog` entry names it yet, so the
-    /// `supportedFamilies.isEmpty` fallback calls every tool compatible.
-    /// That means "no data", not "unrestricted"; add entries once someone
-    /// verifies which pens it accepts.
+    /// shared tools. No `ToolCatalog` entry names it yet, so only
+    /// tools that list no families count as compatible; add entries once
+    /// someone verifies which pens it accepts.
     case pl
 
     /// A tablet read from its own report descriptor. Its pens don't

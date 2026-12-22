@@ -201,6 +201,19 @@ final class WacomDeviceRegistryTests: XCTestCase {
         }
     }
 
+    /// Decoders announce these codes for a pen that reports none, on tablets
+    /// of any age, so no family may call them unsupported.
+    func testStandInPenCodesAreSupportedOnEveryFamily() throws {
+        let families = Set(WacomDeviceRegistry.knownDevices.map(\.family))
+        XCTAssertTrue(families.isSuperset(of: [.graphire, .bamboo, .pl, .cintiq]))
+        for code: UInt16 in [0x0802, 0x080A] {
+            let spec = try XCTUnwrap(ToolCatalog.spec(forToolCodeRaw: code))
+            for family in families {
+                XCTAssertTrue(spec.isSupported(onFamily: family), "\(spec.name) on \(family.rawValue)")
+            }
+        }
+    }
+
     /// `IntuosV1Decoder` synthesizes a tool code when a device enters
     /// proximity without a 0xC2 tool-change packet, and those codes hit
     /// `emitToolCompatibility` like real ones. Each must therefore be
@@ -209,20 +222,14 @@ final class WacomDeviceRegistryTests: XCTestCase {
     /// adding a family case without updating these lists regresses.
     func testSynthesizedFallbackToolCodesAreSupportedOnTheirFamilies() {
         // The intuosV1 parser's fallback codes, from decodeUSBPen.
-        let fallbackCodes: [UInt16] = [0x0802, 0x080A, 0x0016, 0x0806]
-        let intuosV1Families = Set(
-            WacomDeviceRegistry.knownDevices
-                .filter { $0.format == .intuosV1 }
-                .map(\.family))
+        let fallbackCodes: [UInt16] = [0x0016, 0x0806]
 
         for code in fallbackCodes {
             guard let spec = ToolCatalog.spec(forToolCodeRaw: code) else {
                 XCTFail("fallback code 0x\(String(code, radix: 16)) is not catalogued")
                 continue
             }
-            // Pen codes are synthesized for every device the parser serves,
-            // so they must cover all of its families. The mouse codes are
-            // narrower: 0x0016 comes from subtype 0x08 (the "Intuos 1–3
+            // 0x0016 comes from subtype 0x08 (the "Intuos 1–3
             // cursor" path, so the Intuos 1/2 puck lands there), while
             // 0x0806 is subtype 0x06 — the KC-100 cordless mouse, an
             // Intuos 3-and-later accessory that no Intuos 1/2 ever shipped
@@ -230,7 +237,6 @@ final class WacomDeviceRegistryTests: XCTestCase {
             // hardware that doesn't exist.
             let required: Set<DeviceFamily>
             switch code {
-            case 0x0802, 0x080A: required = intuosV1Families
             case 0x0016: required = [.intuos1And2, .intuos3]
             default: required = []
             }

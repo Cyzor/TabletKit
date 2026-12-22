@@ -59,14 +59,10 @@ final class CintiqV1DecoderTests: XCTestCase {
         }
     }
 
-    /// Pre-seeded CintiqV1Decoder.State that bypasses the first-prox fallback toolEnter.
-    /// Avoids exercising `emitToolCompatibility`, which would mark the fallback
-    /// Grip Pen as unsupported on cintiq and suppress button output via the
-    /// `!state.toolIsSupported` guard in the pen-emit line.
+    /// State with a pen already known, so no fallback toolEnter is emitted.
     private func seededState() -> CintiqV1Decoder.State {
         var state = CintiqV1Decoder.State()
-        state.currentToolCode = 0x0842  // Pro Pen 2 — fully supported on DTK-2400
-        state.toolIsSupported = true
+        state.currentToolCode = 0x0842
         return state
     }
 
@@ -144,6 +140,25 @@ final class CintiqV1DecoderTests: XCTestCase {
         }.first
         XCTAssertEqual(pen?.penButton1, true)
         XCTAssertEqual(pen?.penButton2, true)
+    }
+
+    /// A pen the catalog doesn't list for Cintiqs keeps its side button when
+    /// the tip touches down.
+    func testUnlistedPenKeepsBarrelButton1ThroughContact() {
+        var decoder = CintiqV1Decoder()
+        var state = CintiqV1Decoder.State()
+        // Tool code 0x823, serial bits zero.
+        _ = decode([0x02, 0xC2, 0x82, 0x30, 0, 0, 0, 0, 0, 0], decoder: &decoder, state: &state, spec: cintiq21ux2)
+        XCTAssertEqual(state.currentToolCode, 0x0823)
+        XCTAssertFalse(state.toolIsSupported, "Pick another unlisted code for this test")
+
+        let held: [Bool?] = [(UInt8(0), UInt8(0)), (0x40, 0), (0x40, 0), (0, 0)].map { high, low in
+            let packet = generalPacket(btn1: true, pressureHigh: high, pressureLow2: low)
+            return decode(packet, decoder: &decoder, state: &state, spec: cintiq21ux2)
+                .compactMap { r -> TabletPoint? in if case .pen(let p) = r { return p } else { return nil } }
+                .last?.penButton1
+        }
+        XCTAssertEqual(held, [true, true, true, true])
     }
 
     // MARK: - Barrel-button debounce (the historical regression area)

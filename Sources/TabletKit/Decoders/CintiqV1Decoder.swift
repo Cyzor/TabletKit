@@ -228,7 +228,7 @@ package struct CintiqV1Decoder: TabletReportDecoder {
                     tiltX: state.lastTiltX,
                     tiltY: state.lastTiltY,
                     rotation: state.lastRotation,
-                    penButton1: lastButton1 && !(!state.toolIsSupported && pressure > 0),
+                    penButton1: lastButton1,
                     penButton2: lastButton2,
                     eraser: state.isEraser,
                     inProximity: true,

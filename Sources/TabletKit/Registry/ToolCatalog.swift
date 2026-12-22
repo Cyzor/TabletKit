@@ -19,14 +19,9 @@ public enum ToolCatalog: Sendable {
         // Grip Pen (standard Intuos Pro pen). Seen on a PTH-860 over
         // Bluetooth and on a PTK-870.
         //
-        // `.intuos1And2` and `.cintiq` because this code is also
-        // `IntuosV1Decoder`'s synthesized fallback when a device enters
-        // proximity without a 0xC2 tool-change packet — reached by Intuos 1/2
-        // (real codes 0x8822/0x882A below) and the Cintiq 13HD Touch
-        // (0x0333). Both ship a pen this spec describes, so listing them is
-        // factual; without them the fallback logs a spurious "not supported"
-        // on working hardware. Guarded by
-        // `testSynthesizedFallbackToolCodesAreSupportedOnTheirFamilies`.
+        // Every family, because decoders also announce this code and its
+        // eraser for a pen that reports none. Guarded by
+        // `testStandInPenCodesAreSupportedOnEveryFamily`.
         catalog[0x0802] = ToolSpec(
             toolCode: 0x0802,
             name: "Grip Pen",
@@ -38,14 +33,10 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: true,
             eraserToolCode: 0x080A,
-            supportedFamilies: [
-                .intuos1And2, .intuos3, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2,
-                .intuosProGen3, .cintiq,
-            ]
+            supportedFamilies: []
         )
 
-        // Grip Pen Eraser. `.intuos1And2` for the same fallback reason as
-        // 0x0802 above.
+        // Grip Pen Eraser
         catalog[0x080A] = ToolSpec(
             toolCode: 0x080A,
             name: "Grip Pen (Eraser)",
@@ -57,10 +48,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [
-                .intuos1And2, .intuos3, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2,
-                .intuosProGen3, .cintiq,
-            ]
+            supportedFamilies: []
         )
 
         // Art Pen. Rotation decoded on gen 2 and gen 3.
@@ -75,7 +63,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: true,
             eraserToolCode: 0x080C,
-            supportedFamilies: [.intuos4, .intuosProGen2, .intuosProGen3]
+            supportedFamilies: [.cintiq, .intuos4, .intuosProGen2, .intuosProGen3]
         )
 
         // Marker Pen Eraser
@@ -90,7 +78,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [.intuos4, .intuosProGen3]
+            supportedFamilies: [.cintiq, .intuos4, .intuosProGen3]
         )
 
         // Art Pen variant (toolCode 0x1108). Reports over Bluetooth Classic as Art Pen; rotation available over USB only.
@@ -568,7 +556,6 @@ public enum ToolCatalog: Sendable {
         // Intuos3 Mouse fallback (code from subtype-0x08 path — actual Intuos3 mouse sends 0x0017)
         // `.intuos1And2` because subtype 0x08 is the "Intuos 1–3 cursor"
         // path, so those tablets' 4D Mouse and Lens Cursor land here too.
-        // Same spurious-warning reasoning as 0x0802.
         catalog[0x0016] = ToolSpec(
             toolCode: 0x0016,
             name: "Mouse",
@@ -809,7 +796,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: true,
             eraserToolCode: 0x091B,
-            supportedFamilies: [.intuos3]
+            supportedFamilies: [.cintiq, .intuos3]
         )
 
         catalog[0x091B] = ToolSpec(
@@ -823,7 +810,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [.intuos3]
+            supportedFamilies: [.cintiq, .intuos3]
         )
 
         // Airbrush (Intuos4 KP-400E-2) — 1 side button, ABS_WHEEL fingerwheel
@@ -838,7 +825,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: true,
             hasEraserVariant: true,
             eraserToolCode: 0x090A,
-            supportedFamilies: [.intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
+            supportedFamilies: [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
         )
 
         catalog[0x090A] = ToolSpec(
@@ -852,7 +839,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: true,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [.intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
+            supportedFamilies: [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
         )
 
         // Intuos4 Airbrush KP-400E-2 extended ID (0x10902), Inking Pen KP-130E (0x12802),
