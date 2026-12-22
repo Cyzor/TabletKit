@@ -12,6 +12,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Graphire 3 Wireless (CTE-630BT) over Bluetooth (preliminary).
 - Cintiq Partner (PTU-600), preliminary.
 - The small 2026 Intuos sold in China, pen only (preliminary).
+- The medium 2026 Intuos, pen only (preliminary).
 - Wacom One 14 (DTC-141, DTH-142) pen reports (preliminary).
 - Xencelabs Pen Tablet Medium v2 and Medium SE v2 (preliminary).
 - Second product IDs for the Xencelabs Pen Display 24 and 16 (preliminary).
@@ -34,7 +35,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Stopping a session darkens Intuos4 key displays, not the ring light.
 - Intuos4 key labels without spaces, as in Japanese, wrap correctly.
 - Closing a tablet no longer waits on queued writes; stopping waits ≤ 250 ms.
-- Cintiq 21UX2, Cintiq 24HD Touch, and Intuos5 M are now `.verified`.
+- Cintiq 21UX2, Cintiq 22HD, Cintiq 24HD Touch, and Intuos5 M are now `.verified`.
+- The 2025 Cintiq 16 reads as the newer pen format, which identifies the pen (preliminary).
+- 40 more non-Wacom tablets have names.
 - Support levels cite their evidence.
 - The Bamboo Touch moves from verified to cross-referenced.
 - A corrected PL eraser reading names the pen; unlisted erasers are identified.
@@ -44,6 +47,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ### Fixed
 
+- The Xencelabs Pen Tablet Medium's pen works again; its reports are shorter than the displays'.
+- Graphire, Bamboo, and PL tablets no longer call their own pen unsupported.
+- Older Cintiqs hold side button 1 when the tip touches down, with any pen.
 - The 2015 Intuos (CTL/CTH-490 and -690) no longer reports its pen fully tilted; its Intuos Pen has no tilt sensor.
 - A CTL-6100 pen that moves but can't click gets up to two scan restarts.
 - Pen scanning switches on at connect and at wake.
