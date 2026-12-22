@@ -31,8 +31,8 @@ def parse_registry() -> dict[int, dict]:
     """Return {pid: {name, maxX, maxY, maxPressure, buttonCount}}.
 
     Collapses the shared parser's per-entry list to one row per PID, keeping
-    the entry a device would actually resolve to.  Duplicate-PID detection is
-    audit-kernel-registry.py's job, not this rote field comparison's.
+    the entry a device would actually resolve to.  The registry tests
+    catch duplicate PIDs.
     """
     rows: dict[int, dict] = {}
     for e in rl.parse_registry(REGISTRY):

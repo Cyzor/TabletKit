@@ -26,23 +26,6 @@ jobs:
           FUZZ_ITERS: "3000"
         run: swift test --sanitize=address --filter DecoderFuzzTests
 
-  # The library compiles with no concurrency warnings at the strictest
-  # checking level. Keeping it there means consumers on Swift 6 language
-  # mode never inherit a data-race warning from TabletKit. Samples and tools
-  # aren't checked yet.
-  strict-concurrency:
-    runs-on: macos-15
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09  # v5.1.0
-      - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0
-        with:
-          xcode-version: "26.3"
-      - name: Build library with complete checking
-        run: |
-          swift build --target TabletKit \
-            -Xswiftc -strict-concurrency=complete \
-            -Xswiftc -warnings-as-errors
-
   # On next, the public API only shrinks: every public symbol must appear in
   # api/public-api.txt, so an addition is a deliberate edit to that file.
   public-api:
@@ -72,6 +55,10 @@ jobs:
       - uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0
         with:
           xcode-version: "26.3"
+      # Swift 6 mode makes data races errors in every build; this keeps the
+      # library free of all other warnings too.
+      - name: Build library with warnings as errors
+        run: swift build --target TabletKit -Xswiftc -warnings-as-errors
       - name: Diagnose API breaking changes
         run: |
           # Release tags only; other tags, such as backups, sort above them.
