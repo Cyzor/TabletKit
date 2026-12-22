@@ -178,8 +178,8 @@ before treating a reversal as a turn; a real turn loses nothing.
 
 ## Intuos4 Wireless over Bluetooth (PTK-540WL)
 
-Bluetooth Classic packs ordinary 10-byte frames together with a trailing
-power byte:
+Feature report `[0x03, 0x00]` switches the tablet on. Bluetooth Classic then
+packs ordinary 10-byte frames together with a trailing power byte: (kernel)
 
 | Report | Layout |
 | --- | --- |
@@ -188,7 +188,9 @@ power byte:
 
 Each frame decodes as over USB: pen frames as above, pad frames as `0x0C`.
 Power byte: bits 0–2 index the battery table `1, 15, 30, 45, 60, 70, 85, 100`
-percent; bit 3 charging; bit 4 external power. Check the minimum lengths:
+percent; bit 3 charging; bit 4 external power. A public project reports that
+bit 3 keeps toggling while plugged in, so TabletKit reads bit 4. Check the
+minimum lengths:
 the kernel once read past short reports here (GHSA-4mjh-m2x6-5qg4). (kernel)
 
 ## Intuos3 (PTZ-x30, PTZ-x31)

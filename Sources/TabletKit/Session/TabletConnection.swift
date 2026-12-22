@@ -83,7 +83,7 @@ package final class TabletConnection: @unchecked Sendable {
         if !isBluetooth { switchPenScanOn(primary) }
         // Intuos Pro gen 3 over BLE starts on a minimal report and needs the
         // same DATAMODE write as USB.
-        if isBluetooth && spec.quirks.initOverBluetooth { runInit() }
+        if isBluetooth && spec.quirks.switchesOnOverBluetooth { runInit() }
         if !isBluetooth {
             // Some multi-interface tablets have no guarantee the primary is the
             // interface that takes the mode switch. Wait for a sibling that
@@ -194,7 +194,7 @@ package final class TabletConnection: @unchecked Sendable {
     /// Over USB, pen scanning goes back on first, as at connect.
     @MainActor
     package func reawaken() {
-        guard !isBluetooth || spec.quirks.initOverBluetooth else { return }
+        guard !isBluetooth || spec.quirks.switchesOnOverBluetooth else { return }
         if !isBluetooth {
             for interface in interfaces where !interface.transport.lowercased().contains("bluetooth") {
                 switchPenScanOn(interface)
@@ -300,7 +300,7 @@ package final class TabletConnection: @unchecked Sendable {
     @MainActor
     private func runInit(on target: (any HIDInterface)? = nil, steps: [InitStep]? = nil) {
         let interface = target ?? capableInterface ?? primary
-        let steps = steps ?? spec.initSteps
+        let steps = steps ?? (isBluetooth ? spec.quirks.bluetoothInitSteps : nil) ?? spec.initSteps
         if !isBluetooth, spec.mouseModeRestore != nil, steps.contains(.featureReport([0x02, 0x02])) {
             switchedInterface = interface
         }

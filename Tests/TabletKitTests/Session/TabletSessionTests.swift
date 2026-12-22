@@ -272,4 +272,20 @@ final class TabletSessionTests: XCTestCase {
         transport.connection.output.drain()
         XCTAssertEqual(backend.interfaces[0].writes, ["feature 03 00", "feature 06 00"])
     }
+
+    /// The Intuos4 Wireless attaches over Bluetooth, whatever usage its one
+    /// interface leads with, and gets switched on. Over USB it keeps the
+    /// usual switch.
+    func testIntuos4WirelessIsSwitchedOnOverBluetooth() throws {
+        for (page, usage) in [(0x01, 2), (0x0D, 1)] {
+            let (session, backend, _) = run(
+                [iface(0x00BD, page: page, usage: usage, transport: "Bluetooth",
+                       pairs: [HIDUsagePair(page: 0x01, usage: 2), HIDUsagePair(page: 0x0D, usage: 1)])],
+                [.attach(0)])
+            let transport = try XCTUnwrap(session.tablets.first?.transports.first, "page \(page)")
+            transport.connection.output.drain()
+            XCTAssertEqual(backend.interfaces[0].writes, ["feature 03 00"], "page \(page)")
+        }
+        XCTAssertEqual(WacomDeviceRegistry.spec(for: 0x00BC)?.initSteps, [.featureReport([0x02, 0x02])])
+    }
 }

@@ -369,7 +369,8 @@ package struct IntuosV1Decoder: TabletReportDecoder {
     ///   0x04 — [1..10]/[11..20]/[21..30] frames 1–3, [31] power
     /// The minimum lengths guard an out-of-bounds read, as in the kernel.
     /// Frames decode as on USB. Power byte: bits 2:0 index `batcap_i4`,
-    /// bit 3 charging, bit 4 external power. No capture exists.
+    /// bit 3 charging, bit 4 external power. Bit 3 is said to keep toggling
+    /// while plugged in, so bit 4 stands for charging. No capture exists.
     private static let batcapI4: [Int] = [1, 15, 30, 45, 60, 70, 85, 100]
 
     private func decodeIntuos4WLAggregated(
@@ -402,7 +403,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         let power = report[powerIndex]
         results.append(.battery(
             percent: Self.batcapI4[Int(power & 0x07)],
-            charging: (power & 0x08) != 0))
+            charging: (power & 0x10) != 0))
         return results
     }
 

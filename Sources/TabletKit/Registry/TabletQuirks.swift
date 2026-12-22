@@ -15,6 +15,9 @@ package struct TabletQuirks: Sendable, Equatable {
     /// Needs its init steps over Bluetooth too. Most families must not get
     /// them there: the write suppresses pen data.
     package var initOverBluetooth = false
+    /// Sent over Bluetooth in place of the spec's init steps, for a tablet
+    /// whose two connections switch on differently.
+    package var bluetoothInitSteps: [InitStep]?
     /// Init must go to the interface that declares the init feature reports;
     /// others accept the write and ignore it.
     package var initNeedsDeclaringInterface = false
@@ -45,6 +48,9 @@ package struct TabletQuirks: Sendable, Equatable {
     package var restoresMouseMode = true
 
     package init() {}
+
+    /// Whether a Bluetooth connection sends anything to switch the tablet on.
+    package var switchesOnOverBluetooth: Bool { initOverBluetooth || bluetoothInitSteps != nil }
 
     /// A report that, repeated for `timeout` with none of `liveReportIDs`,
     /// means init didn't take.

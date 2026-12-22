@@ -105,8 +105,8 @@ final class IntuosV1DecoderTests: XCTestCase {
 
     func testBT0x03UnwrapsTwoPenFramesAndBattery() {
         var state = IntuosV1Decoder.State()
-        let report: [UInt8] = [0x03] + penFrame(x: 1000) + penFrame(x: 2000) + [0x6A]
-        // power 0x6A = 0b1101010: index 2 → 30%, bit3 charging set, bit4 ext-power set
+        let report: [UInt8] = [0x03] + penFrame(x: 1000) + penFrame(x: 2000) + [0x12]
+        // power 0x12: index 2 → 30%, bit 4 external power
         let results = decode(report, state: &state)
 
         let pens = results.compactMap { result -> TabletPoint? in
@@ -139,6 +139,16 @@ final class IntuosV1DecoderTests: XCTestCase {
         }
         XCTAssertEqual(percent, 100)
         XCTAssertFalse(charging)
+    }
+
+    /// Bit 3 toggles while plugged in, so it doesn't change the answer.
+    func testBTChargingFollowsExternalPower() {
+        for (power, plugged) in [(UInt8(0x1A), true), (0x12, true), (0x0A, false), (0x02, false)] {
+            var state = IntuosV1Decoder.State()
+            let results = decode([0x03] + penFrame(x: 1000) + penFrame(x: 2000) + [power], state: &state)
+            guard case .battery(30, let charging)? = results.last else { return XCTFail("No battery in \(results)") }
+            XCTAssertEqual(charging, plugged, "power byte \(power)")
+        }
     }
 
     func testBTAggregatedPadFrameDecodes() {

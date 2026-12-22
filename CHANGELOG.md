@@ -49,6 +49,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 - The Xencelabs Pen Tablet Medium's pen works again; its reports are shorter than the displays'.
 - Graphire, Bamboo, and PL tablets no longer call their own pen unsupported.
+- The Intuos4 Wireless (PTK-540WL) is switched on over Bluetooth, and its
+  charging state follows external power (preliminary).
 - Older Cintiqs hold side button 1 when the tip touches down, with any pen.
 - The 2015 Intuos (CTL/CTH-490 and -690) no longer reports its pen fully tilted; its Intuos Pen has no tilt sensor.
 - A CTL-6100 pen that moves but can't click gets up to two scan restarts.

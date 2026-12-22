@@ -409,18 +409,26 @@ extension WacomDeviceRegistry {
             .withQuirks(intuos4USB),
         .init(
             // Dimensions corrected to kernel wacom_features_0xBC (40640×25400).
+            // Switched on over Bluetooth as in the kernel's
+            // wacom_bt_query_tablet_data; a public project does the same on a
+            // real tablet.
             productID: 0x00BC, name: "Intuos4 WL (PTK-540WL)",  // dims kernel + OTD
             format: .intuosV1, maxX: 40640, maxY: 25400, maxPressure: 2047,
             buttonCount: 8, hasTouchRing: true, hasKeyOLEDs: true, hasEraser: true, tiltMaxDegrees: 64.0,
             seizeUSB: false, initSteps: [.featureReport([0x02, 0x02])],
             confidence: .crossReferenced, activeWidthMM: 203, activeHeightMM: 127)
-            .withQuirks(intuos4USB),
+            .withQuirks {
+                intuos4USB(&$0)
+                $0.bluetoothInitSteps = [.featureReport([0x03, 0x00])]
+            },
         .init(
             // BT Classic PID for the same PTK-540WL: libwacom
             // wacom-intuos4-6x9-wl.tablet lists DeviceMatch
             // usb|056a|00bc;bluetooth|056a|00bd — same device, second transport.
             // Coordinates/dims mirror the USB entry above; seizeUSB=false as
             // with other BT Classic entries in this registry.
+            //
+            // The session connects it as 0x00BC, whose row switches it on.
             //
             // No hasKeyOLEDs: the Bluetooth image format is 1-bit with a bit
             // scramble (`76543210`→`GECA6420`, per the kernel's sysfs ABI
