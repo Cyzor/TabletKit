@@ -1639,7 +1639,8 @@ extension WacomDeviceRegistry {
             format: .intuosV3, maxX: 69736, maxY: 43884, maxPressure: 8191,
             buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219),
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219)
+            .withQuirks { $0.restoresMouseMode = true },
         .init(
             // Pen range and pressure: vendor model properties.
             // libwacom wacom-dtk-246e.tablet: Width=533 Height=305mm, no touch,
@@ -1725,7 +1726,8 @@ extension WacomDeviceRegistry {
             format: .intuosV3, maxX: 69736, maxY: 43884, maxPressure: 8191,
             buttonCount: 0, hasTouchRing: false, hasEraser: true, tiltMaxDegrees: 64.0,
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219),
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], activeWidthMM: 349, activeHeightMM: 219)
+            .withQuirks { $0.restoresMouseMode = true },
         .init(
             // Pen range and pressure: vendor model properties. A capture shows
             // the Wacom One S/M pen report 0x1F (status at byte 2), so it

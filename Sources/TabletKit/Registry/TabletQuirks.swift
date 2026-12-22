@@ -40,6 +40,9 @@ package struct TabletQuirks: Sendable, Equatable {
     /// senses but never identifies, which reports position without tip,
     /// buttons, or pressure. See ``SenseOnlyWatcher``.
     package var usbPenScanSwitch: UInt8?
+    /// Returns to mouse mode when the driver closes it. See
+    /// ``TabletSpec/mouseModeRestore``.
+    package var restoresMouseMode = true
 
     package init() {}
 
@@ -86,6 +89,8 @@ package struct TabletQuirks: Sendable, Equatable {
         case .intuosV3:
             q.initOverBluetooth = true
             q.initNeedsDeclaringInterface = true
+            // Nothing shows what PTK-x70 and Movink expect, so they keep their mode.
+            q.restoresMouseMode = false
             // PTK-x70 and Movink sit on report 0x06 until DATAMODE lands.
             q.usbIdleReport = IdleReportRule(reportID: 0x06, liveReportIDs: [0x1E, 0x1B], timeout: 5)
         case .intuosV1, .bamboo:
@@ -112,10 +117,9 @@ package struct TabletQuirks: Sendable, Equatable {
 extension TabletSpec {
     /// The write that puts the tablet back in mouse mode when the driver
     /// closes it, so the pen still moves the cursor after quit. Only for
-    /// tablets switched on by `[0x02, 0x02]`; PTK-x70 and Movink keep their
-    /// mode, since nothing shows what they expect.
+    /// tablets switched on by `[0x02, 0x02]`.
     package var mouseModeRestore: [UInt8]? {
-        guard format != .intuosV3, initSteps.contains(.featureReport([0x02, 0x02])) else { return nil }
+        guard quirks.restoresMouseMode, initSteps.contains(.featureReport([0x02, 0x02])) else { return nil }
         return [0x02, 0x01]
     }
 

@@ -57,6 +57,17 @@ final class TabletQuirksTests: XCTestCase {
         XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x010A)?.quirks.usbIdleReport)  // CTK-6120
     }
 
+    /// Both Cintiq 16 rows share the Intuos Pro gen 3 format, but keep the
+    /// restore; the rest of that family stays in its mode.
+    func testMouseModeRestore() {
+        for pid in [0x03E6, 0x03EE, 0x0390] {  // DTK-168, DTK-168E, Cintiq 16 (2018)
+            XCTAssertEqual(WacomDeviceRegistry.spec(for: pid)?.mouseModeRestore, [0x02, 0x01], "0x\(String(pid, radix: 16))")
+        }
+        for pid in [0x03F9, 0x03F0, 0x0109, 0x010A] {  // PTK-870, Movink 13, CTK-4120, CTK-6120
+            XCTAssertNil(WacomDeviceRegistry.spec(for: pid)?.mouseModeRestore, "0x\(String(pid, radix: 16))")
+        }
+    }
+
     func testOverrideKeepsOtherDefaults() {
         let spec = TabletSpec(
             productID: 1, name: "t", format: .intuosV3, maxX: 1, maxY: 1, maxPressure: 1,
