@@ -3,7 +3,9 @@
 The Intuos Pro released in 2025: PTK-470, PTK-670, and PTK-870 (USB PIDs
 `0x03F5`, `0x03F7`, `0x03F9`), over USB and Bluetooth LE. The Movink 13
 (DTH-135) shares the USB pen report. TabletKit decodes it in
-`IntuosV3Decoder`. The Linux driver, as of input-wacom 4.18, has no
+`IntuosV3Decoder`, which also reads the Cintiq 16 (DTK-168), the Wacom One
+14, the 2023 Wacom One S and M, and the 2026 Intuos (CTK-4120 and CTK-6120).
+Some of those send other pen reports from the same family. The Linux driver, as of input-wacom 4.18, has no
 entry for these tablets, so almost everything here comes from PTK-870
 captures.
 

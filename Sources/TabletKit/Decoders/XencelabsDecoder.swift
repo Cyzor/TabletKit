@@ -45,8 +45,9 @@ import Foundation
 /// - Byte 7: dial clicks, 1 = counterclockwise, 2 = clockwise, matching the
 ///   puck's own diagram.
 ///
-/// Needs output report `[0x02, 0xB0, 0x04]` first, zero-padded to the
-/// maximum output size; without it the device stays in mouse mode.
+/// Setup is output report `[0x02, 0xB0, 0x04]`, zero-padded to the maximum
+/// output size. The Pen Display 24 sends pen data without it; the other
+/// models are untested that way.
 package struct XencelabsDecoder: TabletReportDecoder {
 
     /// Vendor-tunnel report carrying all live pen and puck data.

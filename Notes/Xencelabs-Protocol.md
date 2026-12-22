@@ -27,8 +27,9 @@ but it never carries data. Sizes vary: the wired Quick Keys and the Pen
 Tablet Medium send 10 bytes, the dongle and Pen Display 32. Pad each write to
 the device's largest output report size.
 
-**Setup:** send output report `[0x02, 0xB0, 0x04]`, zero-padded. Until
-then the device acts as a mouse.
+**Setup:** send output report `[0x02, 0xB0, 0x04]`, zero-padded. The
+Pen Display 24 sends pen data without it; the other models are untested that
+way.
 
 ## Input: Byte `[1]` Decides the Frame
 

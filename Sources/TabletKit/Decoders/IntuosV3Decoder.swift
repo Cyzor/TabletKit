@@ -8,7 +8,8 @@ import Foundation
 ///
 /// "V3" is TabletKit's protocol generation, unrelated to `Intuos3Decoder`.
 /// Used by the PTK-470 (0x03F5), PTK-670 (0x03F7), and PTK-870 (0x03F9)
-/// Intuos Pro, and the Movink 13 (0x03F0) pen display.
+/// Intuos Pro; the Movink 13 (0x03F0), Cintiq 16 (DTK-168), and Wacom One 14
+/// pen displays; and the 2023 Wacom One S and M and 2026 Intuos pen tablets.
 ///
 /// Report IDs:
 /// 0x1A  Bluetooth LE pen and pad; see `decodeBLEReport`

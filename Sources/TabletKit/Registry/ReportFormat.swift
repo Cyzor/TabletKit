@@ -32,8 +32,10 @@ public enum ReportFormat: String, Sendable {
 
     /// IntuosV3 — pen on Report ID 0x1E (24-bit XY) over USB and 0x1A over
     /// Bluetooth LE, with 0x11 aux carrying 8 keys, 2 cluster-center keys,
-    /// and two dials. Covers the PTK-470/670/870 Intuos Pro and the Movink
-    /// 13 (OTD's `IntuosV3ReportParser`). See `IntuosV3Decoder`.
+    /// and two dials. Covers the PTK-470/670/870 Intuos Pro, the Movink 13,
+    /// the Cintiq 16 (DTK-168), the Wacom One 14, the 2023 Wacom One S and
+    /// M, and the 2026 Intuos (OTD's `IntuosV3ReportParser`). See
+    /// `IntuosV3Decoder`.
     case intuosV3
 
     /// DTUS — small entry-level Cintiq / DTU pen displays. Pen report at

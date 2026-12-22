@@ -131,7 +131,7 @@ public enum VendorDeviceRegistry: Sendable {
             tiltMaxDegrees: isAuxOnly ? nil : ReportFormat.xencelabs.tiltMaxDegrees,
             isPenDisplay: profile.isPenDisplay,
             seizeUSB: false,
-            // Without the tablet-mode handshake the device stays a mouse.
+            // Tablet-mode setup; see `XencelabsDecoder`.
             initSteps: [.outputReport([0x02, 0xB0, 0x04])],
             confidence: .experimental,
             activeWidthMM: reported?.activeWidthMM ?? profile.activeWidthMM,
