@@ -210,6 +210,34 @@ final class TabletInputTests: XCTestCase {
         XCTAssertTrue(input.penInRange)
     }
 
+    /// The Wacom One 14 Touch's pen and its sensor's one-finger report share
+    /// ID 0x1F. Each must reach its own decoder once both have connected.
+    func testOne14PenAndFingerShareAReportID() throws {
+        for productID in [0x0423, 0x0428] {
+            let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: productID))
+            var input = TabletInput(spec: spec, isBluetooth: false, isWireless: false)
+            // Touch screen, report 0x1F, one finger: tip, ID, X to 12372, Y to 6960.
+            input.register(Sensor(
+                productID: productID,
+                descriptor: "050d0904a101851f0922a10209421500250175019501810295078103095126ff0075"
+                    + "08950181020501093026543075108102093126301b8102c0750895018103c0"))
+
+            var pen = [UInt8](repeating: 0, count: 18)
+            pen.replaceSubrange(0..<9, with: [0x1F, 0x01, 0xC1, 0x10, 0x20, 0x30, 0x10, 0xFF, 0x03])
+            let point = try XCTUnwrap(feed(&input, pen).events.compactMap { if case .pen(let p) = $0 { p } else { nil } }.first)
+            XCTAssertEqual(point.x, 0x2010)
+            XCTAssertEqual(point.y, 0x1030)
+            XCTAssertTrue(input.penInRange)
+
+            let finger: [UInt8] = [0x1F, 0x01, 0x00, 0x40, 0x20, 0x50, 0x10, 0x00]
+            let events = feed(&input, finger).events
+            let touch = try XCTUnwrap(events.compactMap { if case .touch(let t) = $0 { t } else { nil } }.first)
+            XCTAssertEqual(touch.contacts.map(\.x), [0x2040])
+            XCTAssertEqual(touch.contacts.map(\.y), [0x1050])
+            XCTAssertEqual(events.count, 1)
+        }
+    }
+
     /// Bamboo touch arrives in a vendor layout on the pen's report ID, but
     /// the touch interface's descriptor names the finger range. The 6x8
     /// models take theirs from it, since no source lists one.

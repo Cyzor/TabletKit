@@ -245,7 +245,10 @@ package struct TabletInput {
             fixedTouchDecoders[report[0]] = fixed
             return events
         }
-        if report.count > 0, let touch = touchDecoders[report[0]] {
+        // The Wacom One 14 Touch sends both its pen and a single finger as
+        // report 0x1F, on separate interfaces. The pen's is the longer one.
+        let isOne14Pen = spec.format == .intuosV3 && report.count >= 14 && report[0] == 0x1F
+        if report.count > 0, !isOne14Pen, let touch = touchDecoders[report[0]] {
             return touch.decode(report: report).map { [.touch(TouchFrame(contacts: $0.contacts))] } ?? []
         }
         if descriptorPens.handles(report), let events = descriptorDecoder?.events(report) {

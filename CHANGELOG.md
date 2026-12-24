@@ -61,6 +61,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Intuos Pro (2025) over Bluetooth names the eraser end correctly.
 - A held pen releases when a wireless link is lost.
 - The Cintiq 24HD Touch's pen keeps working once touch starts.
+- The Wacom One 14 Touch's pen does too (preliminary).
 - The Bamboo Touch (CTT-460) reads its four ExpressKeys.
 - Graphire4 and Bamboo Fun pads read while the mouse is in range.
 - Intuos4 key displays paint once when the tablet turns.
