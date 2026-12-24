@@ -574,3 +574,6 @@ API breakage: var ToolSpec.baseCode has been removed
 API breakage: func WacomDeviceRegistry.hasLiveDecoder(for:) has been removed
 API breakage: var CursorSmoother.jitterHistogramBucketsPtPerSample has been removed
 API breakage: var CursorSmoother.jitterHistogram has been removed
+API breakage: constructor VendorDeviceProfile.init(vendor:vendorID:productID:productName:activeWidthMM:activeHeightMM:maxX:maxY:maxPressure:penButtonCount:auxButtonCount:bezelButtonCount:otdParser:productStringRegex:isPenDisplay:companions:) has been removed
+API breakage: var VendorDeviceProfile.otdParser has been removed
+API breakage: var VendorDeviceProfile.productStringRegex has been removed

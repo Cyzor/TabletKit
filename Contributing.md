@@ -136,4 +136,4 @@ Some breaks are worth making, especially before 1.0. To keep one:
 
 ## Forking
 
-You're welcome to fork TabletKit for your own project. It's licensed under MPL-2.0, which lets you change it and ship it with software under other licenses. Changes to TabletKit's own files stay under MPL-2.0.
+You're welcome to fork TabletKit for your own project. It's licensed under MPL-2.0, which lets you change it and ship it with software under other licenses. Changes to TabletKit's own files stay under MPL-2.0. One file, `OpenTabletDriverDevices.swift`, is under LGPL-3.0-or-later; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

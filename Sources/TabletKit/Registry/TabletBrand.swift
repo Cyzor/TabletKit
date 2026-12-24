@@ -69,7 +69,7 @@ extension VendorDeviceRegistry {
     ///
     /// `firmwareName`, the answer to string descriptor 201, picks among
     /// products that share a product ID, by each one's
-    /// ``VendorDeviceProfile/productStringRegex``.
+    /// ``VendorDeviceProfile/firmwareCodes``.
     public static func profile(forVendorID vendorID: Int, productID: Int, firmwareName: String?) -> VendorDeviceProfile? {
         let candidates = profiles(forVendorID: vendorID, productID: productID)
         if let firmwareName {
@@ -81,8 +81,15 @@ extension VendorDeviceRegistry {
 }
 
 extension VendorDeviceProfile {
+    /// A tablet answers with its code and usually a six-digit date, as in
+    /// "HUION_T173_190522".
     func matches(firmwareName: String) -> Bool {
-        productStringRegex.map { firmwareName.range(of: $0, options: .regularExpression) != nil } ?? false
+        var code = Substring(firmwareName)
+        let date = code.suffix(7)
+        if date.count == 7, date.first == "_", date.dropFirst().allSatisfy({ $0.isASCII && $0.isNumber }) {
+            code = code.dropLast(7)
+        }
+        return firmwareCodes.contains { code.hasSuffix($0) }
     }
 }
 

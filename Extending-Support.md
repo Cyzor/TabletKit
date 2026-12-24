@@ -26,7 +26,7 @@ Then look the product ID up in other projects that support it. In order of usefu
        { "Wacom Intuos PT M 2", 21600, 13500, 2047, 63, INTUOSHT2, ... };
    ```
 
-   That's the maximum X, maximum Y, maximum pressure, and a family name, `INTUOSHT2`. Linux has already worked out most Wacom hardware, so you're borrowing that work rather than repeating it.
+   That's the maximum X, maximum Y, maximum pressure, and a family name, `INTUOSHT2`. Linux has already worked out most Wacom hardware, so you can look the numbers up rather than measure them.
 2. **libwacom's device files**, under `data/` in the [libwacom](https://github.com/linuxwacom/libwacom) repository. They confirm the model name, touch support, and button layout.
 3. **The tablet's box, manual, or product page.** Useful for the model name, the active area, and which pen it came with.
 
@@ -94,7 +94,7 @@ python3 tools/triage-discovery.py summary.json
 
 Two places decide how a tablet behaves:
 
-- **`Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift`** has one entry per Wacom model, grouped by product family. An entry ties a product ID to its ranges, buttons, touch support, and decoder. Other brands live in `VendorDeviceRegistry.swift`.
+- **`Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift`** has one entry per Wacom model, grouped by product family. An entry ties a product ID to its ranges, buttons, touch support, and decoder. Other brands live in `VendorDeviceRegistry.swift`, except those imported from OpenTabletDriver, which are in `OpenTabletDriverDevices.swift`.
 - **`Sources/TabletKit/Decoders/`** holds the code that reads reports. Each file covers one report format, like `IntuosV1Decoder.swift`. Most tablets share a decoder with several others.
 
 Search the registry for a model close to yours, ideally from the family you found in Step 1. An entry looks like this:

@@ -10,8 +10,8 @@
 // UX can say "Huion H1060P — protocol unsupported, please submit a capture
 // log" instead of "Unrecognized device, VID 0x256C, PID 0x006D."
 //
-// Data is bulk-imported from OpenTabletDriver's per-vendor JSON configs (see
-// `tools/import-vendor-configs.py`).  The imported entries carry no decoder
+// Most entries come from OpenTabletDriver's configurations (see
+// OpenTabletDriverDevices.swift). They carry no decoder
 // dispatch: they exist to *name* a device, nothing more.  A small hand-kept
 // allowlist on top of them marks the few models MockTab can actually drive —
 // see `VendorDeviceRegistry.drivableProfile(forVendorID:productID:)`, which
@@ -19,21 +19,21 @@
 // recognition-only until a decoder and a known init handshake exist for it.
 //
 // Same-PID-many-products is the norm for Huion (PIDs 0x006D / 0x006E each
-// cover dozens of products, discriminated only by USB string descriptor #201
-// matching a per-product regex).  Lookups therefore return `[Profile]`, not
+// cover dozens of products, told apart only by the firmware code in USB string
+// descriptor #201).  Lookups therefore return `[Profile]`, not
 // `Profile?` — callers showing the result to a human should surface every
 // candidate.
 
 import Foundation
 
 public struct VendorDeviceProfile: Equatable, Sendable {
-    /// Vendor brand string as it appears in OTD, such as "Huion", "XP-Pen", or "Xencelabs".
+    /// Brand name, such as "Huion", "XP-Pen", or "Xencelabs".
     public let vendor: String
     /// USB Vendor ID.
     public let vendorID: Int
     /// USB Product ID.  May be shared across many products from the same vendor.
     public let productID: Int
-    /// Marketing name as published by OTD (e.g. "H1060P", "Pen Tablet Medium").
+    /// Product name (e.g. "H1060P", "Pen Tablet Medium").
     public let productName: String
     /// Active-area width in millimeters, when published.
     public let activeWidthMM: Double?
@@ -53,14 +53,10 @@ public struct VendorDeviceProfile: Equatable, Sendable {
     /// Xencelabs Pen Display's 3 capacitive touch buttons), distinct from
     /// `auxButtonCount`'s companion-peripheral express keys. Nil/0 if none.
     public let bezelButtonCount: Int?
-    /// OTD's report-parser class name (e.g. "UCLogicTiltReportParser").
-    /// Records OTD's parser hint verbatim — useful when picking a decoder
-    /// family later without re-deriving from raw bytes.
-    public let otdParser: String?
-    /// Regex matched against USB string descriptor #201 (or similar) to
-    /// disambiguate same-PID products.  Stored as a string — interpreting it
-    /// is the caller's job, since the matching strategy is vendor-specific.
-    public let productStringRegex: String?
+    /// The firmware codes this product answers string descriptor 201 with,
+    /// such as "HUION_T173", without the date that follows. They tell apart
+    /// products that share a product ID. Empty when none is known.
+    public let firmwareCodes: [String]
     /// True for display-integrated tablets (pen displays).  Drives
     /// screen-mapping behavior the same way `TabletSpec.isPenDisplay`
     /// does; defaults false since most imported rows are opaque tablets.
@@ -82,7 +78,7 @@ public struct VendorDeviceProfile: Equatable, Sendable {
         maxX: Int? = nil, maxY: Int? = nil, maxPressure: Int? = nil,
         penButtonCount: Int? = nil, auxButtonCount: Int? = nil,
         bezelButtonCount: Int? = nil,
-        otdParser: String? = nil, productStringRegex: String? = nil,
+        firmwareCodes: [String] = [],
         isPenDisplay: Bool = false, companions: [Int] = []
     ) {
         self.vendor = vendor
@@ -97,8 +93,7 @@ public struct VendorDeviceProfile: Equatable, Sendable {
         self.penButtonCount = penButtonCount
         self.auxButtonCount = auxButtonCount
         self.bezelButtonCount = bezelButtonCount
-        self.otdParser = otdParser
-        self.productStringRegex = productStringRegex
+        self.firmwareCodes = firmwareCodes
         self.isPenDisplay = isPenDisplay
         self.companions = companions
     }

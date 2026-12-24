@@ -25,6 +25,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `TabletPoint.weakSignal` and `weakSignalHeld` for faint edge-of-range points.
 - `LEDColor.xencelabsPalette` and `LEDColor.xencelabsModeDefaults`.
 - `Notes/` with report-format pages and their captures; a registry audit tool.
+- `THIRD-PARTY-NOTICES.md`. The tablets imported from OpenTabletDriver are in
+  one file of their own, under that project's LGPL-3.0-or-later license.
 
 ### Changed
 
@@ -94,6 +96,8 @@ Source-breaking: gone, since nothing used them.
 - `CursorSmoother.jitterHistogram` and its bucket bounds.
 - `ToolSpec.baseCode` and `eraserCode`, `ToolCatalog.allUniqueTools` (use
   `allTools`), and `WacomDeviceRegistry.hasLiveDecoder(for:)`.
+- `VendorDeviceProfile.otdParser`. `firmwareCodes`, a list of plain codes,
+  replaces `productStringRegex`.
 
 ## [0.6.0] — 2026-10-24
 

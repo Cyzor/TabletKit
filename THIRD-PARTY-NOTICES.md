@@ -6,9 +6,11 @@ TabletKit's own code is under the [Mozilla Public License 2.0](LICENSES/MPL-2.0.
 
 ### OpenTabletDriver
 
-The generated block in `Sources/TabletKit/Registry/VendorDeviceRegistry.swift`, between `BEGIN GENERATED` and `END GENERATED`, comes from the tablet configurations in [OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver). `tools/import-vendor-configs.py` converts them. It covers Huion, XP-Pen, Gaomon, UGEE, and Parblo tablets: names, IDs, sizes, ranges, button counts, parser names, and the patterns that match a tablet's firmware name. Some Wacom rows in `WacomDeviceRegistry+Devices.swift`, marked "from OTD", took their IDs and ranges from the same project.
+[`OpenTabletDriverDevices.swift`](Sources/TabletKit/Registry/OpenTabletDriverDevices.swift) is converted from the tablet configurations in [OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver). It lists Huion, XP-Pen, Gaomon, UGEE, and Parblo tablets: names, IDs, sizes, ranges, button counts, and firmware codes. That file, and no other, is under OpenTabletDriver's license, the [GNU Lesser General Public License, version 3 or later](LICENSES/LGPL-3.0-or-later.txt), which builds on the [GNU General Public License](LICENSES/GPL-3.0-or-later.txt). Copyright belongs to OpenTabletDriver's contributors.
 
-OpenTabletDriver is under the [GNU Lesser General Public License, version 3 or later](https://github.com/OpenTabletDriver/OpenTabletDriver/blob/master/LICENSE). Copyright belongs to its contributors.
+An app that includes TabletKit includes this file, so the LGPL's terms apply to it. Version 3 of the GPL allows LGPL code. To leave the file out, delete it and remove `openTabletDriverDevices` from `VendorDeviceRegistry.knownDevices`; TabletKit then no longer names those tablets.
+
+Some Wacom rows in `WacomDeviceRegistry+Devices.swift`, marked "from OTD", took their IDs and ranges from the same project.
 
 ### wacom-hid-descriptors
 

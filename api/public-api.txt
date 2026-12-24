@@ -173,7 +173,7 @@ init UCLogicTabletInfo.init(huionDescriptor200:)
 init UCLogicTabletInfo.init(readingFrom:vendorID:)
 init UCLogicTabletInfo.init(switchingOn:)
 init UCLogicTabletInfo.init(ugeeDescriptor100:)
-init VendorDeviceProfile.init(vendor:vendorID:productID:productName:activeWidthMM:activeHeightMM:maxX:maxY:maxPressure:penButtonCount:auxButtonCount:bezelButtonCount:otdParser:productStringRegex:isPenDisplay:companions:)
+init VendorDeviceProfile.init(vendor:vendorID:productID:productName:activeWidthMM:activeHeightMM:maxX:maxY:maxPressure:penButtonCount:auxButtonCount:bezelButtonCount:firmwareCodes:isPenDisplay:companions:)
 method CursorSmoother.applySmoothing(rawPoint:enteringProximity:dt:)
 method CursorSmoother.endHover()
 method CursorSmoother.observeHoverRaw(_:)
@@ -568,16 +568,15 @@ property VendorDeviceProfile.activeWidthMM
 property VendorDeviceProfile.auxButtonCount
 property VendorDeviceProfile.bezelButtonCount
 property VendorDeviceProfile.companions
+property VendorDeviceProfile.firmwareCodes
 property VendorDeviceProfile.isPenDisplay
 property VendorDeviceProfile.lpi
 property VendorDeviceProfile.maxPressure
 property VendorDeviceProfile.maxX
 property VendorDeviceProfile.maxY
-property VendorDeviceProfile.otdParser
 property VendorDeviceProfile.penButtonCount
 property VendorDeviceProfile.productID
 property VendorDeviceProfile.productName
-property VendorDeviceProfile.productStringRegex
 property VendorDeviceProfile.vendor
 property VendorDeviceProfile.vendorID
 protocol DisplayPanelControl

@@ -89,4 +89,4 @@ The TabletKit project welcomes tablet profiles, decoder additions, bug fixes wit
 
 ## License
 
-[MPL-2.0](LICENSES/MPL-2.0.txt), except for data from other projects, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). TabletKit is an independent, community-built project. Wacom Co., Ltd. and other vendors don't endorse or sponsor it. Product names here only describe compatibility.
+[MPL-2.0](LICENSES/MPL-2.0.txt), except for the list of tablets from OpenTabletDriver, which is under [LGPL-3.0-or-later](LICENSES/LGPL-3.0-or-later.txt), and some test data. [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) has the details, including how to leave that list out. TabletKit is an independent, community-built project. Wacom Co., Ltd. and other vendors don't endorse or sponsor it. Product names here only describe compatibility.

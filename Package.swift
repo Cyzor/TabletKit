@@ -3,7 +3,8 @@
 // SPDX-License-Identifier: MPL-2.0
 //
 // TabletKit — pure-logic Wacom (and vendor-neutral) HID decoder layer
-// extracted from the MockTab macOS driver. MPL-2.0; see LICENSES/MPL-2.0.txt.
+// extracted from the MockTab macOS driver. MPL-2.0, except one file; see
+// THIRD-PARTY-NOTICES.md.
 //
 // The `Sources/TabletKit/` layout is canonical SwiftPM. Run from this repo's root:
 //     swift test

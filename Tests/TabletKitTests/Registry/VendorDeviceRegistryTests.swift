@@ -71,6 +71,17 @@ final class VendorDeviceRegistryTests: XCTestCase {
         XCTAssertTrue(huion.allSatisfy { $0.vendor == "Huion" })
     }
 
+    /// A tablet's answer is its code and usually a date; a near miss names nothing.
+    func testFirmwareCodeNamesOneProduct() {
+        func name(_ answer: String) -> String? {
+            VendorDeviceRegistry.profile(forVendorID: 0x256C, productID: 0x0064, firmwareName: answer)?.productName
+        }
+        XCTAssertEqual(name("OEM02_T183_190522"), "Gaomon M6")
+        XCTAssertEqual(name("GM001_T223_210101"), "Gaomon M6", "a product can have two codes")
+        XCTAssertNil(name("OEM02_T18_190522"))
+        XCTAssertNil(name("OEM02_T1833_190522"))
+    }
+
     func testAllImportedEntriesHaveNonEmptyProductName() {
         for profile in VendorDeviceRegistry.knownDevices {
             XCTAssertFalse(profile.productName.isEmpty,
