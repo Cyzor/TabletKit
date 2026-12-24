@@ -1734,6 +1734,27 @@ final class IntuosV3DecoderTests: XCTestCase {
     /// Lifting the pen and bringing the *same* one back must re-announce it.
     ///
     /// `toolChanged` compares the incoming serial against `lastSerial`, and
+    /// The 2026 Intuos's Lite Pen is a pen, though its code ends in 6 like a
+    /// mouse's. Laid out as in a CTK-4120 recording, with a made-up serial.
+    func testLitePenIsNotAMouse() throws {
+        var st = IntuosV3Decoder.State()
+        let id: [UInt8] = [0x44, 0x33, 0x22, 0x11, 0x06, 0x02, 0x10, 0x00]
+        let results = decode(make0x1E(status: 0xC4, x: 17000, y: 9600) + id, state: &st)
+        guard case .toolEnter(let pen) = results.first else { return XCTFail("no pen announced") }
+        XCTAssertEqual(pen.toolCode, 0x0206)
+        XCTAssertFalse(pen.isMouse || pen.isEraser)
+        XCTAssertEqual(ToolCatalog.name(forToolCode: pen.toolCode), "Lite Pen")
+        XCTAssertEqual(ToolCatalog.toolType(forToolCode: pen.toolCode), .stylus)
+        XCTAssertFalse(ToolCatalog.isMouse(toolCode: pen.toolCode))
+        let spec = try XCTUnwrap(ToolCatalog.spec(forToolCode: pen.toolCode))
+        XCTAssertEqual(spec.buttonCount, 2)
+        XCTAssertFalse(spec.hasEraserVariant)
+        for productID in [0x0109, 0x010A] {
+            XCTAssertTrue(spec.isSupported(onFamily: WacomDeviceRegistry.spec(for: productID)?.family))
+        }
+        XCTAssertFalse(results.contains { if case .toolCompatibility = $0 { return true } else { return false } })
+    }
+
     /// `TabletManager` only learns the tool code from a `.toolEnter`. Leaving
     /// the serial latched across an exit meant a re-entry emitted nothing, so
     /// `activeToolCode` stayed at its 0x0802 default and apps were told an Art

@@ -17,6 +17,7 @@ across them. For the full list of pens, see libwacom's stylus database
 | `0x0804` | Art Pen | PTK-870 (checked against a pen of known identity) |
 | `0x1804` | Art Pen, Intuos4/5 era (kernel `0x10804`) | PTH-850 |
 | `0x0200` | Pro Pen 3 | PTK-870 |
+| `0x0206` | Lite Pen (ACP-502) | CTK-4120, CTK-6120 (public recordings) |
 | `0x8822` / `0x882A` | GD-series Grip Pen, tip / eraser | GD-0608-U |
 | `0x1E02` | Pro Pen (KP-503E) | Cintiq 27QHD (DTK-2700), two units |
 
@@ -41,7 +42,8 @@ gen 2, so gate on the tool code. Where a driver can miss the tool code
 (Bluetooth on the [PTK-x70](Wacom-Intuos-Pro-Gen3-Protocol.md)), use the
 protocol's "no reading" value instead. (observed)
 
-**Pro Pen 3** has no eraser end and three side-switch positions.
+**Pro Pen 3** has no eraser end and three side-switch positions. The Lite Pen
+has no eraser end and two side buttons.
 
 **Serials.** The serial identifies a physical pen and is the same for both
 ends. Both fields read 0 out of proximity on the Intuos Pro gen 3.

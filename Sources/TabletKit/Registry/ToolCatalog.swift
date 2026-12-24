@@ -903,6 +903,23 @@ public enum ToolCatalog: Sendable {
             supportedFamilies: [.intuosProGen3]
         )
 
+        // Lite Pen (ACP-502), which ships with the 2026 Intuos (CTK-4120 and
+        // CTK-6120): two side buttons and tilt, with no eraser end. Public
+        // recordings of both tablets carry this code.
+        catalog[0x0206] = ToolSpec(
+            toolCode: 0x0206,
+            name: "Lite Pen",
+            toolType: .stylus,
+            buttonCount: 2,
+            maxPressure: 8191,
+            hasTilt: true,
+            hasRotation: false,
+            hasWheel: false,
+            hasEraserVariant: false,
+            eraserToolCode: nil,
+            supportedFamilies: [.intuosProGen3]
+        )
+
         // MARK: - Xencelabs Pens (synthetic codes — no wire tool IDs)
 
         // Xencelabs ships two pens with the Pen Display 24 and Pen Tablets:

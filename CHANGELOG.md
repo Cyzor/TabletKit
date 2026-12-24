@@ -59,6 +59,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Intuos3 through Intuos Pro gen 1 hold side buttons near the edge of range.
 - A missed Bluetooth pen announcement no longer invents a new pen.
 - Intuos Pro (2025) over Bluetooth names the eraser end correctly.
+- The 2026 Intuos's Lite Pen has its name; it was called a mouse.
 - A held pen releases when a wireless link is lost.
 - The Cintiq 24HD Touch's pen keeps working once touch starts.
 - The Wacom One 14 Touch's pen does too (preliminary).
