@@ -214,6 +214,15 @@ final class WacomDeviceRegistryTests: XCTestCase {
         }
     }
 
+    /// The Intuos3's Art Pen and Airbrush also came for the first Cintiq 21UX.
+    func testIntuos3PensAreSupportedOnTheCintiq21UX() throws {
+        let family = try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x003F)).family
+        for code: UInt16 in [0x0885, 0x088D, 0x0913, 0x091B] {
+            let spec = try XCTUnwrap(ToolCatalog.spec(forToolCodeRaw: code))
+            XCTAssertTrue(spec.isSupported(onFamily: family), spec.name)
+        }
+    }
+
     /// `IntuosV1Decoder` synthesizes a tool code when a device enters
     /// proximity without a 0xC2 tool-change packet, and those codes hit
     /// `emitToolCompatibility` like real ones. Each must therefore be

@@ -357,7 +357,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: true,
             eraserToolCode: 0x088D,
-            supportedFamilies: [.intuos3, .intuos4]
+            supportedFamilies: [.cintiq, .intuos3, .intuos4]
         )
 
         // Art Pen Eraser
@@ -372,7 +372,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [.intuos3, .intuos4]
+            supportedFamilies: [.cintiq, .intuos3, .intuos4]
         )
 
         // The Intuos4 Art Pen KP-701E-2 reports as 0x10804 (extended ID assembled from
