@@ -127,7 +127,7 @@ final class ReportWatcherTests: XCTestCase {
         var w = DongleBatteryWatcher()
         func status(_ power: UInt8, linked: Bool = true) -> DeviceEvent.Battery? {
             // Status reports recorded from a PTH-850 on the wireless kit.
-            HIDReport.withReport([0x80, linked ? 1 : 0, 0xDC, 0x14, 0xB3, power, 0x00, 0x28]) {
+            HIDReport.withReport([0x80, linked ? 1 : 0, 0x5A, 0x7E, 0x31, power, 0x00, 0x28]) {
                 w.observe($0)
             }
         }
@@ -153,7 +153,7 @@ final class ReportWatcherTests: XCTestCase {
         // Byte 5 from a PTH-850 power-on on the kit, 2026-10-15.
         let seen = [0x13, 0x16, 0x16, 0x17, 0x15, 0x15, 0x15, 0x15, 0x16, 0x15, 0x15, 0x15, 0x16, 0x16, 0x15]
             .compactMap { power in
-                HIDReport.withReport([0x80, 1, 0xDC, 0x14, 0xB3, UInt8(power), 0x00, 0x28]) {
+                HIDReport.withReport([0x80, 1, 0x5A, 0x7E, 0x31, UInt8(power), 0x00, 0x28]) {
                     w.observe($0)?.percent
                 }
             }
@@ -164,7 +164,7 @@ final class ReportWatcherTests: XCTestCase {
     func testDongleBatteryOnlyFallsOnBattery() {
         var w = DongleBatteryWatcher()
         func status(_ power: UInt8, linked: Bool = true) -> Int? {
-            HIDReport.withReport([0x80, linked ? 1 : 0, 0xDC, 0x14, 0xB3, power, 0x00, 0x28]) {
+            HIDReport.withReport([0x80, linked ? 1 : 0, 0x5A, 0x7E, 0x31, power, 0x00, 0x28]) {
                 w.observe($0)?.percent
             }
         }

@@ -269,14 +269,14 @@ final class IntuosV1DecoderTests: XCTestCase {
             (UInt8(169), UInt16(0x882A), true),
         ] {
             var state = IntuosV1Decoder.State()
-            let bytes: [UInt8] = [0x02, 0xC2, 130, byte3, 152, 0, 94, 88, 0, 168]
+            let bytes: [UInt8] = [0x02, 0xC2, 130, byte3, 60, 30, 151, 88, 0, 168]
             guard case .toolEnter(let tool)? = decodeGD0608(bytes, state: &state).first else {
                 return XCTFail("expected .toolEnter for 0x\(String(expected, radix: 16))")
             }
             XCTAssertEqual(tool.toolCode, expected)
             XCTAssertEqual(tool.isEraser, isEraser)
             XCTAssertFalse(tool.isMouse)
-            XCTAssertEqual(tool.serial, 0x9980_05E5, "both ends share one pen body")
+            XCTAssertEqual(tool.serial, 0x93C1_E975, "both ends share one pen body")
 
             let spec = ToolCatalog.spec(forToolCodeRaw: expected)
             XCTAssertNotNil(spec, "0x\(String(expected, radix: 16)) should be catalogued")

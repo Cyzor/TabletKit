@@ -151,7 +151,7 @@ final class TabletInputTests: XCTestCase {
         let dongle = try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x0084))
         var input = TabletInput(spec: dongle, isBluetooth: false, isWireless: true)
         func battery(_ power: UInt8) -> [DeviceEvent.Battery] {
-            feed(&input, [0x80, 0x01, 0xDC, 0x14, 0xB3, power, 0x00, 0x28]).events.compactMap {
+            feed(&input, [0x80, 0x01, 0x5A, 0x7E, 0x31, power, 0x00, 0x28]).events.compactMap {
                 if case .device(let d) = $0 { d.battery } else { nil }
             }
         }

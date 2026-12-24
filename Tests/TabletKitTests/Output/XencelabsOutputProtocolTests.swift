@@ -15,7 +15,7 @@ import XCTest
 final class XencelabsOutputProtocolTests: XCTestCase {
 
     /// The test puck's device address as captured ("Clicky").
-    private let addr: [UInt8] = [0xAA, 0x67, 0x82, 0xB9, 0x35, 0xF4]
+    private let addr: [UInt8] = [0x12, 0x34, 0x56, 0x78, 0x9A, 0xBC]
 
     private func hex(_ s: String) -> [UInt8] {
         s.split(separator: " ").map { UInt8($0, radix: 16)! }
@@ -27,7 +27,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         // Captured (formerly misread as "reset labels"): 02 b1 01 00 ... <addr>
         XCTAssertEqual(
             XencelabsOutputProtocol.orientationPayload(rotationSteps: 0, address: addr),
-            hex("02 b1 01 00 00 00 00 00 00 00 aa 67 82 b9 35 f4"))
+            hex("02 b1 01 00 00 00 00 00 00 00 12 34 56 78 9a bc"))
     }
 
     func testOrientationMapsStepsToWireBytesOneThroughFour() {
@@ -51,7 +51,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         for (minutes, wire) in expected {
             XCTAssertEqual(
                 XencelabsOutputProtocol.sleepTimerPayload(minutes: minutes, address: addr),
-                hex("02 b4 08 01") + [wire] + hex("00 00 00 00 00 aa 67 82 b9 35 f4"))
+                hex("02 b4 08 01") + [wire] + hex("00 00 00 00 00 12 34 56 78 9a bc"))
         }
     }
 
@@ -69,7 +69,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         for level: UInt8 in [3, 2, 1, 0] {
             XCTAssertEqual(
                 XencelabsOutputProtocol.oledBrightnessPayload(level, address: addr),
-                hex("02 b1 0a 01") + [level] + hex("00 00 00 00 00 aa 67 82 b9 35 f4"))
+                hex("02 b1 0a 01") + [level] + hex("00 00 00 00 00 12 34 56 78 9a bc"))
         }
     }
 
@@ -83,7 +83,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         // Captured: 02 b4 01 01 00 00 aa 2b 00 00 <addr> (orange, Medium)
         XCTAssertEqual(
             XencelabsOutputProtocol.dialColorPayload(r: 0xAA, g: 0x2B, b: 0x00, address: addr),
-            hex("02 b4 01 01 00 00 aa 2b 00 00 aa 67 82 b9 35 f4"))
+            hex("02 b4 01 01 00 00 aa 2b 00 00 12 34 56 78 9a bc"))
     }
 
     func testDialColorUnaddressedZeroFills() {
@@ -112,7 +112,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         // Captured companion frame on every mode cycle: 02 b4 04 01 01 03 ...
         XCTAssertEqual(
             XencelabsOutputProtocol.dialSensitivityPayload(3, address: addr),
-            hex("02 b4 04 01 01 03 00 00 00 00 aa 67 82 b9 35 f4"))
+            hex("02 b4 04 01 01 03 00 00 00 00 12 34 56 78 9a bc"))
     }
 
     // MARK: - OLED text
@@ -124,7 +124,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         XCTAssertEqual(frames.count, 1)
         XCTAssertEqual(
             frames[0],
-            hex("02 b1 06 01 00 0c 00 00 00 00 aa 67 82 b9 35 f4")
+            hex("02 b1 06 01 00 0c 00 00 00 00 12 34 56 78 9a bc")
                 + hex("5a 00 6f 00 6f 00 6d 00 65 00 6e 00 00 00 00 00"))
     }
 
@@ -136,15 +136,15 @@ final class XencelabsOutputProtocolTests: XCTestCase {
         XCTAssertEqual(frames.count, 3)
         XCTAssertEqual(
             frames[0],
-            hex("02 b1 00 01 00 10 02 00 00 00 aa 67 82 b9 35 f4")
+            hex("02 b1 00 01 00 10 02 00 00 00 12 34 56 78 9a bc")
                 + hex("52 00 fc 00 63 00 6b 00 67 00 e4 00 6e 00 67 00"))
         XCTAssertEqual(
             frames[1],
-            hex("02 b1 00 01 00 10 01 00 00 00 aa 67 82 b9 35 f4")
+            hex("02 b1 00 01 00 10 01 00 00 00 12 34 56 78 9a bc")
                 + hex("69 00 67 00 20 00 6d 00 61 00 63 00 68 00 65 00"))
         XCTAssertEqual(
             frames[2],
-            hex("02 b1 00 01 00 02 00 00 00 00 aa 67 82 b9 35 f4")
+            hex("02 b1 00 01 00 02 00 00 00 00 12 34 56 78 9a bc")
                 + hex("6e 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"))
     }
 
@@ -217,7 +217,7 @@ final class XencelabsOutputProtocolTests: XCTestCase {
     func testDisplayControlCarriesAddress() {
         XCTAssertEqual(
             XencelabsOutputProtocol.displayContrastPayload(50, address: addr),
-            hex("02 b5 01 04 00 00 32 00 00 00 aa 67 82 b9 35 f4"))
+            hex("02 b5 01 04 00 00 32 00 00 00 12 34 56 78 9a bc"))
     }
 
     /// Text past what the one-byte chunk count can number is cut, not a trap.

@@ -350,7 +350,7 @@ final class XencelabsDecoderTests: XCTestCase {
     /// decode to nothing.
     func testDongleStatusFrameIsNotMisreadAsAux() {
         var state = XencelabsDecoder.State()
-        let status1 = frame("02 f8 02 01 20 00 00 00 00 00 aa 67 82 b9 35 f4 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00")
+        let status1 = frame("02 f8 02 01 20 00 00 00 00 00 12 34 56 78 9a bc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00")
         XCTAssertTrue(decode(status1, state: &state).isEmpty)
     }
 
@@ -362,7 +362,7 @@ final class XencelabsDecoderTests: XCTestCase {
     /// Must decode to `.battery(percent: 99, charging: false)`.
     func testBatteryReplyDecodesPercent() {
         var state = XencelabsDecoder.State()
-        let reply = frame("02 f2 01 63 00 00 00 00 00 00 00 00 aa 67 82 b9 35 f4 00 00 00 00 00 00 00 00 00 00 00 00 00 00")
+        let reply = frame("02 f2 01 63 00 00 00 00 00 00 00 00 12 34 56 78 9a bc 00 00 00 00 00 00 00 00 00 00 00 00 00 00")
         let results = decode(reply, state: &state)
         XCTAssertEqual(results.count, 1)
         guard case .battery(let percent, let charging) = results.first else {

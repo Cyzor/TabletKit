@@ -5,7 +5,7 @@
 // INTUOSHT3_BT (Report ID 0x81) decoder fixtures — consumer Intuos BT S/M
 // over Bluetooth: CTL-4100WL (0x0377, 0x03C6) and CTL-6100WL (0x0379, 0x03C8).
 //
-// Every byte string below is verbatim from a 627-record hardware capture of a
+// Every byte string below, the pen's serial aside, is from a 627-record capture of a
 // CTL-4100WL paired over Bluetooth (an OpenTabletDriver Tablet Debugger
 // recording). That recording carries the decoded position/pressure/button
 // output beside each raw record, so the expectations here are what real
@@ -52,7 +52,7 @@ final class IntuosHT3BTDecoderTests: XCTestCase {
         let r = decode(
             hex(
                 "81 E1 22 22 43 18 A3 0B 11 E1 26 22 5F 18 20 0C 11 E1 2A 22 7F 18 B3 0C 11 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 00 15 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 00 15 00 00 00 00 00"),
             state: &state)
         let p = pens(r)
         XCTAssertEqual(p.count, 3, "three valid frames should each emit a sample")
@@ -70,7 +70,7 @@ final class IntuosHT3BTDecoderTests: XCTestCase {
         let r = decode(
             hex(
                 "81 E1 54 26 91 16 DF 07 14 E1 56 26 9C 16 05 08 13 E3 5B 26 AE 16 26 08 13 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
             state: &state)
         let p = pens(r)
         XCTAssertEqual(p.last?.penButton1, true)
@@ -89,12 +89,12 @@ final class IntuosHT3BTDecoderTests: XCTestCase {
         _ = decode(
             hex(
                 "81 E0 F0 26 D7 17 00 00 3A E0 EC 26 C8 17 00 00 3A 00 00 00 00 00 00 00 00 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
             state: &state)
         let r = decode(
             hex(
                 "81 C0 23 27 FD 16 00 00 3F C0 23 27 FD 16 00 00 3F 00 00 00 00 00 00 00 00 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
             state: &state)
         let p = pens(r)
         XCTAssertFalse(p.isEmpty)
@@ -130,7 +130,7 @@ final class IntuosHT3BTDecoderTests: XCTestCase {
         let r = decode(
             hex(
                 "81 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 08 14 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 08 14 00 00 00 00 00"),
             state: &state)
         XCTAssertTrue(pens(r).isEmpty, "no valid pen frame must not fabricate a (0,0) sample")
         let aux = r.compactMap { if case .aux(let a) = $0 { return a } else { return nil } }
@@ -146,7 +146,7 @@ final class IntuosHT3BTDecoderTests: XCTestCase {
         let r = decode(
             hex(
                 "81 C0 23 27 FD 16 00 00 3F 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 "
-                    + "00 00 00 00 00 00 00 00 96 40 80 04 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
+                    + "00 00 00 00 00 00 00 00 5c 21 90 07 62 08 10 00 62 08 00 00 14 00 00 00 00 00"),
             state: &state)
         let batteries = r.compactMap { result -> (Int, Bool)? in
             if case .battery(let pct, let charging) = result { return (pct, charging) }
