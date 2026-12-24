@@ -319,10 +319,11 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
         }
     }
 
-    /// Renders each changed label to its key's display, USB only. An image
-    /// is about 1 KB of feature reports, so unchanged keys are skipped.
+    /// Renders each changed label to its key's display, USB only: Bluetooth
+    /// takes another image format. An image is about 1 KB of feature
+    /// reports, so unchanged keys are skipped.
     private func sendKeyDisplays(_ labels: [String]) {
-        guard let primary else { return }
+        guard let primary, !isBluetooth else { return }
         for (index, label) in labels.enumerated() where index < 8 {
             let previous = index < sentKeyLabels.count ? sentKeyLabels[index] : nil
             guard previous != label else { continue }

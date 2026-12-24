@@ -133,6 +133,20 @@ final class TabletOutputTests: XCTestCase {
         XCTAssertEqual(primary.writes.count - first, 6 + 12, "turning resends both keys")
     }
 
+    /// Over Bluetooth the images take another format, so none are sent.
+    func testIntuos4WirelessKeyDisplaysAreUSBOnly() throws {
+        let (usb, usbIface, q1) = try output(0x00BC)
+        usb.setAuxKeyLabels(["Undo"])
+        q1.drain()
+        XCTAssertEqual(usbIface.writes.count, 6)
+
+        let (out, primary, q2) = try output(0x00BC, bluetooth: true)
+        out.setAuxKeyLabels(["Undo", "Redo"])
+        out.setKeyOLEDsRotated180(true)
+        q2.drain()
+        XCTAssertEqual(primary.writes, [])
+    }
+
     /// Labels that follow a turn paint once, already turned, rather than
     /// after a repaint of the old ones.
     func testIntuos4TurnWithNewLabelsPaintsOnce() throws {
