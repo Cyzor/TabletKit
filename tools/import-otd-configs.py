@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """import-otd-configs.py — OTD → WacomDeviceSpec importer
 
 Parses OpenTabletDriver Configurations/Wacom/*.json files and emits Swift

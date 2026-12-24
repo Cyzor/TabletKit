@@ -275,7 +275,7 @@ The first non-Wacom decoder and a registry sweep against the Linux driver.
 
 - `XencelabsDecoder` and `ReportParser.xencelabs`.
 - `VendorDeviceRegistry.drivableProfile(forVendorID:productID:)`.
-- About 36 registry rows from the Linux driver's device table.
+- About 36 registry rows, with values from the Linux driver's device table.
 
 ### Changed
 
@@ -302,5 +302,4 @@ The first public API, separated from the MockTab app.
 
 ### Notes
 
-- The MockTab app is GPL-3.0-or-later; this package uses MPL-2.0. See
-  `README.md` for why.
+- The MockTab app is GPL-3.0-or-later; this package uses MPL-2.0.

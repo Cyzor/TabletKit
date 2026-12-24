@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """Writes the synthetic PTH-860 misread traces in Tests/Fixtures/Traces.
 
 An Intuos Pro sometimes reports a pen's serial, or its tool code, with some

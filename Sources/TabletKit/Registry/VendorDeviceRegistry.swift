@@ -4,7 +4,8 @@
 //
 // Vendor-neutral recognition registry for non-Wacom tablets.
 //
-// Imported from OpenTabletDriver's per-vendor configs by
+// The generated block is imported from OpenTabletDriver's per-vendor configs
+// (LGPL-3.0-or-later; see THIRD-PARTY-NOTICES.md) by
 // `tools/import-vendor-configs.py`. The generated entries only name
 // a device, so the app can offer a log capture instead of "unknown device".
 // The hand-maintained `drivableProfile(forVendorID:productID:)` below marks

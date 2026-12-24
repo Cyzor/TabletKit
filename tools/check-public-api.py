@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """check-public-api.py — compare TabletKit's public symbols with api/public-api.txt.
 
 On the next branch the public API should only shrink. CI runs this there and

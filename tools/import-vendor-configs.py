@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """import-vendor-configs.py — OTD → VendorDeviceProfile importer
 
 Parses OpenTabletDriver Configurations/<Vendor>/*.json files and emits Swift

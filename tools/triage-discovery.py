@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """triage-discovery.py — first pass over a submitted device-capture file.
 
 MockTab's *Collect Device Data…* flow produces a JSON file that users paste

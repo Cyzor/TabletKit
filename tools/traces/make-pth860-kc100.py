@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """Writes the synthetic KC-100 mouse trace in Tests/Fixtures/Traces.
 
 A KC-100 cordless mouse on a PTH-860 over USB. Its position comes in report

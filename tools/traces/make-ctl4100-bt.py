@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """Writes the synthetic CTL-4100WL Bluetooth trace in Tests/Fixtures/Traces.
 
 Report 0x81 containers at 30 a second, each with three pen frames, the

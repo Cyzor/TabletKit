@@ -95,7 +95,7 @@ public enum ReportFormat: String, Sendable {
     /// 0x02, 8 bytes). Covers the PL-400 through PL-800 LCD pen displays
     /// (1998–2005), the direct ancestors of the Cintiq line — PL-550/PL-800
     /// are literally the Cintiq 15X/18SX under their internal model
-    /// numbers. Ported from the kernel's `wacom_pl_irq()`; decoded by
+    /// numbers. Layout from the kernel's `wacom_pl_irq()`; decoded by
     /// `WacomPLDecoder`. OpenTabletDriver has tested the PL-800 on hardware;
     /// the other seven PIDs are untested.
     case pl

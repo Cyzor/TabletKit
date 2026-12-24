@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: MPL-2.0
 # Build the DocC archive for TabletKit.
 #
 # Deliberately not a SwiftPM plugin. swift-docc-plugin was a declared dependency

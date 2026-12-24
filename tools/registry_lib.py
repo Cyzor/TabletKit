@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """registry_lib.py — shared parsing for the registry maintenance scripts.
 
 Every script in tools/ that reads WacomDeviceRegistry+Devices.swift, the Linux kernel's

@@ -82,11 +82,11 @@ The TabletKit project welcomes tablet profiles, decoder additions, bug fixes wit
 
 ## Thanks
 
-- [OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver): IDs and sizes for tablets from other brands
+- [OpenTabletDriver](https://github.com/OpenTabletDriver/OpenTabletDriver): the entries for Huion, XP-Pen, Gaomon, UGEE, and Parblo tablets, and some Wacom ones
 - [libwacom](https://github.com/linuxwacom/libwacom): Wacom physical sizes, including corrections to the Linux kernel's figures
-- [input-wacom](https://github.com/linuxwacom/input-wacom): Wacom report formats, which several decoders follow closely
-- [wacom-hid-descriptors](https://github.com/linuxwacom/wacom-hid-descriptors): report layouts across many tablet families
+- [input-wacom](https://github.com/linuxwacom/input-wacom) and the Linux kernel, `hid-uclogic` included: how many tablets lay out their reports
+- [wacom-hid-descriptors](https://github.com/linuxwacom/wacom-hid-descriptors) and [hid-devices](https://github.com/bentiss/hid-devices): descriptors and recordings from many tablets
 
 ## License
 
-[MPL-2.0](LICENSES/MPL-2.0.txt). TabletKit is an independent, community-built project. Wacom Co., Ltd. and other vendors don't endorse or sponsor it. Product names here only describe compatibility.
+[MPL-2.0](LICENSES/MPL-2.0.txt), except for data from other projects, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). TabletKit is an independent, community-built project. Wacom Co., Ltd. and other vendors don't endorse or sponsor it. Product names here only describe compatibility.

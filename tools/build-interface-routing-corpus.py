@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """Rebuild TabletKit's routing corpus.json from a folder of local captures and
 clones of public recordings: bentiss/hid-devices and the kernel's HID
 selftests. Descriptors from linuxwacom/wacom-hid-descriptors go to

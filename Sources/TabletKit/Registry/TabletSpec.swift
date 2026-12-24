@@ -118,9 +118,9 @@ public enum DeviceFamily: String, Codable, Sendable, CaseIterable {
 ///      device-unit coords; dimensions derived as `maxX / resolution` can be
 ///      off by ~10–25% (e.g. the kernel's Volito resolution constant
 ///      mis-estimates 0x0060 by 25%; libwacom is correct).
-///   4. **OpenTabletDriver** configs `Configurations/Wacom/` — typically
-///      derived from libwacom + kernel; useful tiebreaker but rarely the
-///      primary source for Wacom hardware.
+///   4. **OpenTabletDriver** configs `Configurations/Wacom/` — a useful
+///      tiebreaker, and the source of some rows; rarely the main source for
+///      Wacom hardware.
 ///   5. **linuxwacom HID descriptors corpus**
 ///      (https://github.com/linuxwacom/wacom-hid-descriptors) — drives
 ///      recognition-only newer-device entries and `.experimental` →

@@ -20,7 +20,8 @@ public enum ToolKind: String, Codable, CaseIterable, Sendable {
 // MARK: - Tool Specification
 
 /// Complete specification for a Wacom tool type.
-/// Derived from OpenTabletDriver conventions and Linux input-wacom driver.
+/// Tool codes and names are checked against libwacom, the Linux driver, and
+/// recordings.
 public struct ToolSpec: Codable, Identifiable, Equatable, Sendable {
     /// The 16-bit Wacom tool code (e.g., 0x0802 for Grip Pen).
     public let toolCode: UInt16

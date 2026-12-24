@@ -6,7 +6,7 @@ import Foundation
 
 /// Payload builders for the Wacom Intuos4 host→device OLED image protocol.
 ///
-/// Sourced from the Linux kernel (`drivers/hid/wacom_sys.c`,
+/// The command bytes and transfer order were learned from the Linux kernel (`drivers/hid/wacom_sys.c`,
 /// `wacom_led_putimage` and its `WAC_CMD_ICON_*` constants in
 /// `wacom_wac.h`) and the kernel's own sysfs ABI documentation (quoted in
 /// `sanette/intuos4-oled`'s `intuos4oled.py`, an independent third-party

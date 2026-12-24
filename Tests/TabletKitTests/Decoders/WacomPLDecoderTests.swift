@@ -90,15 +90,12 @@ final class WacomPLDecoderTests: XCTestCase {
     /// version.
     func testPressureAboveHalfOfRange() {
         var state = WacomPLDecoder.State()
-        // pressureCore = 200 (0xC8). Kernel: (200 << 1) | bit = 400 | bit,
-        // as a full-width int, THEN cast to signed char (truncate to 8
-        // bits, sign-extend): 400 & 0xFF = 0x90 = -112 as Int8. Then
-        // offset by (255+1)/2 = 128 for a 255-max device (no >255 branch).
+        // Byte 7 is 0xC8. Its low seven bits, 0x48, and a clear low bit make
+        // 0x90; flipping the top bit gives 0x10.
         let report = makeReport(proximity: true, pressureCore: 200, pressureBit4Low: false)
         guard case .pen(let point)? = decode(report, spec: pl400, state: &state).last else {
             return XCTFail("expected a .pen result")
         }
-        // -112 + 128 = 16
         XCTAssertEqual(point.pressure, 16)
     }
 

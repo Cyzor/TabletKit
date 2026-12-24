@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """backfill-libwacom-dimensions.py — fill activeWidthMM/Height from libwacom
 
 Reads every Wacom-branded `.tablet` file from a local libwacom checkout, builds

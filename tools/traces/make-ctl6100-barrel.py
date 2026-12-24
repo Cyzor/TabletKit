@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """Writes the synthetic CTL-6100 barrel-button trace in Tests/Fixtures/Traces.
 
 The pen of a CTL-6100 over USB, report 0x10 (status bit 0x01 tip, 0x02

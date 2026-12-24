@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """audit-wacom-hid-descriptors.py — cross-reference registry against linuxwacom
 
 Walks the `linuxwacom/wacom-hid-descriptors` GitHub repository, extracts the

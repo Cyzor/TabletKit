@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MPL-2.0
 """verify-registry.py — Cross-reference WacomDeviceRegistry against canonical sources.
 
 Compares every entry in TabletKit/Sources/TabletKit/Registry/WacomDeviceRegistry+Devices.swift
