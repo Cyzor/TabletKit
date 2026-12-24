@@ -89,7 +89,7 @@ package final class TabletConnection: @unchecked Sendable {
             // interface that takes the mode switch. Wait for a sibling that
             // declares it rather than send a write that lands nowhere.
             if spec.quirks.initNeedsDeclaringInterface {
-                if declaresInitFeatureReports(primary) {
+                if takesModeSwitch(primary) {
                     capableInterface = primary
                     runInit()
                 } else {
@@ -136,7 +136,7 @@ package final class TabletConnection: @unchecked Sendable {
         if spec.quirks.inputModeWriteOverUSB && !interfaceIsBluetooth { sendInputMode(on: interface) }
         if !interfaceIsBluetooth { switchPenScanOn(interface) }
         if spec.quirks.initNeedsDeclaringInterface, !interfaceIsBluetooth, capableInterface == nil,
-            declaresInitFeatureReports(interface)
+            takesModeSwitch(interface)
         {
             capableInterface = interface
             runInit(on: interface)
@@ -425,6 +425,14 @@ package final class TabletConnection: @unchecked Sendable {
             }
             onStep?(.inputMode(usagePage: interface.usagePage))
         }
+    }
+
+    /// Whether the tablet's own init goes to `interface`. A touch sensor never
+    /// takes it, though recent displays' declare an unrelated feature report 2.
+    private func takesModeSwitch(_ interface: any HIDInterface) -> Bool {
+        guard declaresInitFeatureReports(interface) else { return false }
+        guard let layout = try? HIDReportDescriptorParser.parse(interface.reportDescriptor) else { return true }
+        return classifyDigitizerInterface(descriptor: layout) != .touchOnly
     }
 
     /// Whether `interface` declares every feature report `steps` write. An

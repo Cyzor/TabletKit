@@ -23,6 +23,14 @@ extension WacomDeviceRegistry {
         q.usbIdleReport = TabletQuirks.IdleReportRule(reportID: 0x01, liveReportIDs: [0x02, 0x0C], timeout: 1)
     }
 
+    /// Displays that connect as several interfaces under one product ID. The
+    /// vendor interface can arrive first, and accepts the mode switch without
+    /// acting on it. Each one's pen interface declares the switch
+    /// (linuxwacom/wacom-hid-descriptors).
+    private static func switchedOnAtThePen(_ q: inout TabletQuirks) {
+        q.initNeedsDeclaringInterface = true
+    }
+
     /// All entries, in family order. Prefer `spec(for:)` for lookups.
     public static let knownDevices: [TabletSpec] = [
         // Notes that apply across sections.
@@ -1491,7 +1499,8 @@ extension WacomDeviceRegistry {
             buttonCount: 0, hasTouchRing: false, hasEraser: true,
             tiltMaxDegrees: 64.0,  // descriptor: vendor 0x10 tilt [-64,63] degrees
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 294.34, activeHeightMM: 165.56),
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 294.34, activeHeightMM: 165.56)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Touch wiring and range: vendor model properties.
             productID: 0x03C0, name: "Wacom Cintiq Pro 27 (DTH-271)",  // cross-referenced: linuxwacom + libwacom + OTD
@@ -1504,7 +1513,8 @@ extension WacomDeviceRegistry {
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
             confidence: .crossReferenced,
-            activeWidthMM: 610, activeHeightMM: 330),
+            activeWidthMM: 610, activeHeightMM: 330)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Touch wiring and range: vendor model properties.
             productID: 0x03F0, name: "Wacom Movink 13 (DTH-135)",  // cross-referenced: OTD (real pen capture, PR #3679) + libwacom; buttonCount 3
@@ -1716,7 +1726,8 @@ extension WacomDeviceRegistry {
             buttonCount: 0, hasTouchRing: false, hasEraser: true,
             tiltMaxDegrees: 64.0,  // descriptor: vendor 0x1E tilt [-64,63] degrees
             isPenDisplay: true,
-            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 279, activeHeightMM: 152),
+            seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])], confidence: .crossReferenced, activeWidthMM: 279, activeHeightMM: 152)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Touch wiring and range: vendor model properties.
             productID: 0x03D0, name: "Wacom Cintiq Pro 22 (DTH-227)",  // cross-referenced: linuxwacom + libwacom + OTD
@@ -1725,7 +1736,8 @@ extension WacomDeviceRegistry {
             hasFingerTouch: true, maxTouchContacts: 10, touchMaxX: 19044, touchMaxY: 10712, isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
             confidence: .crossReferenced,
-            activeWidthMM: 457, activeHeightMM: 254),
+            activeWidthMM: 457, activeHeightMM: 254)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Pen range and pressure: vendor model properties, matched by a
             // public recording. Its 0x1E reports fold back inside the edge as
@@ -1873,7 +1885,8 @@ extension WacomDeviceRegistry {
             touchMaxX: 15276, touchMaxY: 8592,
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .experimental, activeWidthMM: 381, activeHeightMM: 215.9),
+            confidence: .experimental, activeWidthMM: 381, activeHeightMM: 215.9)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Touch wiring and range: vendor model properties.
             // Pen range and pressure: vendor model properties.
@@ -1884,7 +1897,8 @@ extension WacomDeviceRegistry {
             hasFingerTouch: true, maxTouchContacts: 10,
             touchMaxX: 11752, touchMaxY: 6608, isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .crossReferenced, activeWidthMM: 294, activeHeightMM: 165),
+            confidence: .crossReferenced, activeWidthMM: 294, activeHeightMM: 165)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Touch wiring and range: vendor model properties.
             // Pen range and pressure: vendor model properties.
@@ -1898,7 +1912,8 @@ extension WacomDeviceRegistry {
             touchMaxX: 11752, touchMaxY: 6608,
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .crossReferenced, activeWidthMM: 294, activeHeightMM: 165),
+            confidence: .crossReferenced, activeWidthMM: 294, activeHeightMM: 165)
+            .withQuirks(switchedOnAtThePen),
         .init(
             // Pen range and pressure: vendor model properties.
             // Matches the vendor pen report 0x1E in linuxwacom/wacom-hid-descriptors.
@@ -1908,7 +1923,8 @@ extension WacomDeviceRegistry {
             tiltMaxDegrees: 64.0,  // descriptor: vendor 0x1E tilt [-64,63] degrees
             isPenDisplay: true,
             seizeUSB: true, initSteps: [.featureReport([0x02, 0x02])],
-            confidence: .crossReferenced, activeWidthMM: 256, activeHeightMM: 144),
+            confidence: .crossReferenced, activeWidthMM: 256, activeHeightMM: 144)
+            .withQuirks(switchedOnAtThePen),
 
         // MARK: Touch sensors of pen displays
         // Touch interfaces of pen displays listed above.

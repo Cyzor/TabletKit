@@ -62,6 +62,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - A held pen releases when a wireless link is lost.
 - The Cintiq 24HD Touch's pen keeps working once touch starts.
 - The Wacom One 14 Touch's pen does too (preliminary).
+- The Movink 13, Cintiq Pro 17, 22, and 27, and Wacom One displays switch on
+  whichever of their interfaces connects first (preliminary).
 - The Bamboo Touch (CTT-460) reads its four ExpressKeys.
 - Graphire4 and Bamboo Fun pads read while the mouse is in range.
 - Intuos4 key displays paint once when the tablet turns.

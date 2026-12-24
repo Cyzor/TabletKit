@@ -76,6 +76,38 @@ final class TabletConnectionTests: XCTestCase {
         XCTAssertTrue(steps.steps.contains(.wrote(reportID: 2, value: 2, result: kIOReturnSuccess, usagePage: 0x01)))
     }
 
+    /// Displays with their pen, vendor, and touch interfaces under one product
+    /// ID get the mode switch on the pen's, whichever order they arrive in,
+    /// and mouse mode back there on close. The touch sensor also declares a
+    /// feature report 2, for something else.
+    func testDisplaysSwitchOnAtThePenInAnyOrder() throws {
+        let sensor: [UInt8] = [
+            0x05, 0x0D, 0x09, 0x04, 0xA1, 0x01, 0x85, 0x1F, 0x09, 0x22, 0xA1, 0x02, 0x09, 0x42, 0x15, 0x00, 0x25, 0x01,
+            0x75, 0x01, 0x95, 0x08, 0x81, 0x02, 0x05, 0x01, 0x09, 0x30, 0x26, 0xFF, 0x7F, 0x75, 0x10, 0x95, 0x01,
+            0x81, 0x02, 0xC0, 0xC0,
+        ] + declaring(feature: 0x02)
+        XCTAssertEqual(try classifyDigitizerInterface(descriptor: HIDReportDescriptorParser.parse(sensor)), .touchOnly)
+
+        for productID in [0x03A6, 0x03C0, 0x03C4, 0x03CB, 0x03CE, 0x03D0, 0x03EC, 0x03ED, 0x03F0, 0x0423, 0x0428] {
+            let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: productID))
+            for order in [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] {
+                let pen = interface(productID: productID, usagePage: 0x01, descriptor: declaring(feature: 0x02))
+                let vendor = interface(productID: productID, usagePage: 0xFFD1, descriptor: declaring(feature: 0x40))
+                let touch = interface(productID: productID, usagePage: 0x0D, descriptor: sensor)
+                let arriving = order.map { [pen, vendor, touch][$0] }
+                let (connection, _) = connect(arriving[0], spec: spec)
+                arriving.dropFirst().forEach(connection.register)
+                connection.close()
+                connection.output.drain()
+                let label = "\(spec.name), \(order)"
+                XCTAssertEqual(
+                    pen.writes.filter { $0.hasPrefix("feature 02") },
+                    spec.mouseModeRestore == nil ? ["feature 02 02"] : ["feature 02 02", "feature 02 01"], label)
+                XCTAssertFalse((vendor.writes + touch.writes).contains { $0.hasPrefix("feature 02") }, label)
+            }
+        }
+    }
+
     /// Over BLE the same tablet takes DATAMODE on its only interface, and
     /// isn't asked for a serial.
     func testBluetoothLEInitAndNoSerial() throws {
