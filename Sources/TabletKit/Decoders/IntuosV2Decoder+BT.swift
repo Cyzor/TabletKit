@@ -135,8 +135,7 @@ extension IntuosV2Decoder {
         // see `decodeBTFrame`'s doc comment for why.
         for i in 0..<7 {
             let frameOffset = 1 + i * 14
-            // Stop early if the report is truncated mid-frame. Bounds-check
-            // spirit of upstream input-wacom 09bc480.
+            // Stop early if the report is truncated mid-frame.
             guard frameOffset + 14 <= report.count else { break }
             let f = report.pointer.advanced(by: frameOffset)
             let flags = f[0]
@@ -278,7 +277,7 @@ extension IntuosV2Decoder {
         }
 
         // Battery byte is at offset 284 in the 361-byte BT container.
-        // Kernel source: wacom_intuos_pro2_bt_battery(), wacom_wac.c ~line 1503.
+        // Layout from the kernel's wacom_intuos_pro2_bt_battery().
         // bit7 = charging flag; bits6:0 = battery percentage (0–100, direct value).
         // Only emit on change to avoid flooding with redundant events.
         if report.count >= 285 {

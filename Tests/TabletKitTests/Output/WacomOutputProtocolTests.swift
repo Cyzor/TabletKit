@@ -6,10 +6,9 @@
 //
 // UNLIKE XencelabsOutputProtocolTests, these are NOT captured frames — no
 // Intuos4 has been available to capture against. Expected bytes here are
-// derived directly from the Linux kernel's wacom_led_putimage
-// (drivers/hid/wacom_sys.c) and its WAC_CMD_ICON_* constants
-// (drivers/hid/wacom_wac.h), which is the authoritative source these
-// builders were written from. These tests pin the encoder's OWN internal
+// worked out from the command layout in the Linux kernel's
+// wacom_led_putimage (drivers/hid/wacom_sys.c) and its WAC_CMD_ICON_*
+// constants (drivers/hid/wacom_wac.h). These tests pin the encoder's OWN internal
 // consistency and the kernel-cited byte layout, not agreement with a real
 // device. Re-verify against a live capture before trusting on hardware.
 import XCTest

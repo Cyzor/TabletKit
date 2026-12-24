@@ -458,7 +458,7 @@ extension GraphireDecoderTests {
                 [0x03, 0x00, 0, 0, 0, 0, 0, byte7], state: &st, spec: graphireBT) { return (percent, charging) }
             return nil
         }
-        XCTAssertEqual(battery(0x10).map { $0.0 }, 50, "level 4")
+        XCTAssertEqual(battery(0x10).map { $0.0 }, 66, "level 4 of 6")
         XCTAssertNil(battery(0x10), "unchanged")
         let plugged = battery(0x1C)
         XCTAssertEqual(plugged?.0, 100)

@@ -26,10 +26,10 @@ import Foundation
 /// ```
 /// [0]  0x02   Report ID
 /// [1]  bit 7: contact stride — 8 bytes/contact if set, 9 if clear
-///      bit 3: BTN_0   bit 2: BTN_1   bit 1: BTN_2   bit 0: BTN_3
-/// For i in 0, 1, at offset = (bit7 ? 8*i : 9*i):
-///   [offset+3] bit 7: contact down; bits 6:0 + [offset+4]: X, BE16 & 0x7FF
-///   [offset+5:6]                     Y, BE16 & 0x7FF
+///      bits 3:0: keys 1 to 4, from the high bit down
+/// Finger 1 starts at byte 3, and finger 2 one stride later:
+///   first two bytes   bit 15: contact down; bits 10:0: X, big-endian
+///   next two bytes    bits 10:0: Y, big-endian
 /// ```
 /// Touch on the CTH-480/680 and the CTH-470/670 arrives in the BPT3
 /// container instead.
@@ -162,24 +162,18 @@ package struct BambooDecoder: TabletReportDecoder {
         spec: DigitizerSpec
     ) -> [DecodeResult] {
         let padByte = report[1]
-        var contacts: [TouchContact] = []
-        for i in 0..<2 {
-            let offset = (padByte & 0x80) != 0 ? 8 * i : 9 * i
-            let xHi = report[offset + 3]
-            guard (xHi & 0x80) != 0 else { continue }
-            let x = report.be16(at: offset + 3) & 0x07FF
-            let y = report.be16(at: offset + 5) & 0x07FF
-            contacts.append(TouchContact(id: i, x: x, y: y, contactArea: nil, contactMinor: nil))
+        let secondFinger = (padByte & 0x80) != 0 ? 11 : 12
+        let contacts = [3, secondFinger].enumerated().compactMap { id, start -> TouchContact? in
+            guard (report[start] & 0x80) != 0 else { return nil }
+            return TouchContact(
+                id: id, x: report.be16(at: start) & 0x07FF, y: report.be16(at: start + 2) & 0x07FF,
+                contactArea: nil, contactMinor: nil)
         }
 
         var results: [DecodeResult] = [.touch(contacts)]
         if spec.buttonCount > 0 {
-            let buttons = [
-                (padByte & 0x08) != 0,  // BTN_0
-                (padByte & 0x04) != 0,  // BTN_1
-                (padByte & 0x02) != 0,  // BTN_2
-                (padByte & 0x01) != 0,  // BTN_3
-            ]
+            // The first key is the highest of the four bits.
+            let buttons = (0..<4).map { key in (padByte & (0x08 >> key)) != 0 }
             results.append(.aux(AuxButtons(buttons: buttons)))
         }
         return results

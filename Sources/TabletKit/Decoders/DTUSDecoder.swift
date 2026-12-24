@@ -7,8 +7,8 @@ import Foundation
 /// Decoder for the Wacom DTUS HID report format.
 ///
 /// Used by the DTK-1651 (0x0343), DTU-1031 (0x00FB), DTU-1031X (0x032F),
-/// and DTU-1141 (0x0336). Ported from input-wacom's `wacom_dtus_irq`; not
-/// yet validated on hardware.
+/// and DTU-1141 (0x0336). The report layout was learned from
+/// input-wacom's `wacom_dtus_irq`; not yet validated on hardware.
 ///
 /// - 0x11: pen, 7 bytes.
 /// - 0x15: pad, 2 bytes, four express keys in the low nibble.

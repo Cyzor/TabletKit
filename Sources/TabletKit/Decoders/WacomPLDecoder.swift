@@ -9,8 +9,8 @@ import Foundation
 /// line. PL-550 and PL-800 are literally the Cintiq 15X and 18SX under
 /// their internal model numbers.
 ///
-/// Ported from the Linux kernel's `wacom_pl_irq()` (`wacom_wac.c`), checked
-/// against that source directly.
+/// The report layout and the eraser rule below were learned from the Linux
+/// kernel's `wacom_pl_irq()`.
 ///
 /// Report ID 2 (`WACOM_REPORT_PENABLED`), 8 bytes:
 ///   [0]   report ID: 0x02
@@ -25,7 +25,7 @@ import Foundation
 ///         bits 1..0 = Y bits 15..14
 ///   [5]   Y bits 13..7
 ///   [6]   Y bits 6..0
-///   [7]   signed pressure core
+///   [7]   pressure, bits 6..0; the assembled value's top bit is inverted
 ///
 /// No Bluetooth/mode-switch handshake exists for this family — confirmed
 /// against the kernel's BT query path (no `PL` case) and its
@@ -36,18 +36,10 @@ import Foundation
 /// the design doc). Provisional for the other seven PIDs sharing this
 /// decoder until each is confirmed individually.
 ///
-/// **Eraser / button-2 classification — the one place both source research
-/// passes needed correcting against the kernel.** Byte 4 bit 5 does not
-/// mean the same thing on every report: the kernel decides eraser-vs-pen
-/// exactly once, at the moment proximity is entered, then holds that
-/// classification for the rest of the session (reset on proximity loss).
-/// Bit 5 activity *after* entry, if the tool was classified as pen, is
-/// reported as a second stylus button instead. The kernel additionally
-/// self-corrects: if classified eraser at entry but bit 5 later clears
-/// mid-session, the tool is forced back to pen — a behavior neither
-/// research source mentioned, found only by reading `wacom_pl_irq()`
-/// directly. Implemented with the same eraser and proximity tracking
-/// `Intuos3Decoder` and `GraphireDecoder` use.
+/// **Eraser or button 2.** Byte 4 bit 5 means two things. As the pen enters
+/// range it marks the eraser end, and that holds until the pen leaves. After
+/// a pen has entered, the same bit is its second side button. If a tool that
+/// entered as the eraser later clears the bit, it was the pen all along.
 package struct WacomPLDecoder: TabletReportDecoder {
 
     /// Creates a decoder. ``DeviceDecoder`` keeps one per device, with its state.
@@ -99,9 +91,7 @@ package struct WacomPLDecoder: TabletReportDecoder {
                         isEraser: eraserBit,
                         isMouse: false)))
         } else if state.isEraser && !eraserBit {
-            // Kernel self-correction: an eraser classification made at entry
-            // is revoked if the eraser bit later clears mid-session. Name
-            // the pen, as the kernel switches tools, or the host keeps the
+            // Not the eraser after all. Name the pen, or the host keeps the
             // eraser's settings until the pen leaves.
             state.isEraser = false
             results.append(.toolEnter(ToolIdentity(serial: 0, toolCode: 0x0802, isEraser: false, isMouse: false)))
@@ -110,22 +100,18 @@ package struct WacomPLDecoder: TabletReportDecoder {
         let x = Int(report[3]) | (Int(report[2]) << 7) | (Int(status1 & 0x03) << 14)
         let y = Int(report[6]) | (Int(report[5]) << 7) | (Int(status4 & 0x03) << 14)
 
-        // The kernel does this arithmetic on `int` throughout (`data[7]`
-        // promotes from `unsigned char` before the shift, per C integer
-        // promotion), with exactly one explicit narrowing cast to
-        // `signed char` around the OR'd expression below — not an implicit
-        // truncation from a narrow variable type. Widen to Int first, do
-        // the shift/OR at full width, truncate+sign-extend at that one
-        // point via Int8, then widen back — a literal UInt8 shift here
-        // would wrap at 8 bits under different rules than C's
-        // promote-then-explicitly-truncate order and risks the wrong bit
-        // pattern for pressure values ≥ 128.
-        let pressureCore = (Int(report[7]) << 1) | Int((status4 >> 2) & 1)
-        var pressure = Int(Int8(truncatingIfNeeded: pressureCore))
+        // Byte 7 and bit 2 of byte 4 make an 8-bit number; the 512-level
+        // models add bit 6 as a ninth. Its top bit is inverted: a resting
+        // pen reads as half the range until that bit is flipped.
+        var pressure = Int(report[7] & 0x7F) << 1
+        if (status4 & 0x04) != 0 { pressure |= 1 }
         if spec.maxPressure > 255 {
-            pressure = (pressure << 1) | Int((status4 >> 6) & 1)
+            pressure <<= 1
+            if (status4 & 0x40) != 0 { pressure |= 1 }
+            pressure ^= 0x100
+        } else {
+            pressure ^= 0x80
         }
-        pressure += (spec.maxPressure + 1) / 2
 
         state.lastX = x
         state.lastY = y

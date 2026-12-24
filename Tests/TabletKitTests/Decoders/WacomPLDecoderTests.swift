@@ -4,9 +4,7 @@
 //
 // WacomPLDecoder fixtures (PL-400 through PL-800 pen displays).
 //
-// Byte layout and pressure math ported from the kernel's wacom_pl_irq(),
-// checked against source for both the general layout and the C
-// integer-promotion semantics of the pressure calculation. Entirely
+// The byte layout was learned from the kernel's wacom_pl_irq(). Entirely
 // synthesized; no capture exists for any of these devices.
 import XCTest
 @testable import TabletKit
@@ -90,7 +88,7 @@ final class WacomPLDecoderTests: XCTestCase {
     /// match C's promote-to-int-then-explicitly-truncate order the kernel
     /// actually uses. This value would have decoded wrong under the buggy
     /// version.
-    func testPressureCoreAboveOneTwentyEightMatchesKernelIntPromotion() {
+    func testPressureAboveHalfOfRange() {
         var state = WacomPLDecoder.State()
         // pressureCore = 200 (0xC8). Kernel: (200 << 1) | bit = 400 | bit,
         // as a full-width int, THEN cast to signed char (truncate to 8

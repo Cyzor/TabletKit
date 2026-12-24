@@ -284,6 +284,8 @@ final class TabletInputTests: XCTestCase {
         func readString(index: UInt8) -> [UInt8]? { nil }
     }
 
+    /// The Cintiq 24HD Touch sensor's own descriptor, from
+    /// linuxwacom/wacom-hid-descriptors; see THIRD-PARTY-NOTICES.md.
     private static let dth2400SensorDescriptor =
         "050d0904a10185010922a10209421500250175019501810209328102950681037508095195018102050175109502550e" +
         "651109302640143500464014810246a80c093126a80c8102050d95010948810209498102c0050d0922a1020942150025" +

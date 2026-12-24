@@ -9,7 +9,7 @@
 0x0012 inputs=1053 pen=236 tool=33 pad=0 dial=0 touch=0 device=0 digest=ff1bdb410c5cfc55  # Graphire 2 (5×7)
 0x0013 inputs=1052 pen=341 tool=18 pad=0 dial=0 touch=0 device=0 digest=4460605b3efaa755  # Graphire 3 (4×5)
 0x0014 inputs=1037 pen=286 tool=28 pad=0 dial=0 touch=0 device=0 digest=c59637a40d3b9463  # Graphire 3 (6×8)
-0x0081 inputs=1055 pen=162 tool=18 pad=295 dial=0 touch=0 device=40 digest=03600f7db5ee452a  # Graphire 3 Wireless (CTE-630BT)
+0x0081 inputs=1055 pen=162 tool=18 pad=295 dial=0 touch=0 device=40 digest=7a2d9c958d5ad841  # Graphire 3 Wireless (CTE-630BT)
 0x0015 inputs=1040 pen=275 tool=38 pad=413 dial=314 touch=0 device=0 digest=261340129c30f714  # Graphire 4 (4×5)
 0x0016 inputs=1044 pen=265 tool=23 pad=446 dial=369 touch=0 device=0 digest=37ba6d0d89729dfd  # Graphire 4 (6×8)
 0x0017 inputs=1042 pen=253 tool=26 pad=437 dial=0 touch=0 device=0 digest=64c1cf44d6f478f2  # Bamboo Fun small (CTE-450)
@@ -23,17 +23,17 @@
 0x0069 inputs=1053 pen=303 tool=43 pad=0 dial=0 touch=0 device=0 digest=39c2cbc0323209ad  # Wacom CTF-430
 0x006A inputs=1043 pen=291 tool=24 pad=0 dial=0 touch=0 device=0 digest=030e5b6a08c883fb  # Wacom CTE-460
 0x006B inputs=1048 pen=286 tool=22 pad=0 dial=0 touch=0 device=0 digest=8a73b8057a4c5b32  # Wacom CTE-660
-0x0020 inputs=1060 pen=41 tool=14 pad=316 dial=0 touch=0 device=72 digest=70f9a0bd5750bddc  # Intuos 4×5
-0x0021 inputs=1056 pen=13 tool=7 pad=272 dial=0 touch=0 device=211 digest=4bb3676091f6be11  # Intuos 6×8
-0x0022 inputs=1062 pen=78 tool=17 pad=126 dial=0 touch=0 device=263 digest=cb107b796ba89f2a  # Intuos 9×12
-0x0023 inputs=1053 pen=99 tool=21 pad=112 dial=0 touch=0 device=175 digest=eef04f5395ffb4ee  # Intuos 12×12
-0x0024 inputs=1066 pen=43 tool=25 pad=212 dial=0 touch=0 device=167 digest=7b2aefa86c84765f  # Intuos 12×18
-0x0041 inputs=1053 pen=50 tool=16 pad=332 dial=0 touch=0 device=78 digest=c5ef9ec767d63df6  # Intuos 2 (4×5)
-0x0042 inputs=1052 pen=35 tool=10 pad=247 dial=0 touch=0 device=129 digest=b779d8016d74d7e3  # Intuos 2 (6×8)
-0x0043 inputs=1057 pen=1 tool=1 pad=259 dial=0 touch=0 device=235 digest=d956c1f980bdccbb  # Intuos 2 (9×12)
-0x0044 inputs=1048 pen=6 tool=19 pad=236 dial=0 touch=0 device=170 digest=ff2e791df3900c89  # Intuos 2 (12×12)
-0x0045 inputs=1056 pen=2 tool=9 pad=121 dial=0 touch=0 device=336 digest=146aa79730e8beca  # Intuos 2 (12×18)
-0x0047 inputs=1058 pen=51 tool=24 pad=206 dial=0 touch=0 device=219 digest=bd097667839fb975  # Intuos 2 (6×8, alt)
+0x0020 inputs=1060 pen=41 tool=14 pad=316 dial=0 touch=0 device=72 digest=3a82c9df3b1f648e  # Intuos 4×5
+0x0021 inputs=1056 pen=13 tool=7 pad=272 dial=0 touch=0 device=211 digest=2a1d277002b39f96  # Intuos 6×8
+0x0022 inputs=1062 pen=78 tool=17 pad=126 dial=0 touch=0 device=263 digest=59b80d57f5bb6a60  # Intuos 9×12
+0x0023 inputs=1053 pen=99 tool=21 pad=112 dial=0 touch=0 device=175 digest=2bf7a62fda2c97a9  # Intuos 12×12
+0x0024 inputs=1066 pen=43 tool=25 pad=212 dial=0 touch=0 device=167 digest=47da16bc0dec42f5  # Intuos 12×18
+0x0041 inputs=1053 pen=50 tool=16 pad=332 dial=0 touch=0 device=78 digest=399eff9f236bdaf4  # Intuos 2 (4×5)
+0x0042 inputs=1052 pen=35 tool=10 pad=247 dial=0 touch=0 device=129 digest=cc53dacb576d4bff  # Intuos 2 (6×8)
+0x0043 inputs=1057 pen=1 tool=1 pad=259 dial=0 touch=0 device=235 digest=cb4a83ef8c992fbb  # Intuos 2 (9×12)
+0x0044 inputs=1048 pen=6 tool=19 pad=236 dial=0 touch=0 device=170 digest=72966ffd02699177  # Intuos 2 (12×12)
+0x0045 inputs=1056 pen=2 tool=9 pad=121 dial=0 touch=0 device=336 digest=8a5dd976eb8e5ee6  # Intuos 2 (12×18)
+0x0047 inputs=1058 pen=51 tool=24 pad=206 dial=0 touch=0 device=219 digest=21af637b00ddcfb5  # Intuos 2 (6×8, alt)
 0x00B0 inputs=1058 pen=100 tool=17 pad=129 dial=0 touch=0 device=219 digest=4956a7f7ccde660e  # Intuos3 4×5 (PTZ-430)
 0x00B1 inputs=1056 pen=177 tool=21 pad=213 dial=0 touch=0 device=101 digest=0de6d2d7e0d47a24  # Intuos3 6×8 (PTZ-630)
 0x00B2 inputs=1054 pen=37 tool=3 pad=143 dial=0 touch=0 device=307 digest=d20b7d5418135d05  # Intuos3 9×12 (PTZ-930)
@@ -41,20 +41,20 @@
 0x00B4 inputs=1055 pen=128 tool=15 pad=331 dial=0 touch=0 device=26 digest=fae88a38587e3522  # Intuos3 12×19 (PTZ-1231W)
 0x00B5 inputs=1071 pen=189 tool=19 pad=191 dial=0 touch=0 device=59 digest=98382e77ee477bcb  # Intuos3 WS (PTZ-631W)
 0x00B7 inputs=1054 pen=190 tool=17 pad=157 dial=0 touch=0 device=176 digest=d0f8395c1ff2c676  # Intuos3 4×6 (PTZ-431W)
-0x00B8 inputs=1063 pen=93 tool=11 pad=205 dial=0 touch=0 device=114 digest=39f819210b5eb2a6  # Intuos4 S (PTK-440)
-0x00B9 inputs=1055 pen=44 tool=4 pad=168 dial=0 touch=0 device=269 digest=372b331ff4dac84e  # Intuos4 M (PTK-640)
-0x00BA inputs=1060 pen=43 tool=6 pad=209 dial=0 touch=0 device=259 digest=1bdc00cdb3b6546c  # Intuos4 L (PTK-840)
-0x00BB inputs=1073 pen=12 tool=25 pad=302 dial=0 touch=0 device=183 digest=a172c3ecfcc9970a  # Intuos4 XL (PTK-1240)
-0x00BC inputs=1055 pen=6 tool=6 pad=198 dial=0 touch=0 device=271 digest=4afb1436fcc8d789  # Intuos4 WL (PTK-540WL)
-0x00BD inputs=1055 pen=49 tool=7 pad=365 dial=0 touch=0 device=68 digest=b6a2268c6ef60669  # Intuos4 WL (PTK-540WL) BT
-0x0026 inputs=1068 pen=83 tool=4 pad=261 dial=0 touch=0 device=123 digest=299298541c538415  # Intuos5 S (PTH-450)
-0x0027 inputs=1060 pen=132 tool=21 pad=111 dial=0 touch=0 device=225 digest=f5b5d544732e90b5  # Intuos5 M (PTH-650)
-0x0028 inputs=1057 pen=55 tool=15 pad=181 dial=0 touch=0 device=163 digest=f873dc8dd73541e0  # Intuos5 L (PTH-850)
-0x0029 inputs=1068 pen=29 tool=4 pad=305 dial=0 touch=0 device=131 digest=bd29b269e3cbce07  # Intuos5 S (PTK-450)
-0x002A inputs=1067 pen=36 tool=12 pad=147 dial=0 touch=0 device=252 digest=daff5a6dd475fefb  # Intuos5 M (PTK-650)
+0x00B8 inputs=1063 pen=93 tool=11 pad=205 dial=0 touch=0 device=114 digest=31c8ad7062fa64d9  # Intuos4 S (PTK-440)
+0x00B9 inputs=1055 pen=44 tool=4 pad=168 dial=0 touch=0 device=269 digest=fb8205959909abf3  # Intuos4 M (PTK-640)
+0x00BA inputs=1060 pen=43 tool=6 pad=209 dial=0 touch=0 device=259 digest=03d0038b013aaf6d  # Intuos4 L (PTK-840)
+0x00BB inputs=1073 pen=12 tool=25 pad=302 dial=0 touch=0 device=183 digest=8bbec1b5b746fe36  # Intuos4 XL (PTK-1240)
+0x00BC inputs=1055 pen=6 tool=6 pad=198 dial=0 touch=0 device=271 digest=a218fd3bf878b37b  # Intuos4 WL (PTK-540WL)
+0x00BD inputs=1055 pen=49 tool=7 pad=365 dial=0 touch=0 device=68 digest=153592def09f11f4  # Intuos4 WL (PTK-540WL) BT
+0x0026 inputs=1068 pen=83 tool=4 pad=261 dial=0 touch=0 device=123 digest=926274f18811a19d  # Intuos5 S (PTH-450)
+0x0027 inputs=1060 pen=132 tool=21 pad=111 dial=0 touch=0 device=225 digest=3d3e12db4c6d048d  # Intuos5 M (PTH-650)
+0x0028 inputs=1057 pen=55 tool=15 pad=181 dial=0 touch=0 device=163 digest=e1d4e77470bb424c  # Intuos5 L (PTH-850)
+0x0029 inputs=1068 pen=29 tool=4 pad=305 dial=0 touch=0 device=131 digest=531515f416aa1839  # Intuos5 S (PTK-450)
+0x002A inputs=1067 pen=36 tool=12 pad=147 dial=0 touch=0 device=252 digest=1e75b6c8a4b5365f  # Intuos5 M (PTK-650)
 0x0314 inputs=1053 pen=50 tool=7 pad=252 dial=0 touch=0 device=181 digest=b5a83d22361cdb6a  # Intuos Pro S (PTH-451)
-0x0315 inputs=1050 pen=15 tool=4 pad=313 dial=0 touch=0 device=103 digest=18fd140ffdc9ea71  # Intuos Pro M (PTH-651)
-0x0317 inputs=1070 pen=14 tool=9 pad=233 dial=0 touch=0 device=192 digest=6a2a75d0ebc86d90  # Intuos Pro L (PTH-851)
+0x0315 inputs=1050 pen=15 tool=4 pad=313 dial=0 touch=0 device=103 digest=47d4d0fef4860c4a  # Intuos Pro M (PTH-651)
+0x0317 inputs=1070 pen=14 tool=9 pad=233 dial=0 touch=0 device=192 digest=9f22536d0fb6f1a9  # Intuos Pro L (PTH-851)
 0x0357 inputs=1058 pen=150 tool=10 pad=238 dial=0 touch=0 device=76 digest=99ad0f2dc6ebfb7b  # Intuos Pro M (PTH-660)
 0x0358 inputs=1063 pen=509 tool=11 pad=275 dial=0 touch=0 device=88 digest=a7c5fecf4545d1be  # Intuos Pro L (PTH-860)
 0x0360 inputs=1064 pen=239 tool=13 pad=352 dial=0 touch=0 device=52 digest=8f0b9a7cdfe54abc  # Wacom PTH-660
@@ -90,10 +90,10 @@
 0x0323 inputs=1042 pen=182 tool=18 pad=290 dial=0 touch=290 device=0 digest=0e4eed291421990f  # Wacom CTL-680
 0x037A inputs=1041 pen=238 tool=12 pad=0 dial=0 touch=243 device=0 digest=31dabf7c155807a4  # Wacom CTL-472
 0x037B inputs=1038 pen=213 tool=31 pad=0 dial=0 touch=71 device=0 digest=5175704cbf9c6444  # Wacom CTL-672
-0x033B inputs=1056 pen=65 tool=3 pad=381 dial=0 touch=0 device=46 digest=9646b2d06bae7abb  # Wacom CTL-490
-0x033C inputs=1048 pen=32 tool=6 pad=190 dial=0 touch=0 device=280 digest=f56139e6a0f157c6  # Wacom CTH-490
-0x033D inputs=1057 pen=1 tool=6 pad=216 dial=0 touch=0 device=280 digest=e5144d546fb9cf68  # Wacom CTL-690
-0x033E inputs=1062 pen=44 tool=18 pad=250 dial=0 touch=0 device=221 digest=7b11359fddc4722d  # Wacom CTH-690
+0x033B inputs=1056 pen=65 tool=3 pad=381 dial=0 touch=0 device=46 digest=c81e000cf14c0d3c  # Wacom CTL-490
+0x033C inputs=1048 pen=32 tool=6 pad=190 dial=0 touch=0 device=280 digest=f3088910e8a262d9  # Wacom CTH-490
+0x033D inputs=1057 pen=1 tool=6 pad=216 dial=0 touch=0 device=280 digest=0597c7910d1286f9  # Wacom CTL-690
+0x033E inputs=1062 pen=44 tool=18 pad=250 dial=0 touch=0 device=221 digest=807311d7b9c4ba7b  # Wacom CTH-690
 0x0374 inputs=1058 pen=209 tool=10 pad=321 dial=0 touch=0 device=89 digest=e4af7175163cc6bd  # Wacom CTL-4100
 0x0375 inputs=1057 pen=391 tool=3 pad=409 dial=0 touch=0 device=154 digest=3ceada06d1db873d  # Wacom CTL-6100
 0x0376 inputs=1056 pen=110 tool=0 pad=370 dial=0 touch=0 device=68 digest=9a47b56cd1f46358  # Wacom CTL-4100WL
@@ -123,8 +123,8 @@
 0x005B inputs=1049 pen=184 tool=23 pad=195 dial=0 touch=0 device=6 digest=699ab201eb8730a3  # Wacom Cintiq 22HD Touch (DTH-2200)
 0x0057 inputs=1064 pen=62 tool=8 pad=367 dial=0 touch=0 device=0 digest=8313982b29672047  # Cintiq 22 (DTK-2241)
 0x0059 inputs=1058 pen=82 tool=12 pad=304 dial=0 touch=0 device=0 digest=95e4eaf7cfe6b583  # Cintiq 22 Touch (DTH-2242)
-0x0304 inputs=1062 pen=9 tool=5 pad=439 dial=0 touch=0 device=60 digest=a905d482ad7ae774  # Wacom Cintiq 13HD (DTK-1300)
-0x0333 inputs=1066 pen=78 tool=12 pad=279 dial=0 touch=0 device=73 digest=48f7b957ed88d784  # Cintiq 13HD Touch (DTH-1300)
+0x0304 inputs=1062 pen=9 tool=5 pad=439 dial=0 touch=0 device=60 digest=532cd7c2ca4622c9  # Wacom Cintiq 13HD (DTK-1300)
+0x0333 inputs=1066 pen=78 tool=12 pad=279 dial=0 touch=0 device=73 digest=da5fc4e785be947a  # Cintiq 13HD Touch (DTH-1300)
 0x032A inputs=1059 pen=40 tool=9 pad=301 dial=0 touch=0 device=0 digest=48bc0f8889afee6f  # Cintiq 27QHD (DTK-2700)
 0x032B inputs=1055 pen=93 tool=15 pad=316 dial=0 touch=0 device=2 digest=374b20801b3da17b  # Cintiq 27QHD Touch (DTH-2700)
 0x0325 inputs=1050 pen=141 tool=19 pad=240 dial=0 touch=0 device=0 digest=f8e3528302159934  # Wacom Cintiq Companion 2 (DTH-W1310)
@@ -195,9 +195,9 @@
 0x00F0 inputs=1069 pen=665 tool=0 pad=0 dial=0 touch=0 device=0 digest=bb2419de0889d181  # Wacom DTU-1631
 0x0003 inputs=1054 pen=631 tool=0 pad=0 dial=0 touch=0 device=0 digest=846d882709afd115  # Cintiq Partner (PTU-600)
 0x003A inputs=1065 pen=674 tool=0 pad=0 dial=0 touch=0 device=0 digest=3e7cdcdfd75a3103  # DTI-520
-0x0084 inputs=1058 pen=44 tool=24 pad=209 dial=0 touch=0 device=156 digest=b208f4fba91b5223  # ACK-40401 Wireless Dongle
-0x009D inputs=1066 pen=49 tool=8 pad=224 dial=0 touch=0 device=240 digest=bc94be482429cb15  # Wireless Receiver (Intuos4/5 WL)
-0x009A inputs=1069 pen=53 tool=7 pad=205 dial=0 touch=0 device=198 digest=09090204bb7d042b  # Wacom ISDv4 9A (built-in digitizer)
+0x0084 inputs=1058 pen=44 tool=24 pad=209 dial=0 touch=0 device=156 digest=fd7d6c077cd8b330  # ACK-40401 Wireless Dongle
+0x009D inputs=1066 pen=49 tool=8 pad=224 dial=0 touch=0 device=240 digest=c1806c50f6d2bc34  # Wireless Receiver (Intuos4/5 WL)
+0x009A inputs=1069 pen=53 tool=7 pad=205 dial=0 touch=0 device=198 digest=ec899f7975043359  # Wacom ISDv4 9A (built-in digitizer)
 0x0331 inputs=1050 pen=0 tool=0 pad=109 dial=0 touch=0 device=351 digest=44660c514a70d8ee  # ExpressKey Remote (EKR-100)
 0x0094 inputs=1064 pen=38 tool=6 pad=210 dial=0 touch=0 device=237 digest=50ee1e919e9fb7e8  # Wacom Bootloader (DFU mode)
 xencelabs-0x520D inputs=1036 pen=219 tool=16 pad=83 dial=43 touch=0 device=0 digest=9a17ce763a596372  # Xencelabs Pen Display

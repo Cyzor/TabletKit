@@ -77,7 +77,7 @@ final class Wacom24HDTDecoderTests: XCTestCase {
         // touchMajor/Minor both derive from min(width, height) per the kernel.
         XCTAssertEqual(contacts[0].contactArea, 10)
         XCTAssertEqual(contacts[0].contactMinor, 10)
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 0)
+        XCTAssertEqual(state.wacom24HDTFrameTotal, 0)
         XCTAssertTrue(state.wacom24HDTPendingContacts.isEmpty)
     }
 
@@ -128,7 +128,7 @@ final class Wacom24HDTDecoderTests: XCTestCase {
             contacts: (0..<4).map { Contact(active: true, id: UInt8($0), x: UInt16($0) * 10, y: 0) })
         let firstResults = decode(packet1, state: &state)
         XCTAssertTrue(firstResults.isEmpty, "frame should not complete until all 7 records arrive")
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 3)
+        XCTAssertEqual(state.wacom24HDTFrameTotal - state.wacom24HDTRecordsRead, 3)
         XCTAssertEqual(state.wacom24HDTPendingContacts.count, 4)
 
         let packet2 = makeReport(
@@ -141,7 +141,7 @@ final class Wacom24HDTDecoderTests: XCTestCase {
         XCTAssertEqual(secondResults.count, 1)
         XCTAssertEqual(contacts.count, 7)
         XCTAssertEqual(contacts.map(\.id), [0, 1, 2, 3, 4, 5, 6])
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 0)
+        XCTAssertEqual(state.wacom24HDTFrameTotal, 0)
         XCTAssertTrue(state.wacom24HDTPendingContacts.isEmpty)
     }
 
@@ -151,12 +151,12 @@ final class Wacom24HDTDecoderTests: XCTestCase {
         _ = decode(
             makeReport(frameCount: 10, contacts: (0..<4).map { Contact(active: true, id: UInt8($0), x: 0, y: 0) }),
             state: &state)
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 6)
+        XCTAssertEqual(state.wacom24HDTFrameTotal - state.wacom24HDTRecordsRead, 6)
 
         _ = decode(
             makeReport(frameCount: 0, contacts: (4..<8).map { Contact(active: true, id: UInt8($0), x: 0, y: 0) }),
             state: &state)
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 2)
+        XCTAssertEqual(state.wacom24HDTFrameTotal - state.wacom24HDTRecordsRead, 2)
 
         let final = decode(
             makeReport(frameCount: 0, contacts: (8..<10).map { Contact(active: true, id: UInt8($0), x: 0, y: 0) }),
@@ -176,7 +176,7 @@ final class Wacom24HDTDecoderTests: XCTestCase {
         _ = decode(
             makeReport(frameCount: 7, contacts: (0..<4).map { Contact(active: true, id: UInt8($0), x: 0, y: 0) }),
             state: &state)
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 3)
+        XCTAssertEqual(state.wacom24HDTFrameTotal - state.wacom24HDTRecordsRead, 3)
 
         // A fresh nonzero count must reset, not add to, the stalled frame —
         // otherwise one dropped packet wedges the accumulator forever.
@@ -201,7 +201,7 @@ final class Wacom24HDTDecoderTests: XCTestCase {
             contacts: (0..<4).map { Contact(active: true, id: UInt8($0), x: 0, y: 0) })
         report[61] = 255
         _ = decode(report, state: &state)
-        XCTAssertEqual(state.wacom24HDTRemainingContacts, 6, "clamped to 10 total, minus the 4 just consumed")
+        XCTAssertEqual(state.wacom24HDTFrameTotal - state.wacom24HDTRecordsRead, 6, "clamped to 10 total, minus the 4 just consumed")
     }
 
     /// Every finger lifted, so the decoder emits an empty frame to release the

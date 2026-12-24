@@ -118,7 +118,7 @@ final class IntuosV1DecoderTests: XCTestCase {
         guard case .battery(let percent, let charging)? = results.last else {
             return XCTFail("Expected trailing .battery, got \(results)")
         }
-        XCTAssertEqual(percent, 30)
+        XCTAssertEqual(percent, 28)
         XCTAssertTrue(charging)
     }
 
@@ -146,7 +146,7 @@ final class IntuosV1DecoderTests: XCTestCase {
         for (power, plugged) in [(UInt8(0x1A), true), (0x12, true), (0x0A, false), (0x02, false)] {
             var state = IntuosV1Decoder.State()
             let results = decode([0x03] + penFrame(x: 1000) + penFrame(x: 2000) + [power], state: &state)
-            guard case .battery(30, let charging)? = results.last else { return XCTFail("No battery in \(results)") }
+            guard case .battery(28, let charging)? = results.last else { return XCTFail("No battery in \(results)") }
             XCTAssertEqual(charging, plugged, "power byte \(power)")
         }
     }

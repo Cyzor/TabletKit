@@ -4,8 +4,8 @@
 
 import Foundation
 
-/// Decoder for the Wacom `WACOM_24HDT` multitouch report family, ported from
-/// the kernel's `wacom_24hdt_irq()`.
+/// Decoder for the multitouch report the Linux kernel calls `WACOM_24HDT`.
+/// The layout was learned from its `wacom_24hdt_irq()`.
 ///
 /// Used by the touch interface of these pen displays, separate from the pen's:
 ///   - Cintiq 13HD Touch (DTH-1300): pen `0x0333`, touch `0x0335`
@@ -71,32 +71,33 @@ package struct Wacom24HDTDecoder: TabletReportDecoder {
         // restarts collection; a dropped packet can't wedge it.
         if frameCount > 0 {
             state.wacom24HDTPendingContacts = []
-            state.wacom24HDTRemainingContacts = frameCount
+            state.wacom24HDTFrameTotal = frameCount
+            state.wacom24HDTRecordsRead = 0
         }
 
-        guard state.wacom24HDTRemainingContacts > 0 else {
+        let total = state.wacom24HDTFrameTotal
+        guard total > 0 else {
             // Every finger lifted. Emit an empty frame, not nothing: nothing
             // downstream times contacts out, so the last ones would stay down.
             return [.touch([])]
         }
 
-        let recordsThisPacket = min(Self.recordsPerPacket, state.wacom24HDTRemainingContacts)
-        for slot in 0 ..< recordsThisPacket {
-            let base = Self.recordsBase + slot * Self.recordSize
-            guard base + Self.recordSize <= report.count else { break }
-            guard let contact = decodeContactRecord(report: report, base: base) else { continue }
-            state.wacom24HDTPendingContacts.append(contact)
+        // Every packet before a frame's last is full, so the frame's nth
+        // record sits at n modulo four in its packet.
+        let first = state.wacom24HDTRecordsRead
+        let end = min(first + Self.recordsPerPacket, total)
+        for record in first ..< end {
+            let base = Self.recordsBase + (record % Self.recordsPerPacket) * Self.recordSize
+            if let contact = decodeContactRecord(report: report, base: base) {
+                state.wacom24HDTPendingContacts.append(contact)
+            }
         }
-        state.wacom24HDTRemainingContacts -= recordsThisPacket
-
-        guard state.wacom24HDTRemainingContacts <= 0 else {
-            // Frame still incomplete; wait for the next packet.
-            return []
-        }
+        state.wacom24HDTRecordsRead = end
+        guard end == total else { return [] }  // more packets to come
 
         let completed = state.wacom24HDTPendingContacts
         state.wacom24HDTPendingContacts = []
-        state.wacom24HDTRemainingContacts = 0
+        state.wacom24HDTFrameTotal = 0
         return [.touch(completed)]
     }
 
@@ -115,9 +116,9 @@ package struct Wacom24HDTDecoder: TabletReportDecoder {
         let width = report.le16(at: base + 10)
         let height = report.le16(at: base + 12)
 
-        // The kernel reports min(width, height) for both axes.
-        let major = min(width, height)
-        return TouchContact(id: id, x: x, y: y, contactArea: major, contactMinor: major)
+        // The smaller side stands for both, as the Linux driver reports it.
+        let size = min(width, height)
+        return TouchContact(id: id, x: x, y: y, contactArea: size, contactMinor: size)
     }
 }
 
@@ -126,8 +127,10 @@ extension Wacom24HDTDecoder {
     package struct State: DecoderState {
         /// Contacts collected toward the current frame.
         package var wacom24HDTPendingContacts: [TouchContact] = []
-        /// Contacts still expected before the frame is complete.
-        package var wacom24HDTRemainingContacts: Int = 0
+        /// Contacts in the current frame; 0 between frames.
+        package var wacom24HDTFrameTotal: Int = 0
+        /// Records read toward it so far, lifted fingers included.
+        package var wacom24HDTRecordsRead: Int = 0
 
         package init() {}
     }

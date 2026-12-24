@@ -22,7 +22,7 @@ import Foundation
 ///
 /// **Pen report type-nibble dispatch: `(status >> 1) & 0x0F`**
 ///   0x00–0x03: general pen packet (position, pressure, tilt, barrel buttons)
-///   0x05:      Art Pen / Marker Pen rotation (ABS_Z kernel formula)
+///   0x05:      Art Pen / Marker Pen rotation (see `intuosRotationDegrees`)
 ///   0x0A:      Airbrush second packet (not yet decoded; cached state forwarded)
 ///
 /// **Barrel button debounce:**

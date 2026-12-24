@@ -45,7 +45,6 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         case 0x10:
             // Body reads through report[16] (hover distance / mouse scroll counter)
             // unconditionally; reject short reports here so the body can rely on it.
-            // Mirrors the bounds-check spirit of upstream input-wacom 09bc480.
             guard report.count >= 17 else { return [] }
             return decodePenReport(
                 report: report, spec: spec, state: &state,

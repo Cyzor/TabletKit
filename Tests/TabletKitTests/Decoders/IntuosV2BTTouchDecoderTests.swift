@@ -7,7 +7,7 @@
 // Touch is woven into the same 361-byte 0x80 container that carries pen data
 // on PTH-660 BT (0x0360) and PTH-860 BT (0x0361):
 //   [109..280] = 4 frames × 43 bytes
-// Layout ported from `wacom_intuos_pro2_bt_touch()` in
+// Layout learned from `wacom_intuos_pro2_bt_touch()` in
 // drivers/hid/wacom_wac.c (Linux kernel, INTUOSP2_BT branch).
 //
 // Per frame: [0]=bit7 valid | bits 0..6 contact count;

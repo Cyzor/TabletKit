@@ -163,8 +163,8 @@ package struct IntuosV1Decoder: TabletReportDecoder {
                             eraser: state.isEraser, inProximity: false, hoverDistance: 0))
                 ]
             }
-            // Mid-stroke, mirror the kernel's flush: tip up, hover to max,
-            // position and side buttons held. Otherwise report nothing.
+            // Mid-stroke, lift the tip and set hover to its maximum, but hold
+            // the position and side buttons. Otherwise report nothing.
             guard state.prevInProximity else { return [] }
             return [
                 .pen(
@@ -363,15 +363,14 @@ package struct IntuosV1Decoder: TabletReportDecoder {
     // MARK: - Intuos4 WL Bluetooth aggregated reports (0x03 / 0x04)
 
     /// The PTK-540WL over Bluetooth Classic (0x00BD) batches 2–3 ordinary
-    /// 10-byte Intuos4 frames into one report, plus a power byte (kernel
-    /// `wacom_intuos_bt_irq`):
+    /// 10-byte Intuos4 frames into one report, plus a power byte. The layout
+    /// was learned from the Linux driver:
     ///   0x03 — [1..10] frame 1, [11..20] frame 2, [21] power
     ///   0x04 — [1..10]/[11..20]/[21..30] frames 1–3, [31] power
-    /// The minimum lengths guard an out-of-bounds read, as in the kernel.
-    /// Frames decode as on USB. Power byte: bits 2:0 index `batcap_i4`,
+    /// Frames decode as on USB. Power byte: bits 2:0 battery level, 0–7,
     /// bit 3 charging, bit 4 external power. Bit 3 is said to keep toggling
-    /// while plugged in, so bit 4 stands for charging. No capture exists.
-    private static let batcapI4: [Int] = [1, 15, 30, 45, 60, 70, 85, 100]
+    /// while plugged in, so bit 4 stands for charging. The tablet gives only
+    /// the level, so the percentage is even steps. No capture exists.
 
     private func decodeIntuos4WLAggregated(
         report: HIDReport,
@@ -402,7 +401,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
 
         let power = report[powerIndex]
         results.append(.battery(
-            percent: Self.batcapI4[Int(power & 0x07)],
+            percent: max(1, Int(power & 0x07) * 100 / 7),
             charging: (power & 0x10) != 0))
         return results
     }
@@ -434,18 +433,15 @@ package struct IntuosV1Decoder: TabletReportDecoder {
 
 }
 
-/// Art Pen barrel angle from a 10-byte rotation packet (kernel
-/// `wacom_intuos_general`, type 0x05), in degrees, clockwise increasing.
-/// The raw value spans -900...899 for one turn.
+/// Art Pen barrel angle from a 10-byte rotation packet (type 0x05), in
+/// degrees, clockwise increasing. Bytes 6 and 7 hold an angle in fifths of a
+/// degree, measured from a quarter turn: 10 bits, then a bit that is set
+/// when the pen is turned counterclockwise.
 func intuosRotationDegrees(_ report: HIDReport) -> Double {
-    let t = (Int(report[6]) << 3) | ((Int(report[7]) >> 5) & 7)
-    let absZ = (report[7] & 0x20) != 0
-        ? (t > 900 ? (t - 1) / 2 - 1350 : (t - 1) / 2 + 450)
-        : 450 - t / 2
-    var degrees = Double(900 - absZ) / 1800.0 * 360.0
-    if degrees < 0 { degrees += 360.0 }
-    if degrees >= 360 { degrees -= 360.0 }
-    return degrees
+    let turned = Int(report[6]) << 2 | Int(report[7] >> 6)
+    let counterclockwise = (report[7] & 0x20) != 0
+    let fifths = 450 + (counterclockwise ? -turned : turned)
+    return Double((fifths + 1800) % 1800) / 5
 }
 
 extension IntuosV1Decoder {

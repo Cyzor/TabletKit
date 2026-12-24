@@ -6,7 +6,8 @@ import Foundation
 
 /// Decoder for the Wacom Graphire / PenPartner / Volito / early consumer line.
 ///
-/// Ported from the kernel's `wacom_graphire_irq()`. Covers USB Graphire 2–4
+/// The report layout was learned from the kernel's `wacom_graphire_irq()`.
+/// Covers USB Graphire 2–4
 /// (0x0011–0x0017), PenPartner2 (0x0064), the original Graphire
 /// (0x0004/0x0010), and the Volito, PenStation, and Bamboo One CTF-430.
 /// `WACOM_MO` (Bamboo Fun CTE-450/650, MTE-450) shares the pen path and has
@@ -111,14 +112,22 @@ package struct GraphireDecoder: TabletReportDecoder {
 
         if isMouse {
             // No pressure. Pad models (Graphire 4, Bamboo Fun) carry the
-            // wheel in d[7] bits 0–2; the rest send -(signed)d[6]. Both as
-            // in the kernel.
-            let wheelDelta =
-                bluetooth
-                ? (toolField == 2 ? ((report[6] & 0x01) != 0 ? -1 : (report[6] & 0x02) != 0 ? 1 : 0) : 0)
-                : spec.buttonCount > 0
-                ? Int(report[7] & 0x04) - Int(report[7] & 0x03)
-                : -Int(Int8(bitPattern: report[6]))
+            // wheel in d[7] bits 0–2 and the rest in d[6], both signed and
+            // both opposite to TabletKit's direction. The wireless model has
+            // a bit for each direction.
+            let wheelDelta: Int
+            if bluetooth {
+                let directions = report[6] & 0x03
+                if toolField == 2, directions != 0 {
+                    wheelDelta = directions == 0x02 ? 1 : -1
+                } else {
+                    wheelDelta = 0
+                }
+            } else if spec.buttonCount > 0 {
+                wheelDelta = -Self.signed3Bit(report[7])
+            } else {
+                wheelDelta = -Int(Int8(bitPattern: report[6]))
+            }
             results.append(
                 .pen(
                     TabletPoint(
@@ -139,15 +148,17 @@ package struct GraphireDecoder: TabletReportDecoder {
             return results
         }
 
-        // The tablet's own contact bit decides touch, as in the kernel. Bytes
+        // The tablet's own contact bit decides touch. Bytes
         // 6–7 also carry light pressure while approaching, sliding, and
         // lifting, which would otherwise press and drag. Capped so the 8-bit
         // PenPartner isn't fed a 10-bit value.
         let touching = (status & 0x01) != 0
-        let raw = bluetooth ? Int(report[6]) | Int(status & 0x08) << 5 : report.le16(at: 6) & 0x3FF
+        // The wireless model has no room in d[7], so its ninth bit is in d[1].
+        let raw = bluetooth
+            ? Int(report[6]) + ((status & 0x08) != 0 ? 0x100 : 0)
+            : report.le16(at: 6) & 0x3FF
         let pressure = touching ? min(raw, spec.maxPressure) : 0
-        // Pad models carry button bits in d[7], so no distance for them, as
-        // in the kernel.
+        // Pad models carry button bits in d[7], so no distance for them.
         let hoverDistance = spec.buttonCount > 0 ? 0 : Int(report[7] & 0x3F)
 
         results.append(
@@ -217,24 +228,29 @@ package struct GraphireDecoder: TabletReportDecoder {
             (padByte & 0x80) != 0,   // BTN_FORWARD
         ]
         var results: [DecodeResult] = [.aux(AuxButtons(buttons: buttons))]
-        // The wheel between the buttons: a signed 3-bit step, the kernel's
-        // `((d[7] & 0x18) >> 3) - ((d[7] & 0x20) >> 3)`. A CTE-440 sends 0x08
-        // rolling up and 0x38 rolling down; one detent is one step. Only the
-        // two-button G4 has it: a short report from a four-button MO model
+        // The wheel between the buttons: a signed 3-bit step in bits 3–5. A
+        // CTE-440 sends 0x08 rolling up and 0x38 rolling down; one detent is
+        // one step. Only the two-button G4 has it: a short report from a four-button MO model
         // lands here too, and its button bits would read as turns.
         guard spec.buttonCount == 2 else { return results }
-        let step = Int((padByte & 0x18) >> 3) - Int((padByte & 0x20) >> 3)
+        let step = Self.signed3Bit(padByte >> 3)
         if step != 0 { results.append(.wheel(index: 0, delta: step)) }
         return results
     }
 
+    /// The low three bits as a signed number, -4 through 3.
+    private static func signed3Bit(_ byte: UInt8) -> Int {
+        Int(Int8(bitPattern: byte << 5) >> 5)
+    }
+
     /// The Graphire Wireless's battery, from `d[7]` bits 2–4, when it
-    /// changes. Level 7 means it's plugged in; the percentages are the kernel's.
+    /// changes. Level 7 means it's plugged in. The tablet gives only the
+    /// level, so the percentage is even steps from 0 to 6.
     private func appendBattery(_ results: inout [DecodeResult], report: HIDReport, state: inout State) {
-        let level = Int(report[7] >> 2 & 0x07)
+        let level = Int((report[7] & 0x1C) >> 2)
         guard level != state.lastBatteryLevel else { return }
         state.lastBatteryLevel = level
-        let percent = [1, 15, 25, 35, 50, 70, 100, 100][level]
+        let percent = max(1, min(level, 6) * 100 / 6)
         results.append(.battery(percent: percent, charging: level == 7))
     }
 }
