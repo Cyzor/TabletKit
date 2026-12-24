@@ -75,7 +75,13 @@ apart by length. (observed, CTH-690 and CTH-480 family)
 
 `[1]` bits 0–2 give a message count; up to seven 8-byte messages follow
 from `[2]`. Messages carry only what changed, so keep contacts between
-reports.
+reports. With no finger down, an Intuos5 repeats an empty `0x81` message five
+times a second. (observed, PTH-850)
+
+**Stop at the count.** Over USB the bytes past it are zero. Through the
+ACK-40401 dongle they hold old messages, some still marked as a finger down:
+read all seven, and fingers appear that never lift. (observed, PTH-850;
+[evidence](Evidence/ACK-40401-Status.md))
 
 | Message ID `[0]` | Contents |
 | --- | --- |

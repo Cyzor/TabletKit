@@ -11,9 +11,10 @@ across them. For the full list of pens, see libwacom's stylus database
 | Code | Pen | Seen on |
 | --- | --- | --- |
 | `0x0802` / `0x080A` | Grip Pen, tip / eraser | PTH-860 (Bluetooth), PTK-870 |
-| `0x0842` | Pro Pen 2 (KP-504E) | PTH-660, PTK-870 |
+| `0x1802` / `0x180A` | Grip Pen, tip / eraser (kernel `0x10802` / `0x1080A`) | PTH-850 |
+| `0x0806` | KC-100 mouse | PTH-850, PTH-860 |
+| `0x0842` | Pro Pen 2 (KP-504E) | PTH-660, PTH-860, PTK-870 |
 | `0x0804` | Art Pen | PTK-870 (checked against a pen of known identity) |
-| `0x1108` | Art Pen | PTH-660 (Bluetooth) |
 | `0x1804` | Art Pen, Intuos4/5 era (kernel `0x10804`) | PTH-850 |
 | `0x0200` | Pro Pen 3 | PTK-870 |
 | `0x8822` / `0x882A` | GD-series Grip Pen, tip / eraser | GD-0608-U |
@@ -26,17 +27,19 @@ folds the bits; see "Width" below.
 
 **Eraser bit.** For most pens bit 3 (`0x0008`) marks the eraser end: the
 same pen body reports `0x0802` tip and `0x080A` eraser, with the same
-serial. The GD-0608-U pen is the same: tip and eraser share serial
-`0x998005E5` and differ only in that bit. (observed)
-
-**Art Pen exception.** `0x1108` has bit 3 set but is a pen tip, not an
-eraser. Test for known Art Pen codes before applying the eraser rule, and
-prefer the report's own eraser and invert status bits over the tool code
+serial. The GD-0608-U pen is the same: tip and eraser share a serial and
+differ only in that bit. Prefer the report's own eraser and invert status bits
 wherever a protocol provides them. (observed)
 
-**Rotation.** Only the Art Pen family reports barrel rotation. Other pens
-leave the rotation field at a constant or at noise, so gate on the tool
-code. Where a driver can miss the tool code (Bluetooth on the [PTK-x70](Wacom-Intuos-Pro-Gen3-Protocol.md)), use the protocol's "no reading" value instead. (observed)
+**`0x1108` isn't a code.** Older notes and code list it as a second Art Pen.
+It is the same Art Pen over Bluetooth, `04 08 11 00`, read one byte late.
+
+**Rotation.** Only the Art Pen family reports barrel rotation. Other tools can
+leave a steady angle in the field, such as the [last Art
+Pen's](Wacom-Intuos-Pro-Gen2-Protocol.md#leftover-rotation) on an Intuos Pro
+gen 2, so gate on the tool code. Where a driver can miss the tool code
+(Bluetooth on the [PTK-x70](Wacom-Intuos-Pro-Gen3-Protocol.md)), use the
+protocol's "no reading" value instead. (observed)
 
 **Pro Pen 3** has no eraser end and three side-switch positions.
 
@@ -52,11 +55,14 @@ ends. Both fields read 0 out of proximity on the Intuos Pro gen 3.
 | `0x10804` | Art Pen (Pro Pen 2 generation) | propengen2 |
 | `0x204` | Art Pen 2 (Pro Pen 3 generation) | propen3 |
 
-Tablets that report only 16 bits, such as the Intuos Pro gen 2 over USB and
-gen 3, show both older pens as `0x0804`. Only the 10-byte format's full ID
-tells them apart. On an Intuos Pro gen 3, one Art Pen of unknown generation
-loses rotation and tracking at about a quarter of the hover height another
-reaches; the same pen works through the full range on a PTH-860. (observed)
+The two older pens share the 16-bit code `0x0804` and differ only above it.
+The full ID is in the 10-byte format's tool enter packet and, on the Intuos Pro
+gen 2 and gen 3, in the [four bytes after the serial](Wacom-Intuos-Pro-Gen2-Protocol.md#tool-id).
+Every Art Pen seen so far reads `0x10804`. (observed)
+
+On an Intuos Pro gen 3, one Art Pen of unknown generation loses rotation and
+tracking at about a quarter of the hover height another reaches; the same pen
+works through the full range on a PTH-860. (observed)
 
 ## Width
 

@@ -15,6 +15,8 @@ on one of the protocol pages.
 | [DTK-2400 key order](DTK-2400-Key-Order.md) | Each side's eight keys run top to bottom, left in byte 6 and right in byte 8 |
 | [PTH-860 Bluetooth keys](PTH-860-Bluetooth-Keys.md) | Keys and the ring's center stay set while held; a resting finger sets only the touch byte |
 | [PTK-870 key order](PTK-870-Key-Order.md) | Each cluster runs top, right, bottom, left, the same over USB and Bluetooth; the center keys have their own bits |
-| [Report rate](Report-Rate.md) | Xencelabs reports every 5 ms, the Cintiq 24HD every 7 |
+| [Report rate](Report-Rate.md) | Xencelabs reports every 5 ms, the Cintiq 24HD every 7; an Intuos5 or Intuos Pro gen 2 samples every 5 ms on any link |
+| [PTH-860 leftover rotation](PTH-860-Leftover-Rotation.md) | Every other tool repeats the last Art Pen's angle |
+| [ACK-40401 status](ACK-40401-Status.md) | The dongle's link and battery report, and the old touch messages it leaves behind |
 
 To add one, see [Measurement methods](https://github.com/Cyzor/tablet-driver/blob/main/Notes/Measurement-Methods.md).

@@ -4,7 +4,7 @@
 //
 // Parser for the in-app HID capture log format.
 //
-// The capture flow (`DataCaptureLogs/*.txt` in the companion notes repo) emits
+// MockTab's capture log (`full-log.txt` in a diagnostics zip) holds
 // timestamped raw HID reports as plain text.  This parser turns those files
 // into `[CaptureRecord]` so test cases can replay real-world traffic against
 // the live decoders without hand-translating hex strings.

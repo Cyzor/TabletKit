@@ -30,7 +30,8 @@ their streams. (observed, PTH-850 with the ACK-40401)
 | Intuos CTL-x100WL (Bluetooth) | Report `0x81`, `[45]` | Bit 7 charging, bits 0–6 percent | observed |
 | Intuos Pro gen 3 (Bluetooth LE) | Report `0x1B`, `[1]`, once per second | Bit 7 charging, bits 0–6 percent | observed |
 | ExpressKey Remote | Report `0x11`, `[7]` | Bit 7 charging, bits 0–6 percent | kernel |
-| ACK-40401 dongle | Report `0x80`, `[5]` | Bits 0–5 × 100 / 31; bit 7 charging | kernel |
+| ACK-40401 dongle | Report `0x80`, `[5]` | Bits 0–5 × 100 / 31; bit 7 charging | observed (PTH-850) |
+| The tablet on that dongle, over USB | Report `0xC0`, `[8]` | The same | observed (PTH-850) |
 | Intuos4 Wireless | Last byte of reports `0x03`/`0x04` | Bits 0–2 index `1, 15, 30, 45, 60, 70, 85, 100`; bit 3 charging; bit 4 external power | kernel |
 
 On the gen 3, raw values with bit 7 set (`0xCC`, `0xE4`) only appear while
@@ -39,19 +40,46 @@ split. (observed)
 
 ## ACK-40401 Dongle Status, Report `0x80`
 
-32 bytes. `[1]` bit 0 set means a tablet is linked. While linked, `[5]`
-carries the battery level (above) and `[6]`–`[7]` the linked tablet's
-product ID, big-endian. When the link is lost, the kernel forgets the tablet
-and its battery. (kernel)
+32 bytes, twice a second, whether or not a tablet is linked. (observed,
+PTH-850; [evidence](Evidence/ACK-40401-Status.md))
 
-TabletKit's gen 2 decoder instead reads whole values of `[1]` (`0x02`
-active, `0x05` lost, `0x06` low battery). The source for those values is
-unknown and they conflict with the kernel's bit 0, so treat them as
-unverified.
+| Offset | Field |
+| --- | --- |
+| 1 | Bit 0: a tablet is linked. `0x90` is sometimes set too, meaning unknown |
+| 2–4 | ID of the wireless module in the tablet |
+| 5 | Battery, as above |
+| 6–7 | The tablet's USB product ID, big-endian |
+| 14, 31 | Vary while linked, 0 otherwise; perhaps signal strength (unverified) |
+
+**Read `[1]` first.** With no tablet linked, the dongle keeps repeating the
+last one's IDs and battery level. The computer sees the dongle either way, so
+a connected dongle doesn't mean a connected tablet. The module runs on its
+own battery and sleeps when the tablet sits unused. (observed)
+
+While the tablet charges, the level stays at 97% whatever the real charge.
+(observed)
+
+TabletKit's gen 2 decoder tests whole values of `[1]` instead: `0x02`
+active, `0x05` lost, `0x06` low battery. Their source is unknown, and the
+dongle has never sent them.
+
+## Tablet Status over USB, Report `0xC0`
+
+A tablet that takes the kit also reports it over its cable: 10 bytes, every
+six seconds. ([evidence](Evidence/ACK-40401-Status.md))
+
+| Offset | Field | Confidence |
+| --- | --- | --- |
+| 5–7 | ID of the wireless module, as above; 0 without one | observed |
+| 8 | Battery, as above | observed |
+| 8 | Bit 6: the touch switch is off (2013 and 2015 Intuos) | kernel |
+| 9 | Bit 1: a wireless module is installed | observed |
+
+Each module has its own ID. Leave it out of any capture you share, as you
+would a serial number.
 
 ## Unverified
 
-- ACK-40401 status report: no capture; everything above is from the kernel.
 - Intuos4 Wireless and the Graphire Bluetooth: kernel only.
 
 ## Tests

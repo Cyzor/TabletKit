@@ -1,7 +1,10 @@
-# Report Rate: Xencelabs Pen Display 24 and Cintiq 24HD
+# Report Rate
 
-Supports [Xencelabs protocol](../Xencelabs-Protocol.md) and
-[Intuos 10-byte format](../Wacom-Intuos-10-Byte-Protocol.md).
+Supports [Xencelabs protocol](../Xencelabs-Protocol.md),
+[Intuos 10-byte format](../Wacom-Intuos-10-Byte-Protocol.md), and
+[Intuos Pro gen 2](../Wacom-Intuos-Pro-Gen2-Protocol.md).
+
+## Xencelabs Pen Display 24 and Cintiq 24HD
 
 **Capture:** slow strokes on each pen display over USB, logging the time
 each report arrived. The Cintiq test used an ordinary pen and an
@@ -46,3 +49,26 @@ Drawing felt more responsive on the Cintiq, under both MockTab and the
 vendor drivers, even though the Xencelabs sends position more often. The
 delay must come from somewhere else, likely smoothing inside the tablet or
 the display itself. (unverified)
+
+## Intuos5 L and Intuos Pro L
+
+**Capture:** a pen and a KC-100 mouse on a PTH-850, over USB and through the
+ACK-40401 dongle, and a pen on a PTH-860 over USB and Bluetooth.
+
+**What to look for:** the average time per report, and how many samples a
+report carries. A Bluetooth report has seven slots; count those with bits
+`0x80` and `0x20` set.
+
+| Tablet and link | Average gap | Samples per report | Samples per second |
+| --- | --- | --- | --- |
+| PTH-850, USB | 5.0 ms | 1 | 200 |
+| PTH-850, dongle | 5.0 ms | 1 | 198 |
+| PTH-860, USB | 5.0 ms | 1 | 200 |
+| PTH-860, Bluetooth | 11.4 ms | 2 or 3 | 196 |
+
+The mouse reports as often as the pen.
+
+A wireless link doesn't cost samples, only even spacing. Over USB most gaps
+on the PTH-850 run 4 to 6 ms. The dongle delivers every 4 ms, so a sample
+waits its turn and the gaps come out as 4 or 8. Bluetooth waits longer and
+sends what it has.

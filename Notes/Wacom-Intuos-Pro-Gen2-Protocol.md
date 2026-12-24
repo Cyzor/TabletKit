@@ -19,10 +19,16 @@ at `[0]`.
 | `0x10` | USB | 192 | Pen |
 | `0x1E` | USB | 192 (34 used) | Pen, alternate layout (pen displays) |
 | `0x11` | USB | 9 | ExpressKeys and touch ring |
+| `0x13` | USB | 9 | Battery and touch switch, every two seconds (PTH-x60) |
 | `0x21` | USB | 44 | Finger touch |
 | `0x80` | Bluetooth Classic | 99 or 361 | Packed pen frames; the 361-byte form adds touch, pad, battery |
 | `0x81` | Bluetooth | ≥ 46 | Packed pen frames, CTL-x100WL |
 | `0x01` | USB | 4 | Boot mouse, declared but never seen, even with the KC-100 mouse in mode 0 |
+
+The PTH-860 samples the pen 200 times a second on either link. Over USB each
+sample is its own report. Over Bluetooth about 87 reports a second carry two
+or three samples each, so a decoder that reads only the first loses more than
+half. (observed; [evidence](Evidence/Report-Rate.md))
 
 ## USB Pen Report `0x10`
 
@@ -34,10 +40,12 @@ at `[0]`.
 | 8–9 | Pressure | 13 bits: `[8] \| ([9] & 0x1F) << 8`; 0–8191 (CTL-x100: 0–4095) | observed |
 | 10 | Tilt X | signed byte, ±64 = ±64° | observed (descriptor) |
 | 11 | Tilt Y | signed byte, ±64 = ±64° | observed (descriptor) |
-| 12–13 | Rotation | signed 16-bit, 1800 counts per turn; Art Pen only, other pens send noise | observed |
+| 12–13 | Rotation | signed 16-bit, 1800 counts per turn; Art Pen only, see [leftover rotation](#leftover-rotation) | observed |
 | 16 | Hover distance | 0 = contact, rising to 63 at the edge of range | kernel |
+| 14–15 | Airbrush wheel | 0 with other tools | observed (descriptor) |
 | 17–20 | Tool serial | 32-bit | observed |
-| 21–22 | Tool code | 16-bit; zero on weak frames | observed |
+| 21–24 | Tool ID | low 20 bits, see [tool ID](#tool-id); zero on weak frames | observed |
+| 25–26 | Tool type | the ID's low 16 bits, plus `0x0008` for the eraser end | observed |
 
 Status byte:
 
@@ -57,19 +65,36 @@ stroke begin as the pen. (observed, PTH-860)
 
 **Leaving range.** The status runs `0x60` → `0x40` → `0x00`. Only `0x00`
 (proximity and range both clear) is a real exit. Frames at `0x40` are weak:
-tool code, tilt, and rotation read as zero, so hold the previous values,
-including the eraser state. An Art Pen produces bursts of `0x40` while still
-on the surface. (observed)
+the tool code reads as zero at once, and tilt and rotation by the second
+frame, so hold the previous values, including the eraser state. An Art Pen
+produces bursts of `0x40` while still on the surface. (observed)
 
-**Art Pen.** Tool codes `0x0804` and `0x1108`. `0x1108` has bit 3 set, so the
-common "tool code `& 0x08` means eraser" rule misfires on it. (observed)
+**Art Pen.** Tool code `0x0804`. Older notes and code also list `0x1108`, which
+is the same bytes read one late over Bluetooth.
 
 **Cordless mouse (KC-100).** Tool codes with low nibble `0x6` (`0x0806`) are
 the mouse; test `(code & 0x000F) == 0x0006`, since `0x0806` also has bit
 `0x0800` set. The tablet tracks its position and nothing else: status stays
-`0x60` whatever is pressed, `[12..15]` stay zero, `[16]` follows height
+`0x60` whatever is pressed, `[14..15]` stay zero, `[16]` follows height
 rather than the wheel, and report `0x01` never arrives, in mode 2 or mode 0.
 No buttons or wheel reach the host over USB. (observed, PTH-860)
+
+### Tool ID
+
+The four bytes after the serial hold the full tool ID. When their top 12 bits
+equal 1, as with every pen seen so far, the low 20 are the ID. `[21..22]`
+alone are the 16-bit tool code, which is enough to name most pens but not to
+tell all of them apart: two Grip Pens on a PTH-860 read `0x00802` and
+`0x10802`. The tablet's descriptor calls these bytes the serial's high half,
+and the Linux driver reads them the same way. (observed)
+
+### Leftover Rotation
+
+The rotation field keeps the last Art Pen's angle, and every other tool
+repeats it, the KC-100 mouse included. It reads 0 only when no Art Pen has
+been used. So a steady nonzero angle means nothing on its own; go by the tool
+code. Over Bluetooth another pen's field also stays at one value. (observed,
+PTH-860; [evidence](Evidence/PTH-860-Leftover-Rotation.md))
 
 ## USB Pen Report `0x1E` (Pen Displays)
 
@@ -109,6 +134,16 @@ Observed. `[4] != 0x7F` signals ring contact, not `[3]`.
 A touch usually arrives one report before its press, but can arrive with it.
 A palm brushing the keys while drawing sets `[2]` just as a resting finger
 does, so the byte can't tell intent from an accident.
+
+## USB Status Report `0x13` (PTH-x60)
+
+| Offset | Field |
+| --- | --- |
+| 1 | Battery: bit 7 charging, bits 0–6 percent |
+| 2 | Bit 7: the touch switch is on |
+
+Observed, and named in the tablet's descriptor. The rest of `[2]` changes too,
+with no known meaning.
 
 ## USB Finger Touch `0x21` (PTH-660, PTH-860)
 
@@ -166,8 +201,9 @@ read it unsigned, so a slight left tilt arrived as a hard right one.
 
 | Offset | Field |
 | --- | --- |
-| 99–106 | Tool serial, 64-bit (kernel) |
-| 107–108 | Tool ID (kernel) |
+| 99–102 | Tool serial |
+| 103–106 | Tool ID, low 20 bits |
+| 107–108 | Tool type |
 | 109–280 | Four 43-byte touch frames |
 | 281 | Touch-ring center button: `0x40` while held |
 | 282 | Keys pressed, one bit each from the top, set while held ([evidence](Evidence/PTH-860-Bluetooth-Keys.md)) |
@@ -175,10 +211,13 @@ read it unsigned, so a slight left tilt arrived as a hard right one.
 | 284 | Battery: bit 7 charging, bits 0–6 percent |
 | 285 | Touch ring: bit 7 active, bits 0–6 position 0–71 |
 
-For most pens the serial's top 12 bits equal 1, and the kernel ORs bits
-32–51 of the serial into the tool ID. So bytes 103–104 alone carry the full
-tool code (`0x0804` for the Art Pen); that read is the one confirmed on
-hardware.
+Bytes 99–108 name the last pen in every report, near or not, so they can't
+show whether one is there. With nothing in range the tablet still sends one
+report a second. (observed, PTH-860)
+
+The serial's upper half, bytes 103–106, is the [tool ID](#tool-id), as over
+USB, and bytes 107–108 are the tool type. An Art Pen reads `0x10804` there and
+a Pro Pen 2 `0x00842`. (observed, PTH-660 and PTH-860)
 
 Each touch frame: `[0]` bit 7 valid with the contact count in bits 0–6, then
 five 8-byte contacts in the same layout as USB `0x21`, then a 16-bit device

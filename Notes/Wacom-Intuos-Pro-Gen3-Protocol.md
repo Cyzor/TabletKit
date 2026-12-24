@@ -52,11 +52,12 @@ declares feature report `0x02`. (observed)
 | 15–16 | Rotation, signed 16-bit, −900…899 (1800 counts per turn) |
 | 19 | Hover distance; 255 = at or past the sensing limit |
 | 20–23 | Tool serial; 0 out of proximity |
-| 24–25 | Tool code; 0 out of proximity |
+| 24–27 | Tool ID, low 20 bits; 0 out of proximity |
+| 28–29 | Tool type: the ID's low 16 bits, plus `0x0008` for the eraser end |
 
-All observed. An Art Pen of known identity confirmed the serial and tool code
-(tool code `0x0804`). Byte 26 is the top byte of a 32-bit tool-code
-field and carries something else.
+All observed. The tool ID reads as [on the gen 2](Wacom-Intuos-Pro-Gen2-Protocol.md#tool-id):
+a Pro Pen 3 gives `0x00200`, a Grip Pen `0x10802`, and an Art Pen of known
+identity `0x10804`. `[24–25]` alone are the 16-bit tool code.
 
 Status bits: `0x80` proximity, `0x20` eraser, `0x08`/`0x04`/`0x02` barrel
 buttons 3/2/1 (all three pressed in a Movink 13 capture), `0x01` tracks the
@@ -128,8 +129,8 @@ kernel's gen 2 and Pro 2022 layouts)
 
 **Packet class**, from the low nibble of `[1]`:
 
-- Class 1 carries identity, not a position: serial at `[4–7]`, tool code at
-  `[8–9]`, byte for byte the same as USB `[20–25]`. Decoding it as a
+- Class 1 carries identity, not a position: serial at `[4–7]` and tool ID at
+  `[8–11]`, byte for byte the same as USB `[20–27]`. Decoding it as a
   position yields a fixed phantom point with the tip down. Six different
   class-1 patterns turned up, one per pen, so match on the class, not the
   bytes.

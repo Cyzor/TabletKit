@@ -36,6 +36,10 @@ page `0xFF00`) carries finger touch in the [64-byte container](Wacom-Consumer-Ta
 | `0x11` | — | ExpressKeys on some models |
 | `0x03`, `0x04` | 22, 32 | PTK-540WL over Bluetooth: 2 or 3 packed frames |
 | `0x80` | 32 | ACK-40401 dongle link status; see [wireless](Wacom-Wireless-and-Battery.md) |
+| `0xC0` | 10 | Wireless kit and battery status, over USB; see [wireless](Wacom-Wireless-and-Battery.md#tablet-status-over-usb-report-0xc0) |
+
+The PTH-850 sends 200 pen or mouse reports a second, over USB and through
+the dongle alike. (observed; [evidence](Evidence/Report-Rate.md))
 
 ## Pen Report: Status Byte `[1]`
 
@@ -56,7 +60,7 @@ confidence. Bits 1–4, read as `([1] >> 1) & 0x0F`, give the packet type:
 | `0x00`–`0x03` | Pen. Bits 1 and 2 are also barrel buttons 1 and 2 | observed |
 | `0x04` | 4D mouse, first packet | kernel |
 | `0x05` | Rotation (Art Pen on Intuos3 and later; 4D mouse) | observed (Art Pen, PTH-850) |
-| `0x06` | Mouse (Intuos4-era, KC-100) | kernel |
+| `0x06` | Mouse (Intuos4-era, KC-100) | observed (KC-100, PTH-850) |
 | `0x08` | 2D mouse or lens cursor | kernel |
 | `0x0A` | Airbrush, second packet | kernel |
 
@@ -123,7 +127,13 @@ high nibble of `[8]` is zero, as it is in every capture so far.
 
 **Mouse, type `0x06`.** `[6]` buttons: `0x01` left, `0x02` middle, `0x04`
 right, `0x08`/`0x10` side. Wheel: `([7] & 0x80) >> 7` minus
-`([7] & 0x40) >> 6`. (kernel)
+`([7] & 0x40) >> 6`. In use, `[1]` stays `0xEC`; leaving range it steps
+through `0xAC` and `0x2C`. (observed, KC-100 on a PTH-850, over USB and the
+dongle)
+
+The buttons sit where a pen packet has its pressure. A decoder that reads
+the mouse as a pen turns each left click into a light touch of the tip, and
+dragging into drawing. (observed)
 
 **Mouse, type `0x08`.** `[8]`: wheel as bit 0 minus bit 1; buttons `0x04`
 left, `0x08` middle, `0x10` right. Lens cursors use a different button map.
