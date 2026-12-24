@@ -92,6 +92,10 @@ read all seven, and fingers appear that never lift. (observed, PTH-850;
 Ignore the `0x81` mask and a lifted finger can stay down for the rest of
 the session. Nobody has mapped which key sets which pad bit.
 
+The rest of a finger's `[1]` tells where its touch stands: `0xC4` in the first
+report, `0x90` or `0x94` while it stays, and `0x20` at lift, which repeats the
+last position. (observed, PTH-850)
+
 **Keep touch while the pen is in range.** The kernel ignores it, but a pen
 resting in low-confidence hover (half the hover reports from a PTH-850 Grip
 Pen) then kills touch for as long as a hand is near the tablet. Arbitrate

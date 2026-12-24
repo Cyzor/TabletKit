@@ -210,6 +210,8 @@ read it unsigned, so a slight left tilt arrived as a hard right one.
 | 283 | Keys touched: set while a finger rests on a key, pressed or not |
 | 284 | Battery: bit 7 charging, bits 0–6 percent |
 | 285 | Touch ring: bit 7 active, bits 0–6 position 0–71 |
+| 286 | Always `0x38`, meaning unknown |
+| 287 | `0` when the report carries touch frames, `1` when it doesn't, give or take a report |
 
 Bytes 99–108 name the last pen in every report, near or not, so they can't
 show whether one is there. With nothing in range the tablet still sends one
