@@ -577,3 +577,6 @@ API breakage: var CursorSmoother.jitterHistogram has been removed
 API breakage: constructor VendorDeviceProfile.init(vendor:vendorID:productID:productName:activeWidthMM:activeHeightMM:maxX:maxY:maxPressure:penButtonCount:auxButtonCount:bezelButtonCount:otdParser:productStringRegex:isPenDisplay:companions:) has been removed
 API breakage: var VendorDeviceProfile.otdParser has been removed
 API breakage: var VendorDeviceProfile.productStringRegex has been removed
+
+# Package-level touch state, replaced when Wacom24HDTDecoder was rewritten.
+API breakage: var Wacom24HDTDecoder.State.wacom24HDTRemainingContacts has been removed

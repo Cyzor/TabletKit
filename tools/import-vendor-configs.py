@@ -12,7 +12,7 @@ don't yet decode.
 
 Usage:
     python3 tools/import-vendor-configs.py [OTD Configurations dir] \\
-        --vendors Huion Xencelabs XP-Pen
+        --vendors Huion XP-Pen Gaomon UGEE Parblo
 
 The directory defaults to the OpenTabletDriver clone under upstream/ (see
 registry_lib). Writes the whole of OpenTabletDriverDevices.swift to stdout. That

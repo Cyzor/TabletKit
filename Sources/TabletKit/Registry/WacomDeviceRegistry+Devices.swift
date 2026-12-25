@@ -1930,8 +1930,8 @@ extension WacomDeviceRegistry {
         // Touch interfaces of pen displays listed above.
         //
         // 0x00F6, 0x005E, 0x005D, and 0x0335 route to `Wacom24HDTDecoder` by
-        // product ID (see `DeviceDecoder.fixedLayoutTouch`), ported from the
-        // kernel. A tester's capture decodes 0x00F6; the others are tested
+        // product ID (see `DeviceDecoder.fixedLayoutTouch`), layout learned
+        // from the kernel. A tester's capture decodes 0x00F6; the others are tested
         // only on synthetic bytes. Keep those `.experimental`, and add no PID
         // to that list without a capture. The rest decode from their own
         // descriptors. `touchMaxX`/`touchMaxY` stay 0: a sensor's coordinate

@@ -1731,9 +1731,6 @@ final class IntuosV3DecoderTests: XCTestCase {
             "raw 0 carries no angle, so the last real reading must persist rather than snapping to 180°")
     }
 
-    /// Lifting the pen and bringing the *same* one back must re-announce it.
-    ///
-    /// `toolChanged` compares the incoming serial against `lastSerial`, and
     /// The 2026 Intuos's Lite Pen is a pen, though its code ends in 6 like a
     /// mouse's. Laid out as in a CTK-4120 recording, with a made-up serial.
     func testLitePenIsNotAMouse() throws {
@@ -1755,6 +1752,9 @@ final class IntuosV3DecoderTests: XCTestCase {
         XCTAssertFalse(results.contains { if case .toolCompatibility = $0 { return true } else { return false } })
     }
 
+    /// Lifting the pen and bringing the *same* one back must re-announce it.
+    ///
+    /// `toolChanged` compares the incoming serial against `lastSerial`, and
     /// `TabletManager` only learns the tool code from a `.toolEnter`. Leaving
     /// the serial latched across an exit meant a re-entry emitted nothing, so
     /// `activeToolCode` stayed at its 0x0802 default and apps were told an Art

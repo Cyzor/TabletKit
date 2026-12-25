@@ -83,11 +83,7 @@ final class WacomPLDecoderTests: XCTestCase {
 
     // MARK: - Pressure
 
-    /// report[7] >= 128 is exactly the case that exposed a real bug during
-    /// development: a naive UInt8 `<<` wraps at 8 bits, which does not
-    /// match C's promote-to-int-then-explicitly-truncate order the kernel
-    /// actually uses. This value would have decoded wrong under the buggy
-    /// version.
+    /// Bit 7 of the pressure byte isn't pressure and must not reach the value.
     func testPressureAboveHalfOfRange() {
         var state = WacomPLDecoder.State()
         // Byte 7 is 0xC8. Its low seven bits, 0x48, and a clear low bit make
