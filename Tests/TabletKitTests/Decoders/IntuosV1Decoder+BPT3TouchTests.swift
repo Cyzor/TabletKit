@@ -113,6 +113,18 @@ final class IntuosV1DecoderBPT3TouchTests: XCTestCase {
         XCTAssertEqual(list[1].x, 2000)
     }
 
+    /// Intuos5 sends the contact's area first, then a byte that says nothing
+    /// about size. Later tablets send width and height.
+    func testContactSizeByGeneration() throws {
+        let message = touchMsg(slot: 2, down: true, x: 100, y: 100, width: 4, height: 92)
+        for (productID, size) in [(0x0028, 4), (0x0315, 92), (0x033E, 92)] {
+            var s = IntuosV1Decoder.State()
+            let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: productID)).digitizerSpec
+            let list = try XCTUnwrap(contacts(decode(makeContainer([message]), spec: spec, state: &s)))
+            XCTAssertEqual(list.map(\.contactArea), [size], String(format: "0x%04X", productID))
+        }
+    }
+
     func testReleaseRemovesContact() {
         var s = IntuosV1Decoder.State()
         _ = decode(

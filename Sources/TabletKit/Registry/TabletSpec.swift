@@ -584,6 +584,7 @@ extension TabletSpec {
         if format == .cintiqV1 { spec.cintiqPadLayout = CintiqPadLayout(productID: productID) }
         if format == .intuosV2 { spec.intuosV2PadLayout = IntuosV2PadLayout(productID: productID) }
         spec.isGraphireBluetooth = format == .graphire && productID == 0x0081
+        spec.touchSizeIsArea = (0x0026...0x0028).contains(productID)
         spec.penEdgeInsets = PenEdgeInsets(productID: productID)
         return spec
     }

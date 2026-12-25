@@ -27,7 +27,8 @@ import Foundation
 /// Touch msg: [1] bit7 = contact down
 ///            X = msg[2]<<4 | msg[4]>>4    (12-bit, 0–4095)
 ///            Y = msg[3]<<4 | msg[4]&0x0F  (12-bit, 0–4095)
-///            [5] = width, [6] = height
+///            [5] = width, [6] = height, except on Intuos5: [5] = area,
+///            and [6] stays near 50–100 whatever touches it
 /// Pad msg:   [1] bits 0x01/0x02/0x04/0x08 = express keys
 ///            (physical key ordering unverified — captures show the four
 ///            bits firing but not which physical key is which)
@@ -95,7 +96,9 @@ enum BPT3ContainerDecoder {
                     let y = (Int(report[base + 3]) << 4) | (Int(report[base + 4]) & 0x0F)
                     // Width/height arrive as raw bytes; pass the larger one so
                     // contactArea stays on the same scale as IntuosV2's major byte.
-                    let area = Int(max(report[base + 5], report[base + 6]))
+                    // As the kernel does, take only the first where it's the area.
+                    let area = spec.touchSizeIsArea
+                        ? Int(report[base + 5]) : Int(max(report[base + 5], report[base + 6]))
                     slots[msgID] = TouchContact(
                         id: msgID, x: x, y: y, contactArea: area)
                 } else {

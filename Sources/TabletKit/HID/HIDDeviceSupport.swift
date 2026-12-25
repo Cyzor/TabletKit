@@ -39,6 +39,9 @@ public struct DigitizerSpec: Sendable {
     package var intuosV2PadLayout: IntuosV2PadLayout = .intuosPro
     /// The Graphire Wireless's Bluetooth layout, on report 3. Used by GraphireDecoder.
     package var isGraphireBluetooth = false
+    /// True where a touch message's first size byte is the contact's area and
+    /// the second isn't a size (Intuos5). Used by BPT3ContainerDecoder.
+    package var touchSizeIsArea = false
     /// How far the pen range runs past a pen display's screen on each side,
     /// in device units. `DeviceDecoder` trims it, so 0 and the maximum land
     /// on the screen's edges, as Wacom's driver and the kernel do.
