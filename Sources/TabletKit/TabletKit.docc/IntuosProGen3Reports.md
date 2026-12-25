@@ -27,7 +27,9 @@ USB pen data arrives on report `0x1E`:
 | 11–12, 13–14 | Tilt X and Y, signed 16-bit, in degrees |
 | 15–16 | Rotation, signed, −900 to 899 for one full turn |
 | 19 | Hover distance; 255 means at or past the edge of sensing |
-| 20–23, 24–25 | Pen serial and tool code; both 0 out of proximity |
+| 20–23, 24–27 | Pen serial and tool ID; both 0 out of proximity |
+
+The tool ID is the low 20 bits of its four bytes, as on the <doc:IntuosProGen2Reports>.
 
 In the status byte, `0x80` means the pen is in proximity, `0x20` means the eraser end, and `0x02`, `0x04`, and `0x08` are side buttons 1 to 3.
 
@@ -67,7 +69,7 @@ The other fields:
 
 In the status byte at offset 3, `0x80` means proximity and `0x40` a close enough fix for tilt and pressure to be valid. `0x10` and `0x20` mean the eraser end is pressed or in range; treat either as the eraser. A status of `0x00` marks the pen leaving.
 
-Byte 1 tells you what kind of frame it is. Its low four bits are a packet class, and its high four bits are a rolling counter, so compare only the low bits. Class 1 frames announce a pen's identity, with its serial in bytes 4–7 and its tool code in bytes 8–9, and carry no position. Decode one as a position and the cursor jumps to a fixed spot and clicks.
+Byte 1 tells you what kind of frame it is. Its low four bits are a packet class, and its high four bits are a rolling counter, so compare only the low bits. Class 1 frames announce a pen's identity, with its serial in bytes 4–7 and its tool ID in bytes 8–11, and carry no position. Decode one as a position and the cursor jumps to a fixed spot and clicks.
 
 The tablet sends that announcement once, as the pen approaches, and it's easy to miss. If the pen was already in range when your app started, you may never see one.
 

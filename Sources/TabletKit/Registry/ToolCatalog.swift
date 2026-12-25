@@ -163,7 +163,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: true,
             eraserToolCode: 0x1E0A,
-            supportedFamilies: [.cintiq]
+            supportedFamilies: [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
         )
 
         catalog[0x1E0A] = ToolSpec(
@@ -177,7 +177,7 @@ public enum ToolCatalog: Sendable {
             hasWheel: false,
             hasEraserVariant: false,
             eraserToolCode: nil,
-            supportedFamilies: [.cintiq]
+            supportedFamilies: [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
         )
 
         // Intuos Mouse (cordless)

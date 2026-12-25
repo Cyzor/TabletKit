@@ -61,7 +61,7 @@ Each frame starts with a flags byte: `0x80` valid, `0x40` proximity, `0x20` in r
 
 The 361-byte form adds:
 
-- Bytes 99–106: the pen serial, and bytes 107–108 its tool ID.
+- Bytes 99–102: the pen serial, and bytes 103–106 its tool ID.
 - Bytes 109–280: four touch frames, each ending in a 16-bit device clock that ticks every 0.1 ms.
 - Byte 281: the touch ring's center button, `0x40` while held, over a constant `0x80`.
 - Byte 282: ExpressKeys, the same bits as USB byte 1, set while held.

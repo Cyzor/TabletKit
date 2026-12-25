@@ -57,7 +57,7 @@ declares feature report `0x02`. (observed)
 
 All observed. The tool ID reads as [on the gen 2](Wacom-Intuos-Pro-Gen2-Protocol.md#tool-id):
 a Pro Pen 3 gives `0x00200`, a Grip Pen `0x10802`, and an Art Pen of known
-identity `0x10804`. `[24–25]` alone are the 16-bit tool code.
+identity `0x10804`. `[24–25]` alone are its low 16 bits.
 
 Status bits: `0x80` proximity, `0x20` eraser, `0x08`/`0x04`/`0x02` barrel
 buttons 3/2/1 (all three pressed in a Movink 13 capture), `0x01` tracks the

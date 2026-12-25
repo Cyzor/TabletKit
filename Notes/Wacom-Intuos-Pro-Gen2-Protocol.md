@@ -69,8 +69,9 @@ the tool code reads as zero at once, and tilt and rotation by the second
 frame, so hold the previous values, including the eraser state. An Art Pen
 produces bursts of `0x40` while still on the surface. (observed)
 
-**Art Pen.** Tool code `0x0804`. Older notes and code also list `0x1108`, which
-is the same bytes read one late over Bluetooth.
+**Art Pen.** Tool ID `0x10804`, which TabletKit reports as `0x1804`. Older notes
+and code also list `0x1108`, which is the same bytes read one late over
+Bluetooth.
 
 **Cordless mouse (KC-100).** Tool codes with low nibble `0x6` (`0x0806`) are
 the mouse; test `(code & 0x000F) == 0x0006`, since `0x0806` also has bit
