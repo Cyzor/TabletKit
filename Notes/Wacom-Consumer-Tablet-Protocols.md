@@ -90,8 +90,9 @@ read all seven, and fingers appear that never lift. (observed, PTH-850;
 | `0x81` | Lift mask: `[3]–[4]` are a 16-bit mask of the fingers still down |
 
 On the Intuos5, `[5]` alone is the contact's size, as an area, and `[6]` stays
-near 50–100 whatever touches the tablet. On a PTH-850, fingers read 1–8 and a
-resting palm 10–39. (kernel; observed, PTH-850)
+near 50–100 whatever touches the tablet. On a PTH-850, fingers read 1–8. The
+largest contact of a resting palm reaches 19–39, with smaller ones at its
+edges. (kernel; observed, PTH-850)
 
 Ignore the `0x81` mask and a lifted finger can stay down for the rest of
 the session. Nobody has mapped which key sets which pad bit.

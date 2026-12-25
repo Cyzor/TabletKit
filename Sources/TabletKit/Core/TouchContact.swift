@@ -5,14 +5,12 @@
 /// A single capacitive contact point reported by a touch-capable Wacom display.
 /// `id` is a per-contact tracking identifier reused across frames for the same
 /// finger (typically 0–9 on 10-point devices). `contactArea` and
-/// `contactMinor` are optional raw major/minor footprint axes. They are only
-/// populated on devices that report those HID Digitizer usages.
+/// `contactMinor` are the raw size of its footprint, on devices that report
+/// one: the major and minor axes, except on the Intuos5, whose `contactArea`
+/// is an area.
 ///
-/// Both producers agree on that quantity: `IntuosV2Decoder.decodeTouchReport`
-/// takes report 0x21's per-slot Width/Height bytes, and
-/// `PrecisionTouchDecoder` takes the HID Digitizer Width usage (0x0D/0x48).
-/// Units still differ per device — these are raw sensor values, not normalized
-/// ones, so any threshold tuned against them must be per-device.
+/// These are raw sensor values, not normalized ones, so any threshold tuned
+/// against them must be per-device.
 public struct TouchContact: Equatable, Sendable {
     /// Tracking ID, stable for one finger across frames.
     public let id: Int
@@ -20,7 +18,8 @@ public struct TouchContact: Equatable, Sendable {
     public let x: Int
     /// Y in the touch sensor's own units.
     public let y: Int
-    /// Contact width (major axis), raw; `nil` where not reported.
+    /// Contact width (major axis), or area on the Intuos5, raw; `nil` where
+    /// not reported.
     public let contactArea: Int?
     /// Contact height (minor axis), raw; `nil` where not reported.
     public let contactMinor: Int?
