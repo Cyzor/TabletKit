@@ -472,6 +472,9 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
             sendVendor(XencelabsOutputProtocol.colorModePayload(UInt8(index + 1), address: address),
                        tag: "panel color mode \(index)")
             sendVendor(XencelabsOutputProtocol.displayCommitPayload(address: address), tag: "panel color mode commit")
+            // A mode brings its own, so the next ones go out even if unchanged.
+            lastDisplayContrast = -1
+            lastDisplayGamma = -1
         }
     }
 
