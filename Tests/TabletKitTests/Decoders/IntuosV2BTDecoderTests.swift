@@ -130,19 +130,6 @@ final class IntuosV2BTDecoderTests: XCTestCase {
         XCTAssertTrue(swapped, "a second pen of the same type must enter")
     }
 
-    func testArtPenToolCodeWithBit3SetIsNotMisclassifiedAsEraser() {
-        // 0x1108 has bit3 set but is an Art Pen variant, not an eraser.
-        var state = IntuosV2Decoder.State()
-        let bytes = make361(toolCode: 0x1108)
-        let results = decode(bytes, state: &state)
-
-        let toolEnter = results.compactMap { result -> ToolIdentity? in
-            if case .toolEnter(let t) = result { return t } else { return nil }
-        }.first
-        XCTAssertNotNil(toolEnter)
-        XCTAssertFalse(toolEnter?.isEraser ?? true, "Art Pen 0x1108 must not be flagged eraser")
-    }
-
     // MARK: - Intuos4 Grip Pen
 
     /// Over Bluetooth, as over USB, the Grip Pen packs its barrel buttons into

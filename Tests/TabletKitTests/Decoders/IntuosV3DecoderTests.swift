@@ -1091,11 +1091,11 @@ final class IntuosV3DecoderTests: XCTestCase {
         let expected: [(name: String, frame: [UInt8], serial: UInt32, code: UInt16)] = [
             (
                 "Art Pen", [26, 1, 128, 192, 129, 144, 128, 36, 4, 8, 17, 0, 4, 8, 224, 0, 0, 0, 0, 0],
-                612_405_377, 0x0804
+                612_405_377, 0x1804
             ),
             (
                 "Grip Pen", [26, 1, 128, 192, 136, 149, 128, 53, 2, 8, 17, 0, 2, 8, 224, 0, 0, 0, 0, 0],
-                897_619_336, 0x0802
+                897_619_336, 0x1802
             ),
         ]
         for (name, frame, serial, code) in expected {

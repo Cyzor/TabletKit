@@ -340,12 +340,11 @@ package struct IntuosV3Decoder: TabletReportDecoder {
 
         var results: [DecodeResult] = []
 
-        // Pen serial (bytes 20-23 LE) and tool code (bytes 24-25 LE),
+        // Pen serial (bytes 20-23 LE) and tool ID (bytes 24-27 LE),
         // confirmed with a known Art Pen; both read 0 out of proximity.
-        // Byte 26 is some other flag, not part of the tool code.
         if report.count >= 26 {
             let serial = report.le32(at: 20)
-            let toolCode = UInt16(report.le16(at: 24))
+            let toolCode = report.count >= 28 ? foldToolID(report.le32(at: 24)) : UInt16(report.le16(at: 24))
             if toolCode != 0 {
                 state.currentToolCode = toolCode
                 let toolChanged =
@@ -355,15 +354,11 @@ package struct IntuosV3Decoder: TabletReportDecoder {
                 if toolChanged {
                     state.lastSerial = serial
                     state.lastToolCode = toolCode
-                    // Standard Wacom bit3 convention, excluding Art Pen
-                    // variants that happen to have bit3 set — same
-                    // exclusion IntuosV2Decoder applies.
-                    let artPen = toolCode == 0x0804 || toolCode == 0x1108
                     results.append(
                         .toolEnter(
                             ToolIdentity(
                                 serial: serial, toolCode: toolCode,
-                                isEraser: !artPen && (toolCode & 0x0008) != 0,
+                                isEraser: (toolCode & 0x0008) != 0,
                                 isMouse: false)))
                     emitToolCompatibility(
                         toolCode: toolCode, deviceFamily: deviceFamily,
@@ -450,10 +445,10 @@ package struct IntuosV3Decoder: TabletReportDecoder {
         return keys & ~state.lastExpressKeys
     }
 
-    /// Art Pen (0x0804, 0x1108) and Art Pen 2 (0x0204), the pens whose
-    /// barrel twist the tablet reports.
+    /// The Art Pens and Art Pen 2 (0x0204), the pens whose barrel twist the
+    /// tablet reports.
     static func hasBarrelRotation(_ toolCode: UInt16) -> Bool {
-        toolCode == 0x0804 || toolCode == 0x1108 || toolCode == 0x0204
+        ToolCatalog.isArtPen(toolCode) || toolCode == 0x0204
     }
 
     /// A Bluetooth pen's identity for the end in range. The announcement
@@ -461,10 +456,9 @@ package struct IntuosV3Decoder: TabletReportDecoder {
     /// catalog gives it, or the generic eraser's.
     static func bleIdentity(serial: UInt32, tipCode: UInt16, eraser: Bool) -> ToolIdentity {
         guard eraser else {
-            let artPen = tipCode == 0x0804 || tipCode == 0x1108
             return ToolIdentity(
                 serial: serial, toolCode: tipCode,
-                isEraser: !artPen && (tipCode & 0x0008) != 0, isMouse: false)
+                isEraser: (tipCode & 0x0008) != 0, isMouse: false)
         }
         let code = ToolCatalog.spec(forToolCodeRaw: tipCode)?.eraserToolCode ?? 0x0008
         return ToolIdentity(serial: serial, toolCode: code, isEraser: true, isMouse: false)
@@ -546,9 +540,8 @@ package struct IntuosV3Decoder: TabletReportDecoder {
     /// Unassigned: [2], which loosely tracks [3]'s upper bits, and [16..17],
     /// which change every frame and look like timing data.
     ///
-    /// Class 1 is identity, never a position: the pen's serial and tool code
-    /// at [4..9], identical to the USB 0x1E report's [20..25]. Byte [10] is
-    /// undecoded.
+    /// Class 1 is identity, never a position: the pen's serial and tool ID
+    /// at [4..11], identical to the USB 0x1E report's [20..27].
     private func decodeBLEReport(
         report: HIDReport,
         spec: DigitizerSpec,
@@ -562,7 +555,7 @@ package struct IntuosV3Decoder: TabletReportDecoder {
         // its class. Low nibble only: the high bits are a rolling counter.
         if (discriminator & 0x0F) == 0x01, report.count >= 10 {
             let serial = report.le32(at: 4)
-            let toolCode = UInt16(report.le16(at: 8))
+            let toolCode = report.count >= 12 ? foldToolID(report.le32(at: 8)) : UInt16(report.le16(at: 8))
             if toolCode != 0 {
                 state.currentToolCode = toolCode
                 let toolChanged =

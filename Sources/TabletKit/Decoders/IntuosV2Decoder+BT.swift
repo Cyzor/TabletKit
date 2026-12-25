@@ -79,7 +79,7 @@ extension IntuosV2Decoder {
         // [0] = 0x80 (report ID)
         // [1..98] = up to 7 × 14-byte pen frames (oldest first)
         // [99..102] = pen serial LE, the same value USB reports
-        // [103:104] = tool code LE (e.g., 0x0804 = Art Pen)
+        // [103..106] = tool ID LE (e.g., 0x00110804 = Art Pen)
         // [281..285] = pad sub-report (center button, express keys, touch ring)
         //
         // Per-frame flag byte (f[0]):
@@ -92,18 +92,12 @@ extension IntuosV2Decoder {
 
         // Without the serial a pen was filed under its tool code over
         // Bluetooth and its serial over USB: two entries, two sets of settings.
-        let (serial, toolCode): (UInt32, UInt16) = report.count >= 105
-            ? state.resolveIdentity(serial: report.le32(at: 99), toolCode: UInt16(report.le16(at: 103)))
+        let (serial, toolCode): (UInt32, UInt16) = report.count >= 107
+            ? state.resolveIdentity(serial: report.le32(at: 99), toolCode: foldToolID(report.le32(at: 103)))
             : (0, 0)
         let isMouse = (toolCode & 0x000F) == 0x0006
-        // Art Pen tool codes: 0x0804, 0x1108.
-        // Note: 0x1108 has bit3 set, so the standard (toolCode & 0x0008) eraser test
-        // would misclassify it as eraser. Use per-frame flags bit3 for eraser instead;
-        // toolEnter isEraser is only for known eraser tool codes.
-        let isArtPen = toolCode == 0x0804 || toolCode == 0x1108
-        // Eraser detection for toolEnter: standard Wacom convention is bit3 of toolCode,
-        // but exclude known Art Pen codes that happen to have bit3 set.
-        let toolIsEraser = !isArtPen && (toolCode & 0x0008) != 0
+        let isArtPen = ToolCatalog.isArtPen(toolCode)
+        let toolIsEraser = (toolCode & 0x0008) != 0
 
         // Every report repeats the tool code, even after the pen leaves, so a
         // pen that's out is announced only with a frame that has it in range.

@@ -42,3 +42,17 @@ package func decodeWirelessReport(report: HIDReport) -> [DecodeResult] {
     return [.wireless(.lost)]
 }
 
+// MARK: - Tool ID
+
+/// The 16-bit tool code for the four bytes that follow a pen's serial on the
+/// Intuos Pro gen 2 and gen 3 and the pen displays that share their reports.
+/// When the top 12 bits are 1, as with every pen seen, the low 20 are the
+/// pen's full ID. IDs of the `0x0800` family fold here as
+/// `IntuosPenPacket.toolChange` folds the 10-byte reports', so a pen has one
+/// code on every tablet. The rest keep their low 16 bits, which say it all.
+/// So does an ID with bit 15 set: folded, a Pro Pen 3D (`0x08842`) would pass
+/// for a Pro Pen 2 (`0x00842`).
+package func foldToolID(_ id: UInt32) -> UInt16 {
+    guard id >> 20 == 1, id & 0x8800 == 0x0800 else { return UInt16(truncatingIfNeeded: id) }
+    return UInt16(truncatingIfNeeded: (id >> 4) & 0xFF00 | id & 0x0FFF)
+}

@@ -121,15 +121,24 @@ final class IntuosV2USBDecoderTests: XCTestCase {
         XCTAssertEqual(state.lastToolCode, 0x0842)
     }
 
-    func testArtPen0x1108NotMisclassifiedAsEraser() {
-        var state = IntuosV2Decoder.State()
-        let bytes = make0x10(status: 0x60, toolCode: 0x1108)
-        let results = decode(bytes, state: &state)
-        let toolEnter = results.compactMap { r -> ToolIdentity? in
-            if case .toolEnter(let t) = r { return t } else { return nil }
-        }.first
-        XCTAssertNotNil(toolEnter)
-        XCTAssertFalse(toolEnter?.isEraser ?? true, "Art Pen 0x1108 must not be flagged eraser despite bit3")
+    /// The four bytes after the serial are the pen's whole ID. Two pens can
+    /// share its low 16 bits.
+    func testFullToolIDTellsPensApart() throws {
+        for (id, code, name) in [
+            (UInt32(0x0010_0842), UInt16(0x0842), "Pro Pen 2"), (0x0011_0842, 0x1842, "Pro Pen Slim"),
+            (0x0010_8842, 0x8842, "Pro Pen 3D"), (0x0011_6802, 0x1E02, "Pro Pen"), (0x0011_0804, 0x1804, "Art Pen"),
+        ] {
+            var bytes = make0x10(status: 0x60)
+            for i in 0..<4 { bytes[21 + i] = UInt8(truncatingIfNeeded: id >> (8 * UInt32(i))) }
+            bytes[17] = 0x01
+            var state = IntuosV2Decoder.State()
+            let results = decode(bytes, state: &state)
+            guard case .toolEnter(let tool)? = results.first(where: { if case .toolEnter = $0 { true } else { false } })
+            else { return XCTFail("no pen announced for \(name)") }
+            XCTAssertEqual(tool.toolCode, code, name)
+            XCTAssertFalse(tool.isEraser, name)
+            XCTAssertEqual(ToolCatalog.name(forToolCode: tool.toolCode), name)
+        }
     }
 
     // MARK: - 0x10 pen path: coordinate + pressure decode
@@ -338,7 +347,7 @@ final class IntuosV2USBDecoderTests: XCTestCase {
         state.lastTiltX = 0.5
         state.lastTiltY = -0.25
         state.lastRotation = 137.0
-        state.lastToolCode = 0x1108  // Art Pen so rotation is meaningful
+        state.lastToolCode = 0x1804  // Art Pen so rotation is meaningful
 
         let bytes = make0x10(status: 0x00, toolCode: 0)  // zero toolCode → no overwrite
         let results = decode(bytes, state: &state)

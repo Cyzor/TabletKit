@@ -147,8 +147,7 @@ public struct ToolIdentity: Sendable, Equatable {
     /// eraser ends add `0x0008`, as Wacom's do. Each has a
     /// ``ToolCatalog`` entry giving its name, buttons, and tilt support.
     public let toolCode: UInt16
-    /// True for the eraser end: bit 3 of the tool code, except on Art Pen
-    /// codes such as `0x1108` that set it on the tip.
+    /// True for the eraser end: bit 3 of the tool code.
     public let isEraser: Bool
     /// True for cordless mouse and cursor tools: tool codes whose low four
     /// bits are 6 (the KC-100 reports `0x0806`).

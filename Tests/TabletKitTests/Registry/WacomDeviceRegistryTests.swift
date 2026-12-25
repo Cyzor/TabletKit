@@ -214,10 +214,28 @@ final class WacomDeviceRegistryTests: XCTestCase {
         }
     }
 
+    /// Every pen libwacom lists for the Intuos3 and later has a name here,
+    /// not a guess from its code.
+    func testAccessoryPensHaveNames() {
+        let pens: [(UInt32, String)] = [
+            (0x00823, "Intuos3 Grip Pen"), (0x00813, "Classic Pen"), (0x00822, "Classic Pen"), (0x00802, "Grip Pen"),
+            (0x02802, "Inking Pen"), (0x12802, "Inking Pen"), (0x04802, "Classic Pen"), (0x14802, "Classic Pen"),
+            (0x00902, "Airbrush"), (0x10902, "Airbrush"), (0x10842, "Pro Pen Slim"), (0x08842, "Pro Pen 3D"),
+            (0x01002, "UD Pen"),
+        ]
+        for (id, name) in pens {
+            let code = foldToolID(0x0010_0000 | id)
+            XCTAssertEqual(ToolCatalog.name(forToolCode: code), name, String(id, radix: 16))
+            guard let eraser = ToolCatalog.spec(forToolCode: code)?.eraserToolCode else { continue }
+            XCTAssertEqual(ToolCatalog.name(forToolCode: eraser), "\(name) (Eraser)")
+            XCTAssertEqual(ToolCatalog.spec(forToolCode: eraser)?.toolType, .eraser)
+        }
+    }
+
     /// The Intuos3's Art Pen and Airbrush also came for the first Cintiq 21UX.
     func testIntuos3PensAreSupportedOnTheCintiq21UX() throws {
         let family = try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x003F)).family
-        for code: UInt16 in [0x0885, 0x088D, 0x0913, 0x091B] {
+        for code: UInt16 in [0x0823, 0x082B, 0x0813, 0x081B, 0x0885, 0x088D, 0x0913, 0x091B] {
             let spec = try XCTUnwrap(ToolCatalog.spec(forToolCodeRaw: code))
             XCTAssertTrue(spec.isSupported(onFamily: family), spec.name)
         }

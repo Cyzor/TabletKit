@@ -81,22 +81,6 @@ public enum ToolCatalog: Sendable {
             supportedFamilies: [.cintiq, .intuos4, .intuosProGen3]
         )
 
-        // Art Pen variant (toolCode 0x1108). Reports over Bluetooth Classic as Art Pen; rotation available over USB only.
-        // Bit3 of toolCode (0x0008) is set, but this pen is not an eraser.
-        catalog[0x1108] = ToolSpec(
-            toolCode: 0x1108,
-            name: "Art Pen",
-            toolType: .artPen,
-            buttonCount: 2,
-            maxPressure: nil,
-            hasTilt: true,
-            hasRotation: true,
-            hasWheel: false,
-            hasEraserVariant: false,
-            eraserToolCode: nil,
-            supportedFamilies: [.intuosProGen2]
-        )
-
         // Standard pen for Cintiq 24HD (DTK-2400) - toolCode 0x1802
         // This is the default pen that ships with the DTK-2400
         //
@@ -842,11 +826,6 @@ public enum ToolCatalog: Sendable {
             supportedFamilies: [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
         )
 
-        // Intuos4 Airbrush KP-400E-2 extended ID (0x10902), Inking Pen KP-130E (0x12802),
-        // Classic Pen KP-300E-2 (0x40802), and Intuos Pro gen2 reference codes (0x10100/0x10224/
-        // 0x10184) all exceed UInt16 — they require toolCode widening to UInt32 (tracked separately).
-        // The Intuos4 primary Airbrush uses 0x0902 (above); 0x10902 is a secondary extended variant.
-
         // MARK: - Intuos3/4 Specialty Pens
 
         // MARK: - Movink Pens
@@ -1064,6 +1043,42 @@ public enum ToolCatalog: Sendable {
             supportedFamilies: [.intuos3]
         )
 
+        // MARK: - Accessory pens
+
+        // Names and buttons from libwacom, codes folded as the decoders fold
+        // them. `eraser` adds the row for the other end.
+        func add(
+            _ code: UInt16, _ name: String, _ type: ToolKind = .stylus, buttons: Int = 2, levels: Int,
+            wheel: Bool = false, eraser: Bool = true, _ families: [DeviceFamily]
+        ) {
+            catalog[code] = ToolSpec(
+                toolCode: code, name: name, toolType: type, buttonCount: buttons, maxPressure: levels - 1,
+                hasTilt: true, hasRotation: false, hasWheel: wheel,
+                hasEraserVariant: eraser, eraserToolCode: eraser ? code | 0x0008 : nil, supportedFamilies: families)
+            guard eraser else { return }
+            catalog[code | 0x0008] = ToolSpec(
+                toolCode: code | 0x0008, name: "\(name) (Eraser)", toolType: .eraser, buttonCount: buttons,
+                maxPressure: levels - 1, hasTilt: true, hasRotation: false, hasWheel: wheel,
+                hasEraserVariant: false, eraserToolCode: nil, supportedFamilies: families)
+        }
+        // The pen that came with the Intuos3 and the first Cintiqs. Seen on a
+        // PTZ-930, a Cintiq 21UX, and a Cintiq 12WX.
+        add(0x0823, "Intuos3 Grip Pen", levels: 1024, [.cintiq, .intuos3])
+        add(0x0813, "Classic Pen", levels: 1024, [.cintiq, .intuos3])
+        add(0x0822, "Classic Pen", levels: 1024, [.intuos1And2])
+        // Intuos4 and later. Each pen has two IDs, with and without 0x10000.
+        let intuos4On: [DeviceFamily] = [.cintiq, .intuos4, .intuos5, .intuosProGen1, .intuosProGen2, .intuosProGen3]
+        add(0x1902, "Airbrush", .airbrush, buttons: 1, levels: 2048, wheel: true, intuos4On)
+        for code: UInt16 in [0x0A02, 0x1A02] {
+            add(code, "Inking Pen", .inkingPen, buttons: 0, levels: 2048, eraser: false, intuos4On)
+        }
+        for code: UInt16 in [0x0C02, 0x1C02] { add(code, "Classic Pen", levels: 2048, intuos4On) }
+        // Pro Pen 2 generation.
+        add(0x1842, "Pro Pen Slim", levels: 8192, [.cintiq, .intuosProGen2, .intuosProGen3])
+        add(0x8842, "Pro Pen 3D", buttons: 3, levels: 8192, eraser: false, [.cintiq, .intuosProGen2, .intuosProGen3])
+        // Seen on a PTK-870, without a serial number.
+        add(0x1002, "UD Pen", levels: 8192, [.cintiq, .intuosProGen3])
+
         return catalog
     }()
 
@@ -1172,6 +1187,12 @@ public enum ToolCatalog: Sendable {
     /// signal is the only thing that ends proximity for an unrecognized pen.
     public static func hasRotation(toolCode: UInt16) -> Bool {
         spec(forToolCodeRaw: toolCode)?.hasRotation ?? false
+    }
+
+    /// Whether this is the tip of an Art Pen made for the Intuos4 or later,
+    /// under either of its IDs. The Art Pen 2 has its own rules.
+    package static func isArtPen(_ toolCode: UInt16) -> Bool {
+        toolCode == 0x0804 || toolCode == 0x1804
     }
 
     /// Whether this tool is known to have no tilt sensor. Such pens leave

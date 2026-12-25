@@ -201,12 +201,12 @@ package struct IntuosV2Decoder: TabletReportDecoder {
 
         var results: [DecodeResult] = []
 
-        // Extract pen serial (bytes 17–20 LE) and tool code (bytes 21–22 LE).
+        // Extract pen serial (bytes 17–20 LE) and tool ID (bytes 21–24 LE).
         // Fire toolEnter whenever the active tool changes — either by serial (pens)
         // or by toolCode alone when serial = 0 (some mouse accessories).
         if report.count >= 27 {
             let (serial, toolCode) = state.resolveIdentity(
-                serial: report.le32(at: 17), toolCode: UInt16(report.le16(at: 21)))
+                serial: report.le32(at: 17), toolCode: foldToolID(report.le32(at: 21)))
             // Boundary-noise frames (0x40) carry zero tool code. Don't overwrite the
             // valid code from the last good frame.
             if toolCode != 0 {
@@ -221,15 +221,12 @@ package struct IntuosV2Decoder: TabletReportDecoder {
                     state.lastToolCode = toolCode
                     let isMouse = (toolCode & 0x000F) == 0x0006
                     state.toolIsMouse = isMouse
-                    // Eraser: standard Wacom bit3 convention, but exclude Art Pen
-                    // variants (0x0804, 0x1108) that happen to have bit3 set.
-                    let artPen = toolCode == 0x0804 || toolCode == 0x1108
                     results.append(
                         .toolEnter(
                             ToolIdentity(
                                 serial: serial,
                                 toolCode: toolCode,
-                                isEraser: !artPen && (toolCode & 0x0008) != 0,
+                                isEraser: (toolCode & 0x0008) != 0,
                                 isMouse: isMouse)))
 
                     // Check tool compatibility and emit warning if unsupported
@@ -287,9 +284,9 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         state.hasValidTiltFrame = true
 
         // Rotation (Twist): Bytes 12–13, signed 16-bit, scaled by 10 (e.g. 1800 = 180.0°).
-        // Only valid for Art Pen variants (0x0804, 0x1108); other pens report garbage/defaults.
+        // Only valid for an Art Pen; other pens report garbage/defaults.
         // Cache in state.lastRotation so boundary-noise frames can hold the last real value.
-        let isArtPen = state.currentToolCode == 0x0804 || state.currentToolCode == 0x1108
+        let isArtPen = ToolCatalog.isArtPen(state.currentToolCode)
         let rawRot = report.signedLE16(at: 12)
         // Rotation: 1800 counts per revolution (0.2° each), range -900..899,
         // as in the kernel. Negated so a clockwise twist increases degrees,
@@ -381,7 +378,7 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         let tiltY = Double(report.signedLE16(at: 13)) / tiltScale
         // Byte 19, past rotation (15) and the airbrush fingerwheel (17).
         let hoverDistance = Int(report[19])
-        let isArtPen = state.currentToolCode == 0x0804 || state.currentToolCode == 0x1108
+        let isArtPen = ToolCatalog.isArtPen(state.currentToolCode)
 
         state.prevInProximity = true
         state.lastX = x

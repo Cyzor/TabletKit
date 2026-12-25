@@ -25,6 +25,9 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - `TabletPoint.weakSignal` and `weakSignalHeld` for faint edge-of-range points.
 - `LEDColor.xencelabsPalette` and `LEDColor.xencelabsModeDefaults`.
 - `Notes/` with report-format pages and their captures; a registry audit tool.
+- Names for the Intuos3 Grip Pen and Classic Pen, and for the Airbrush, Inking
+  Pen, and Classic Pen under the IDs newer pens report.
+- The Pro Pen Slim, Pro Pen 3D, and UD Pen are recognized (preliminary).
 - `THIRD-PARTY-NOTICES.md`. The tablets imported from OpenTabletDriver are in
   one file of their own, under that project's LGPL-3.0-or-later license.
 
@@ -40,6 +43,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Cintiq 21UX2, Cintiq 22HD, Cintiq 24HD Touch, and Intuos5 M are now `.verified`.
 - The 2025 Cintiq 16 reads as the newer pen format, which identifies the pen (preliminary).
 - 40 more non-Wacom tablets have names.
+- The Intuos Pro gen 2 and gen 3 read a pen's full ID, so one pen has one tool
+  code on every tablet: an Art Pen is `0x1804` there too, not `0x0804`.
 - Support levels cite their evidence.
 - The Bamboo Touch moves from verified to cross-referenced.
 - A corrected PL eraser reading names the pen; unlisted erasers are identified.

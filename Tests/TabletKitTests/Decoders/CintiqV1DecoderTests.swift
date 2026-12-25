@@ -147,9 +147,9 @@ final class CintiqV1DecoderTests: XCTestCase {
     func testUnlistedPenKeepsBarrelButton1ThroughContact() {
         var decoder = CintiqV1Decoder()
         var state = CintiqV1Decoder.State()
-        // Tool code 0x823, serial bits zero.
-        _ = decode([0x02, 0xC2, 0x82, 0x30, 0, 0, 0, 0, 0, 0], decoder: &decoder, state: &state, spec: cintiq21ux2)
-        XCTAssertEqual(state.currentToolCode, 0x0823)
+        // Tool code 0x872, which no pen uses, serial bits zero.
+        _ = decode([0x02, 0xC2, 0x87, 0x20, 0, 0, 0, 0, 0, 0], decoder: &decoder, state: &state, spec: cintiq21ux2)
+        XCTAssertEqual(state.currentToolCode, 0x0872)
         XCTAssertFalse(state.toolIsSupported, "Pick another unlisted code for this test")
 
         let held: [Bool?] = [(UInt8(0), UInt8(0)), (0x40, 0), (0x40, 0), (0, 0)].map { high, low in

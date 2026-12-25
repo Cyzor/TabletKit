@@ -20,7 +20,7 @@ Pen data arrives on report `0x10`, 192 bytes long:
 | 10, 11 | Tilt X and Y, signed, in degrees (±64) |
 | 12–13 | Rotation, signed, 1,800 counts per turn (Art Pen only) |
 | 16 | Hover distance, 0 in contact up to 63 |
-| 17–20, 21–22 | Pen serial and tool code |
+| 17–20, 21–24 | Pen serial and tool ID |
 
 In the status byte, `0x01` is the tip, `0x02` and `0x04` the side buttons, `0x20` means in range, and `0x40` means proximity. The eraser end sets `0x10` while it's in range and `0x08` when it touches. Treat either as the eraser; reading only `0x08` makes every eraser stroke start as the pen.
 
@@ -28,9 +28,9 @@ Leaving range, the status steps from `0x60` to `0x40` to `0x00`. Only `0x00` is 
 
 ## Recognize the Pen
 
-The Art Pen reports tool code `0x0804`. Some Art Pens report `0x1108`, which has bit 3 set, so the usual "bit 3 means eraser" rule misfires on it. Check for Art Pen codes before applying that rule, and prefer the status bits above for the eraser.
+The four bytes after the serial hold the pen's tool ID, in their low 20 bits. Its low 16 bits don't tell every pen apart: a Pro Pen 2 is `0x00842` and a Pro Pen Slim `0x10842`. TabletKit folds the ID into a 16-bit tool code, the same one the pen has on older tablets, so the Pro Pen Slim is `0x1842` and the Art Pen `0x1804`. Bit 3 marks the eraser end, but prefer the status bits above for that.
 
-The KC-100 cordless mouse reports a tool code whose low four bits are `6`. Its buttons never appear in report `0x10`; they arrive on the tablet's separate mouse interface as report `0x01`. Its wheel is an 8-bit counter in byte 16, so take the difference from the previous report.
+The KC-100 cordless mouse reports a tool code whose low four bits are `6`. Its buttons never appear in report `0x10`; they arrive on the tablet's separate mouse interface as report `0x01`. Byte 16 follows its height, not its wheel.
 
 ## Read the ExpressKeys and Touch
 

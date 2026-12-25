@@ -83,10 +83,9 @@ No buttons or wheel reach the host over USB. (observed, PTH-860)
 
 The four bytes after the serial hold the full tool ID. When their top 12 bits
 equal 1, as with every pen seen so far, the low 20 are the ID. `[21..22]`
-alone are the 16-bit tool code, which is enough to name most pens but not to
-tell all of them apart: two Grip Pens on a PTH-860 read `0x00802` and
-`0x10802`. The tablet's descriptor calls these bytes the serial's high half,
-and the Linux driver reads them the same way. (observed)
+alone name most pens but don't tell all of them apart: two Grip Pens on a
+PTH-860 read `0x00802` and `0x10802`. The tablet's descriptor calls these bytes
+the serial's high half, and the Linux driver reads them the same way. (observed)
 
 ### Leftover Rotation
 
