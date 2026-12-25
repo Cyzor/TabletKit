@@ -47,6 +47,19 @@ final class GenericPenDecoderTests: XCTestCase {
         XCTAssertEqual(layout.hoverDistance?.bitOffset, 104)
     }
 
+    /// Each status bit sets its own flag and no other.
+    func testStatusBitsSetTheirOwnFlags() throws {
+        let decoder = GenericPenDecoder(layout: try layout(fromHex: TouchDescriptorFixtures.vendorPagePen, reportID: 0x10))
+        func flags(_ status: UInt8) throws -> [Bool] {
+            let p = try XCTUnwrap(decoder.decode(report: [0x10, 0x20 | status] + [UInt8](repeating: 0, count: 26)))
+            return [p.penButton1, p.penButton2, p.eraser]
+        }
+        XCTAssertEqual(try flags(0), [false, false, false])
+        XCTAssertEqual(try flags(0x02), [true, false, false])
+        XCTAssertEqual(try flags(0x04), [false, true, false])
+        XCTAssertEqual(try flags(0x08), [false, false, true])
+    }
+
     /// Axis and pressure maxima come from the descriptor.
     func testMaximaComeFromDescriptor() throws {
         let layout = try layout(fromHex: TouchDescriptorFixtures.vendorPagePen, reportID: 0x10)

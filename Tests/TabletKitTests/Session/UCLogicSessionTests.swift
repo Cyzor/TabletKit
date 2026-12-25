@@ -73,6 +73,7 @@ final class UCLogicSessionTests: XCTestCase {
             XCTAssertTrue(transport.primary === backend.interfaces[1], "the interface that answered leads")
             XCTAssertEqual(transport.interfaces.count, 2, "order \(order)")
             XCTAssertNil(transport.guessedAs)
+            XCTAssertFalse(backend.interfaces.contains(where: \.seized), "shared with macOS")
             XCTAssertEqual(
                 Array(backend.interfaces[1].writes.prefix(2)), ["output 02 b0 04 00 00 00 00 00", "string 100"])
             XCTAssertTrue(backend.interfaces[0].writes.isEmpty, "no switch-on on an interface that can't take it")

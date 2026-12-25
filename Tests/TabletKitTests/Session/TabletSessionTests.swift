@@ -151,6 +151,7 @@ final class TabletSessionTests: XCTestCase {
         let transport = try! XCTUnwrap(session.tablets.first?.transports.first)
         XCTAssertEqual(transport.pairedProductID, 0x28)
         XCTAssertTrue(session.transport(for: backend.interfaces[1]) === transport, "a later interface follows")
+        XCTAssertFalse(backend.interfaces.contains(where: \.seized), "a receiver is shared with macOS")
     }
 
     /// A touch sensor that enumerates first waits for its pen display.
