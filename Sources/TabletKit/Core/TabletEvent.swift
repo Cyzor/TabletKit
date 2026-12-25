@@ -54,6 +54,20 @@ public struct PadState: Sendable, Equatable {
         self.strips = strips
         self.hardwareMode = hardwareMode
     }
+
+    /// Whether a key is down or a finger rests on a ring or strip.
+    var hasHeldControl: Bool {
+        buttons.contains(true) || rings.contains { $0.position != nil || $0.buttonDown }
+            || strips.contains { $0.position != nil }
+    }
+
+    /// Lets go of every control.
+    mutating func release() {
+        for i in buttons.indices { buttons[i] = false }
+        pressedThisReport = []
+        for i in rings.indices { rings[i] = RingState(position: nil, buttonDown: false) }
+        for i in strips.indices { strips[i].position = nil }
+    }
 }
 
 public struct RingState: Sendable, Equatable {

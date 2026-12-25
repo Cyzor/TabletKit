@@ -145,6 +145,41 @@ final class TabletInputTests: XCTestCase {
         XCTAssertFalse(gated.events.contains { if case .tool = $0 { true } else { false } }, "gated again once the link drops")
     }
 
+    /// A key or ring held when the link drops comes up once: the receiver
+    /// stays plugged in, and the tablet can't say it.
+    func testLostLinkReleasesHeldControls() throws {
+        func pads(_ output: TabletInput.Output) -> [PadState] {
+            output.events.compactMap { if case .pad(let p) = $0 { p } else { nil } }
+        }
+        let lost: [UInt8] = [0x80, 0, 0, 0, 0, 0, 0, 0]
+        var kit = TabletInput(
+            spec: try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x0084)), isBluetooth: false, isWireless: true)
+        _ = feed(&kit, [0x80, 0x01, 0, 0, 0, 0, 0x00, 0x28])
+        XCTAssertEqual(pads(feed(&kit, lost)), [], "nothing held, nothing to release")
+        _ = feed(&kit, [0x80, 0x01, 0, 0, 0, 0, 0x00, 0x28])
+        let held = try XCTUnwrap(pads(feed(&kit, [0x03, 0x80, 0x94, 0, 0x01, 0x01, 0, 0, 0, 0])).last)
+        XCTAssertTrue(held.buttons.contains(true) && held.rings.contains { $0.position != nil })
+        let released = pads(feed(&kit, lost))
+        XCTAssertEqual(released.count, 1)
+        XCTAssertEqual(released.first?.buttons, held.buttons.map { _ in false })
+        XCTAssertEqual(released.first?.rings, held.rings.map { _ in RingState(position: nil, buttonDown: false) })
+        XCTAssertEqual(pads(feed(&kit, lost)), [], "a repeated status releases nothing more")
+
+        // Quick Keys through its receiver.
+        let receiver = TabletSpec(
+            productID: 0x5203, name: "Quick Keys receiver", format: .xencelabs, maxX: 0, maxY: 0, maxPressure: 0,
+            buttonCount: 9, hasTouchRing: false, hasEraser: false, isPenDisplay: false, seizeUSB: false)
+        var keys = TabletInput(spec: receiver, isBluetooth: false, isWireless: false)
+        var press = [UInt8](repeating: 0, count: 32)
+        press[0] = 0x02; press[1] = 0xF0; press[2] = 0x01
+        press.replaceSubrange(12..<18, with: [0x11, 0x22, 0x33, 0x44, 0x55, 0x66])
+        var offline = [UInt8](repeating: 0, count: 32)
+        offline[0] = 0x02; offline[1] = 0xF8; offline[2] = 0x01; offline[3] = 1
+        offline.replaceSubrange(10..<16, with: [0x11, 0x22, 0x33, 0x44, 0x55, 0x66])
+        XCTAssertEqual(pads(feed(&keys, press)).last?.buttons.first, true)
+        XCTAssertEqual(pads(feed(&keys, offline)).map { $0.buttons.contains(true) }, [false])
+    }
+
     /// The receiver's battery reading starts on the report after the one
     /// that names the tablet.
     func testReceiverReportsItsTabletsBattery() throws {

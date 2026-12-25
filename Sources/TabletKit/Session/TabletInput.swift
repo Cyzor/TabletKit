@@ -82,6 +82,10 @@ package struct TabletInput {
     private var batteryWarningLogged = false
     private var wirelessLastAcceptedPoint: TabletPoint?
     private var lastRemotePairingSummary: String?
+    /// The pad as last sent while a control was held, and whether the last
+    /// touch frame had fingers. For ``eventsForLostLink()``.
+    private var heldPad: PadState?
+    private var fingersDown = false
 
     /// Log-only check for receiver chatter: a corrupted byte over RF tends to
     /// jump one axis while the other stays put.
@@ -165,9 +169,35 @@ package struct TabletInput {
 
         let wasInProximity = penInRange
         let decoded = decode(report)
-        output.events = gate(decoded, wasInProximity: wasInProximity, into: &output)
+        output.events += gate(decoded, wasInProximity: wasInProximity, into: &output)
+        noteHeldControls(output.events)
         noteDongleBattery(report, into: &output)
         return output
+    }
+
+    private mutating func noteHeldControls(_ events: [TabletEvent]) {
+        for event in events {
+            switch event {
+            case .pad(let pad): heldPad = pad.hasHeldControl ? pad : nil
+            case .touch(let frame): fingersDown = !frame.contacts.isEmpty
+            default: break
+            }
+        }
+    }
+
+    /// Releases the keys, rings, strips, and fingers held when a wireless link
+    /// drops. The tablet can't report them itself, and its receiver, still
+    /// plugged in, would leave them held.
+    private mutating func eventsForLostLink() -> [TabletEvent] {
+        var events: [TabletEvent] = []
+        if var pad = heldPad {
+            pad.release()
+            events.append(.pad(pad))
+        }
+        if fingersDown { events.append(.touch(TouchFrame(contacts: []))) }
+        heldPad = nil
+        fingersDown = false
+        return events
     }
 
     private mutating func recoverFromUSBIdleReport(_ report: HIDReport, now: UInt64, into output: inout Output) {
@@ -218,7 +248,9 @@ package struct TabletInput {
         let relink = relayWatcher.observe(report, productID: spec.productID)
         switch relink.linkChange {
         case .online: logger.info("\(name, privacy: .public): puck online again, re-arming relink")
-        case .offline: logger.info("\(name, privacy: .public): puck offline")
+        case .offline:
+            logger.info("\(name, privacy: .public): puck offline")
+            output.events += eventsForLostLink()
         case nil: break
         }
         if let identity = relink.relinkIdentity { output.effects.append(.relinkPuck(identity: identity)) }
@@ -310,6 +342,7 @@ package struct TabletInput {
                         events += decoder.eventsForRelease(from: last)
                     }
                 }
+                if case .lost? = device.wireless { events += eventsForLostLink() }
                 note(device, into: &output)
                 events.append(event)
             case .dial, .touch:
