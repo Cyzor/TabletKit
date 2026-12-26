@@ -70,6 +70,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - A held pen releases when a wireless link is lost.
 - The second Intuos2 6×8 (0x0047) accepts its own pens and has its family's
   pressure dead zone.
+- The Xencelabs Medium v2's fallback size matches what the tablet reports.
 - Touch contacts on the Intuos5 give their real size, not a byte that hides it.
 - The Cintiq 24HD Touch's pen keeps working once touch starts.
 - The Wacom One 14 Touch's pen does too (preliminary).

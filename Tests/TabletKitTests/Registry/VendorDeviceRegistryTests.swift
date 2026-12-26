@@ -180,8 +180,8 @@ final class VendorDeviceRegistryTests: XCTestCase {
             let v2 = try spec(productID)
             XCTAssertEqual(v2.name, name)
             XCTAssertEqual(v2.format, .xencelabs)
-            XCTAssertEqual(v2.maxX, 52480)
-            XCTAssertEqual(v2.maxY, 29480)
+            XCTAssertEqual(v2.maxX, 52324)
+            XCTAssertEqual(v2.maxY, 29600)
             XCTAssertEqual(v2.bezelButtonCount, 3)
             XCTAssertFalse(v2.isPenDisplay)
             XCTAssertTrue(VendorDeviceRegistry.asksTabletForSize(vendorID: 0x28BD, productID: productID))
@@ -200,10 +200,11 @@ final class VendorDeviceRegistryTests: XCTestCase {
         func maxX(_ reported: UCLogicTabletInfo?) -> Int? {
             VendorDeviceRegistry.drivableSpec(forVendorID: 0x28BD, productID: 0x5211, reportedSize: reported)?.maxX
         }
-        XCTAssertEqual(maxX(answer(maxX: 52324, maxY: 29600, lpi: 5080)), 52324)
-        XCTAssertEqual(maxX(answer(maxX: 52324, maxY: 29600, lpi: 0)), 52480, "no resolution")
-        XCTAssertEqual(maxX(answer(maxX: 35600, maxY: 20200, lpi: 5080)), 52480, "a Small's size")
-        XCTAssertEqual(maxX(nil), 52480)
+        // Close to the row's 52324, but not equal, so each shows which was used.
+        XCTAssertEqual(maxX(answer(maxX: 52400, maxY: 29640, lpi: 5080)), 52400)
+        XCTAssertEqual(maxX(answer(maxX: 52400, maxY: 29640, lpi: 0)), 52324, "no resolution")
+        XCTAssertEqual(maxX(answer(maxX: 35600, maxY: 20200, lpi: 5080)), 52324, "a Small's size")
+        XCTAssertEqual(maxX(nil), 52324)
     }
 
     // MARK: - transportPriority

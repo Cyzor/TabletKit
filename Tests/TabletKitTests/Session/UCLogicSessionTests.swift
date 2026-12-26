@@ -169,8 +169,9 @@ final class UCLogicSessionTests: XCTestCase {
 
     // MARK: - Xencelabs sizing
 
-    /// A UGEE v2 answer of 52324 x 29600 at 5080 LPI, 8192 levels.
-    let xencelabsMedium: [UInt8] = [0x0E, 0x03, 0x64, 0xCC, 0xA0, 0x73, 0x00, 0x00, 0xFF, 0x1F, 0xD8, 0x13]
+    /// A UGEE v2 answer of 52400 x 29640 at 5080 LPI, 8192 levels: near the
+    /// rows' size, but not equal to it.
+    let xencelabsMedium: [UInt8] = [0x0E, 0x03, 0xB0, 0xCC, 0xC8, 0x73, 0x00, 0x00, 0xFF, 0x1F, 0xD8, 0x13]
 
     private func xencelabs(_ product: Int, answer: [UInt8]?) -> [ReplayRecording.Interface] {
         let strings: [UInt8: [UInt8]] = answer.map { [100: $0] } ?? [:]
@@ -189,10 +190,10 @@ final class UCLogicSessionTests: XCTestCase {
             let spec = try XCTUnwrap(transports.first?.spec)
             XCTAssertEqual(spec.format, .xencelabs)
             XCTAssertEqual(spec.name, "Xencelabs Pen Tablet Medium v2")
-            XCTAssertEqual(spec.maxX, 52324)
-            XCTAssertEqual(spec.maxY, 29600)
+            XCTAssertEqual(spec.maxX, 52400)
+            XCTAssertEqual(spec.maxY, 29640)
             XCTAssertEqual(spec.maxPressure, 8191)
-            XCTAssertEqual(try XCTUnwrap(spec.activeWidthMM), 261.62, accuracy: 0.01)
+            XCTAssertEqual(try XCTUnwrap(spec.activeWidthMM), 262, accuracy: 0.01)
             let first = backend.interfaces[order[0]].writes
             if order[0] == 1 {
                 XCTAssertEqual(Array(first.prefix(2)), ["output 02 b0 04 00 00 00 00 00", "string 100"])
@@ -211,8 +212,8 @@ final class UCLogicSessionTests: XCTestCase {
             let (session, _, _) = run(xencelabs(0x5214, answer: answer), [1, 0], brands: [])
             let spec = try XCTUnwrap(session.tablets.first?.transports.first?.spec)
             XCTAssertEqual(spec.name, "Xencelabs Pen Tablet Medium SE v2")
-            XCTAssertEqual(spec.maxX, 52480)
-            XCTAssertEqual(spec.maxY, 29480)
+            XCTAssertEqual(spec.maxX, 52324)
+            XCTAssertEqual(spec.maxY, 29600)
         }
     }
 

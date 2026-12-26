@@ -330,17 +330,18 @@ public enum VendorDeviceRegistry: Sendable {
             penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
             companions: [0x5202, 0x5203]),
 
-        // Pen Tablet Medium v2 and its white SE edition, with the v2 pens. No
-        // capture yet. The session asks each for its size at connect
-        // (`asksTabletForSize`); these values stand in without a usable
-        // answer: Xencelabs' published active area, 262.4 x 147.4 mm, at the
-        // family's 200 units/mm. Buttons and companions follow the Medium.
+        // Pen Tablet Medium v2 and its white SE edition, with the v2 pens.
+        // The session asks each for its size at connect (`asksTabletForSize`);
+        // these values stand in without a usable answer. They are what a
+        // Medium v2 reports, from its owner's data in OpenTabletDriver pull
+        // request 5312, and match the first Medium; the SE is assumed to be
+        // the same. Buttons and companions follow the Medium.
         VendorDeviceProfile(
             vendor: "Xencelabs",
             vendorID: 0x28BD, productID: 0x5211,
             productName: "Xencelabs Pen Tablet Medium v2",
-            activeWidthMM: 262.4, activeHeightMM: 147.4,
-            maxX: 52480, maxY: 29480,
+            activeWidthMM: 261.62, activeHeightMM: 148,
+            maxX: 52324, maxY: 29600,
             maxPressure: 8191,
             penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
             companions: [0x5202, 0x5203]),
@@ -349,8 +350,8 @@ public enum VendorDeviceRegistry: Sendable {
             vendor: "Xencelabs",
             vendorID: 0x28BD, productID: 0x5214,
             productName: "Xencelabs Pen Tablet Medium SE v2",
-            activeWidthMM: 262.4, activeHeightMM: 147.4,
-            maxX: 52480, maxY: 29480,
+            activeWidthMM: 261.62, activeHeightMM: 148,
+            maxX: 52324, maxY: 29600,
             maxPressure: 8191,
             penButtonCount: 3, auxButtonCount: nil, bezelButtonCount: 3,
             companions: [0x5202, 0x5203]),
