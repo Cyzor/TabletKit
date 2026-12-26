@@ -22,6 +22,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - The Cintiq 22HD's three top panel keys.
 - The Graphire4 pad wheel on two-button models.
 - `TabletSpec.touchStripCount`; the small Intuos3 models have one strip.
+- `TabletPoint.hoverDistance` for Wacom mice on Intuos tablets; it was always 0.
 - `TabletPoint.weakSignal` and `weakSignalHeld` for faint edge-of-range points.
 - `LEDColor.xencelabsPalette` and `LEDColor.xencelabsModeDefaults`.
 - `Notes/` with report-format pages and their captures; a registry audit tool.
