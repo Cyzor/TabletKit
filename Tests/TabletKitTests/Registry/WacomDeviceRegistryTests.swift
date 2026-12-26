@@ -175,10 +175,10 @@ final class WacomDeviceRegistryTests: XCTestCase {
     // MARK: - DeviceFamily classification
 
     /// Intuos 1/2 get their own family. Until 2026-09-22 `family` sniffed the
-    /// name string, and these nine names match none of its tokens, so they
+    /// name string, and these names match none of its tokens, so they
     /// fell through to `.intuosProGen1` — hardware two generations later.
     func testIntuos1And2ClassifyAsOwnFamily() {
-        for pid in Array(0x0020...0x0024) + Array(0x0041...0x0045) {
+        for pid in Array(0x0020...0x0024) + Array(0x0041...0x0045) + [0x0047] {
             let spec = WacomDeviceRegistry.spec(for: pid)!
             XCTAssertEqual(spec.family, .intuos1And2,
                            "0x\(String(pid, radix: 16)) \(spec.name) misfiled")
@@ -325,7 +325,7 @@ final class WacomDeviceRegistryTests: XCTestCase {
     /// hover baseline sits above the shared hardware-noise floor. Values are
     /// from a GD-0608-U capture 2026-09-22 (Cyzor/tablet-driver#4).
     func testIntuos1And2CarryPressureDeadZone() {
-        let family = Array(0x0020...0x0024) + Array(0x0041...0x0045)
+        let family = Array(0x0020...0x0024) + Array(0x0041...0x0045) + [0x0047]
         for pid in family {
             guard let spec = WacomDeviceRegistry.spec(for: pid) else {
                 XCTFail("0x\(String(pid, radix: 16)) missing from registry")
@@ -354,7 +354,7 @@ final class WacomDeviceRegistryTests: XCTestCase {
         for spec in WacomDeviceRegistry.knownDevices {
             let isIntuos1Or2 =
                 (0x0020...0x0024).contains(spec.productID)
-                || (0x0041...0x0045).contains(spec.productID)
+                || (0x0041...0x0045).contains(spec.productID) || spec.productID == 0x0047
             guard !isIntuos1Or2 else { continue }
             XCTAssertEqual(spec.defaultPressureThreshold, 0.0,
                            "0x\(String(spec.productID, radix: 16)) \(spec.name) "

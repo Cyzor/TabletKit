@@ -471,6 +471,10 @@ public struct TabletSpec: Sendable {
         return (Double(maxX) / w * 25.4, Double(maxY) / h * 25.4)
     }
 
+    /// Intuos 1 (GD-series, 0x20-0x24) and Intuos 2 (XD-series, 0x41-0x45,
+    /// and 0x47, a second ID for the 6×8).
+    static let intuos1And2ProductIDs = Set(0x0020...0x0024).union(0x0041...0x0045).union([0x0047])
+
     /// Factory value for the per-tool pressure dead zone (`ToolSettings`'
     /// `pressureThreshold`), as a fraction of `maxPressure`. Zero wherever
     /// the shared noise floor (`InputInjector.tipPressureThreshold`, 0.004)
@@ -481,18 +485,15 @@ public struct TabletSpec: Sendable {
     /// Cyzor/tablet-driver#4. 0.015 clears it and stays below a deliberate
     /// touch.
     ///
-    /// Computed rather than stored, since only nine rows differ from 0.
+    /// Computed rather than stored, since only one family's rows
+    /// differ from 0.
     /// Store it when a second family needs its own value.
     public var defaultPressureThreshold: Double {
-        // Intuos 1 (GD-series, 0x20-0x24) and Intuos 2 (XD-series, 0x41-0x45).
         // Same digitizer generation and the same 1023-level pressure channel;
         // only the 6×8 (0x0021) is measured, and the value is applied
         // family-wide on the strength of that shared channel. A capture from
         // any other row that shows a quieter baseline should narrow this.
-        switch productID {
-        case 0x0020...0x0024, 0x0041...0x0045: return 0.015
-        default: return 0.0
-        }
+        Self.intuos1And2ProductIDs.contains(productID) ? 0.015 : 0
     }
 
     /// Derives the device family from parser and name.
@@ -502,8 +503,8 @@ public struct TabletSpec: Sendable {
     /// the Cintiq split by `name`.
     ///
     /// Reaches tool-compatibility checks only: it picks no decoder and
-    /// changes no decoded value. Its output is the `.toolCompatibility`
-    /// message.
+    /// changes no decoded value. A row in the wrong family has its own pens
+    /// reported as unsupported.
     public var family: DeviceFamily {
         switch format {
         case .graphire:
@@ -521,9 +522,8 @@ public struct TabletSpec: Sendable {
             // Intuos 1-5 and any non-Cintiq pen displays that haven't been migrated.
             //
             // Intuos 1/2 match by PID first: their names have no token the
-            // checks below look for. The same two ranges as
-            // `defaultPressureThreshold`.
-            if (0x0020...0x0024).contains(productID) || (0x0041...0x0045).contains(productID) {
+            // checks below look for.
+            if Self.intuos1And2ProductIDs.contains(productID) {
                 return .intuos1And2
             }
             if name.contains("Cintiq") || name.contains("DTK") || name.contains("DTH") {

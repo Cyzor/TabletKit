@@ -33,7 +33,7 @@
 0x0043 inputs=1057 pen=1 tool=1 pad=259 dial=0 touch=0 device=235 digest=cb4a83ef8c992fbb  # Intuos 2 (9×12)
 0x0044 inputs=1048 pen=6 tool=19 pad=236 dial=0 touch=0 device=170 digest=72966ffd02699177  # Intuos 2 (12×12)
 0x0045 inputs=1056 pen=2 tool=9 pad=121 dial=0 touch=0 device=336 digest=8a5dd976eb8e5ee6  # Intuos 2 (12×18)
-0x0047 inputs=1058 pen=51 tool=24 pad=206 dial=0 touch=0 device=219 digest=21af637b00ddcfb5  # Intuos 2 (6×8, alt)
+0x0047 inputs=1058 pen=51 tool=24 pad=206 dial=0 touch=0 device=218 digest=140768aaee8bc513  # Intuos 2 (6×8, alt)
 0x00B0 inputs=1058 pen=100 tool=17 pad=129 dial=0 touch=0 device=219 digest=4956a7f7ccde660e  # Intuos3 4×5 (PTZ-430)
 0x00B1 inputs=1056 pen=177 tool=21 pad=213 dial=0 touch=0 device=101 digest=0de6d2d7e0d47a24  # Intuos3 6×8 (PTZ-630)
 0x00B2 inputs=1054 pen=37 tool=3 pad=143 dial=0 touch=0 device=307 digest=d20b7d5418135d05  # Intuos3 9×12 (PTZ-930)
