@@ -78,7 +78,8 @@ the mouse; test `(code & 0x000F) == 0x0006`, since `0x0806` also has bit
 `0x0800` set. The tablet tracks its position and nothing else: status stays
 `0x60` whatever is pressed, `[14..15]` stay zero, `[16]` follows height
 rather than the wheel, and report `0x01` never arrives, in mode 2 or mode 0.
-No buttons or wheel reach the host over USB. (observed, PTH-860)
+No buttons or wheel reach the host over USB. Resting flat, the mouse's height
+reads 5–10. (observed, PTH-860)
 
 ### Tool ID
 

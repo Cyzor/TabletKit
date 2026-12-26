@@ -65,7 +65,9 @@ public struct TabletPoint: Sendable {
     /// Height above the surface in the device's own units: smallest in
     /// contact, larger as the pen lifts. The range differs by family (0–63
     /// on Intuos Pro gen 2, up to 255 on gen 3, where 255 means at or past
-    /// the edge of sensing); 0 where the format doesn't report it.
+    /// the edge of sensing); 0 where the format doesn't report it. A mouse
+    /// resting flat reads above 0: about 24 on Intuos5, 31 on Intuos4, and
+    /// 5–10 on Intuos Pro gen 2.
     public var hoverDistance: Int
     /// For mouse tools only: middle-button state.
     public var mouseMiddleButton: Bool = false

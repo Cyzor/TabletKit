@@ -131,6 +131,12 @@ right, `0x08`/`0x10` side. Wheel: `([7] & 0x80) >> 7` minus
 through `0xAC` and `0x2C`. (observed, KC-100 on a PTH-850, over USB and the
 dongle)
 
+`[9] >> 2` is the mouse's height, as for a pen, but a mouse resting flat reads
+23–25, not 0, and 63 at the edge of range. (observed, KC-100 on a PTH-850)
+Sliding off the left edge, it dips to 16 over the last 2 cm before climbing to
+63, so the lowest height seen isn't the resting one. (observed)
+An Intuos4's mouse rests at about 31 on a PTK-640. (reported, tablet-driver#43)
+
 The buttons sit where a pen packet has its pressure. A decoder that reads
 the mouse as a pen turns each left click into a light touch of the tip, and
 dragging into drawing. (observed)

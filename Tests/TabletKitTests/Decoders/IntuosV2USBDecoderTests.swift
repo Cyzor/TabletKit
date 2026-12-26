@@ -513,6 +513,7 @@ final class IntuosV2USBDecoderTests: XCTestCase {
         }.first
         XCTAssertNotNil(pen)
         XCTAssertEqual(pen?.mouseWheelDelta, 0)
+        XCTAssertEqual(pen?.hoverDistance, 63)
     }
 
     // MARK: - 0x11 aux report

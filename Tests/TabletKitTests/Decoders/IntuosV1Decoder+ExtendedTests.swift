@@ -353,6 +353,18 @@ final class IntuosV1DecoderExtendedTests: XCTestCase {
         XCTAssertTrue(pt.mouseMiddleButton)
     }
 
+    /// The first frame is from a PTH-850 capture as a KC-100 came down; the
+    /// second changes only the height, to where that mouse rested.
+    func testMouseReportsHeight() {
+        var st = IntuosV1Decoder.State()
+        func height(_ byte9: UInt8) -> Int? {
+            decode([0x02, 0xEC, 0x32, 0xE4, 0x20, 0x9C, 0x00, 0x21, 0x43, byte9], state: &st)
+                .compactMap { if case .pen(let p) = $0 { return p.hoverDistance } else { return nil } }.first
+        }
+        XCTAssertEqual(height(0xEC), 59)
+        XCTAssertEqual(height(0x64), 25)
+    }
+
     // MARK: - Mouse subtype 0x08 (2D cursor)
 
     func testMouseSubtype08ButtonsAndWheel() {

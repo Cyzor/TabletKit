@@ -257,7 +257,7 @@ package struct IntuosV2Decoder: TabletReportDecoder {
                         tiltX: 0, tiltY: 0, rotation: 0.0,
                         penButton1: (status & 0x02) != 0,
                         penButton2: (status & 0x04) != 0,
-                        eraser: false, inProximity: true, hoverDistance: 0,  // Not reported by mouse
+                        eraser: false, inProximity: true, hoverDistance: Int(report[16]),
                         mouseMiddleButton: (report[9] & 0x02) != 0,
                         mouseWheelDelta: wheelDelta)))
             return results
