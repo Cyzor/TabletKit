@@ -199,6 +199,14 @@ package final class TabletConnection: @unchecked Sendable {
             for interface in interfaces where !interface.transport.lowercased().contains("bluetooth") {
                 switchPenScanOn(interface)
             }
+            // Without saving its mode first, which by now is the one sent at
+            // connect. Closing would leave the sensor in it.
+            if !spec.touchCompanionInitSteps.isEmpty, let companion = spec.touchCompanionPID,
+                let sensor = interfaces.first(where: { $0.productID == companion }),
+                declaresInitFeatureReports(sensor, for: spec.touchCompanionInitSteps)
+            {
+                runInit(on: sensor, steps: spec.touchCompanionInitSteps)
+            }
         }
         runInit()
     }

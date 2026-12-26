@@ -263,8 +263,8 @@ final class TabletConnectionTests: XCTestCase {
         XCTAssertEqual(ble.writes, [])
     }
 
-    /// A Cintiq's own touch sensor takes its Device Mode write, and gets its
-    /// earlier mode back on close.
+    /// A Cintiq's own touch sensor takes its Device Mode write, again after
+    /// sleep, and gets its earlier mode back on close.
     func testTouchSensorModeIsSavedAndRestored() throws {
         let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x00F8))
         let companion = try XCTUnwrap(spec.touchCompanionPID)
@@ -276,9 +276,12 @@ final class TabletConnectionTests: XCTestCase {
         connection.attachTouchSensor(sensor)
         connection.output.drain()
         XCTAssertEqual(sensor.writes, ["feature 12 02"])
+        connection.reawaken()
+        connection.output.drain()
+        XCTAssertEqual(sensor.writes, ["feature 12 02", "feature 12 02"])
         connection.close()
         connection.output.drain()
-        XCTAssertEqual(sensor.writes, ["feature 12 02", "feature 12 00"], "the earlier mode goes back")
+        XCTAssertEqual(sensor.writes, ["feature 12 02", "feature 12 02", "feature 12 00"], "the earlier mode goes back")
         XCTAssertFalse(sensor.isOpen)
         XCTAssertFalse(pen.isOpen)
     }
