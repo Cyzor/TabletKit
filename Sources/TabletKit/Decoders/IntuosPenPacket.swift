@@ -76,7 +76,7 @@ enum IntuosPenPacket {
             pressure: 0, maxPressure: spec.maxPressure,
             tiltX: 0, tiltY: 0, rotation: 0.0,
             penButton1: primary, penButton2: secondary,
-            eraser: false, inProximity: true, hoverDistance: 0,
+            eraser: false, inProximity: true, hoverDistance: Int(report[9]) >> 2,
             mouseMiddleButton: middle, mouseWheelDelta: wheelDelta)
     }
 }
