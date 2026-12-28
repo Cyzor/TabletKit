@@ -6,13 +6,14 @@ import Foundation
 import CoreGraphics
 import CoreText
 
-/// Encodes images for the Intuos4's per-key OLEDs over USB: 64×32 pixels,
-/// 4-bit grayscale, 1024 bytes per key. Bluetooth uses a different, 1-bit
-/// format that this doesn't produce.
+/// Encodes images for the Intuos4's per-key OLEDs, 64×32 pixels each: 4-bit
+/// grayscale over USB, 1024 bytes per key, and black and white over
+/// Bluetooth, 256 bytes.
 ///
-/// Not hardware-verified. The layout follows the kernel's sysfs ABI doc; the
-/// column order and the left-handed rotation follow the public Intuos4 OLED
-/// tools.
+/// The USB layout follows the kernel's sysfs ABI doc; the column order and
+/// the left-handed rotation follow the public Intuos4 OLED tools. An owner
+/// confirmed it on a PTK-640. The Bluetooth layout was learned from a public
+/// project that tested it on a PTK-540WL, and differs from the kernel's doc.
 package enum IntuosOLEDImageEncoder: Sendable {
 
     /// OLED width in pixels.
@@ -57,6 +58,29 @@ package enum IntuosOLEDImageEncoder: Sendable {
         interleaveRows(grayscale, rotated180: false)
     }
 
+    /// Packs a 64×32 8-bit grayscale image into the Bluetooth wire format, a
+    /// pixel lit from half brightness up.
+    ///
+    /// Each 16 bytes hold two rows, right to left. A byte covers four
+    /// columns with two bits each, from the lowest: the upper pixel, then
+    /// the one below it.
+    ///
+    /// - Returns: 256 bytes, or `nil` if `grayscale` is the wrong size.
+    package static func packMonochrome(_ grayscale: [UInt8], rotated180: Bool) -> [UInt8]? {
+        guard grayscale.count == width * height else { return nil }
+
+        var packed = [UInt8](repeating: 0, count: width * height / 8)
+        for row in 0..<height {
+            for x in 0..<width {
+                let source = row * width + x
+                guard grayscale[rotated180 ? grayscale.count - 1 - source : source] >= 0x80 else { continue }
+                let column = width - 1 - x
+                packed[row / 2 * (width / 4) + column / 4] |= 1 << (column % 4 * 2 + row % 2)
+            }
+        }
+        return packed
+    }
+
     /// The largest size tried; a short label renders at it on one line.
     private static let maxFontSize: CGFloat = 18
     /// Below this the render stops shrinking and clips.
@@ -70,8 +94,9 @@ package enum IntuosOLEDImageEncoder: Sendable {
     /// Renders a label as white-on-black 64×32 grayscale for
     /// `interleaveRows`, centered and sized to fit. A label wraps onto two
     /// lines when that reads larger than one line; "Toggle Display" is about
-    /// 130 px wide at 18 pt.
-    package static func renderTextLabel(_ text: String) -> [UInt8] {
+    /// 130 px wide at 18 pt. Without `antialiased`, for black and white
+    /// displays, every pixel is fully lit or dark.
+    package static func renderTextLabel(_ text: String, antialiased: Bool = true) -> [UInt8] {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             return [UInt8](repeating: 0, count: width * height)
@@ -104,6 +129,7 @@ package enum IntuosOLEDImageEncoder: Sendable {
         context.setFillColor(gray: 0.0, alpha: 1.0)
         context.fill(CGRect(x: 0, y: 0, width: width, height: height))
 
+        context.setShouldAntialias(antialiased)
         draw(lines, at: size, in: context)
 
         guard let data = context.data else {

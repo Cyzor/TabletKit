@@ -12,7 +12,8 @@ import Foundation
 /// `sanette/intuos4-oled`'s `intuos4oled.py`, an independent third-party
 /// tool built against that same documented interface).
 ///
-/// The USB framing is confirmed on a PTK-640.
+/// The USB framing is confirmed on a PTK-640. The Bluetooth framing matches
+/// the kernel and a public project tested on a PTK-540WL.
 ///
 /// Intuos4-exclusive: `TabletSpec.hasKeyOLEDs` gates this. The kernel
 /// applies it to every Intuos4, but the PTK-440 has no key displays.
@@ -33,10 +34,6 @@ package enum WacomOutputProtocol: Sendable {
         /// `WAC_CMD_ICON_XFER` — chunk-transfer command over USB.
         package static let iconXferUSB: UInt8 = 0x23
         /// `WAC_CMD_ICON_BT_XFER` — chunk-transfer command over Bluetooth.
-        /// Not currently used: `keyImagePayloadsUSB` only implements the USB
-        /// image encoding (4-bit grayscale). Bluetooth uses a different
-        /// encoding (1-bit monochrome plus a bit-scramble) not implemented
-        /// here — see `keyImagePayloadsUSB`'s doc for detail.
         package static let iconXferBT: UInt8 = 0x26
     }
 
@@ -86,6 +83,19 @@ package enum WacomOutputProtocol: Sendable {
             let start = chunkIndex * chunkLength
             payload += image[start..<(start + chunkLength)]
             return payload
+        }
+    }
+
+    /// The Bluetooth counterpart: four reports `[0x26, buttonID & 0x07,
+    /// chunkIndex, <64 bytes>]`, between the same start and stop. `image` is
+    /// 256 bytes from `IntuosOLEDImageEncoder.packMonochrome`; any other
+    /// length returns an empty array.
+    package static func keyImagePayloadsBluetooth(image: [UInt8], buttonID: Int) -> [[UInt8]] {
+        let chunkLength = 64
+        guard image.count == chunkLength * 4 else { return [] }
+        return (0..<4).map { chunk in
+            [ImageCommand.iconXferBT, UInt8(buttonID & 0x07), UInt8(chunk)]
+                + image[chunk * chunkLength..<(chunk + 1) * chunkLength]
         }
     }
 }

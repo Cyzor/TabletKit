@@ -69,6 +69,31 @@ final class IntuosOLEDImageEncoderTests: XCTestCase {
                        IntuosOLEDImageEncoder.interleaveRows(turned))
     }
 
+    /// Single pixels against the layout described in the protocol note.
+    func testMonochromePacking() {
+        XCTAssertNil(IntuosOLEDImageEncoder.packMonochrome([0], rotated180: false))
+        let cases: [(x: Int, row: Int, byte: Int, bits: UInt8)] = [
+            (63, 0, 0, 0x01), (63, 1, 0, 0x02), (62, 0, 0, 0x04), (60, 1, 0, 0x80),
+            (59, 0, 1, 0x01), (0, 0, 15, 0x40), (63, 2, 16, 0x01), (0, 31, 255, 0x80),
+        ]
+        for c in cases {
+            var expected = [UInt8](repeating: 0, count: 256)
+            expected[c.byte] = c.bits
+            var g = [UInt8](repeating: 0x7F, count: w * h)
+            g[c.row * w + c.x] = 0x80
+            XCTAssertEqual(IntuosOLEDImageEncoder.packMonochrome(g, rotated180: false), expected, "\(c)")
+            XCTAssertEqual(IntuosOLEDImageEncoder.packMonochrome(g.reversed(), rotated180: true), expected, "turned \(c)")
+        }
+    }
+
+    func testRenderWithoutAntialiasingIsBlackAndWhite() {
+        for label in ["Undo", "Toggle Display", "⌃⌥⇧⌘K"] {
+            let buffer = IntuosOLEDImageEncoder.renderTextLabel(label, antialiased: false)
+            XCTAssertTrue(buffer.allSatisfy { $0 == 0 || $0 == 0xFF }, label)
+            XCTAssertTrue(buffer.contains(0xFF), label)
+        }
+    }
+
     func testRenderTextLabelProducesCorrectBufferSize() {
         let buffer = IntuosOLEDImageEncoder.renderTextLabel("Ctrl")
         XCTAssertEqual(buffer.count, w * h)

@@ -133,18 +133,95 @@ final class TabletOutputTests: XCTestCase {
         XCTAssertEqual(primary.writes.count - first, 6 + 12, "turning resends both keys")
     }
 
-    /// Over Bluetooth the images take another format, so none are sent.
-    func testIntuos4WirelessKeyDisplaysAreUSBOnly() throws {
+    /// Over Bluetooth each key takes its own turn on the queue.
+    private func drainKeyPaints(_ queue: HIDOutputQueue) {
+        for _ in 0..<10 { queue.drain() }
+    }
+
+    /// Key and command of each image chunk sent, first chunks only.
+    private func paintedKeys(_ writes: some Sequence<String>) -> [String] {
+        writes.filter { $0.hasPrefix("feature 26 ") && $0.split(separator: " ")[3] == "00" }
+            .map { String($0.split(separator: " ")[2]) }
+    }
+
+    /// Over Bluetooth the images take their own command, 64 bytes at a time.
+    func testIntuos4WirelessKeyDisplaysOverBluetooth() throws {
         let (usb, usbIface, q1) = try output(0x00BC)
         usb.setAuxKeyLabels(["Undo"])
         q1.drain()
-        XCTAssertEqual(usbIface.writes.count, 6)
+        XCTAssertEqual(usbIface.writes.filter { $0.hasPrefix("feature 23 00") }.count, 4, "USB is unchanged")
 
-        let (out, primary, q2) = try output(0x00BC, bluetooth: true)
+        let (out, primary, queue) = try output(0x00BC, bluetooth: true)
+        out.setAuxKeyLabels(["Undo", ""])
+        drainKeyPaints(queue)
+        XCTAssertEqual(primary.writes.count, 2 * 6, "an empty label paints a dark image")
+        XCTAssertEqual(primary.writes.first, "feature 21 01")
+        XCTAssertEqual(primary.writes[5], "feature 21 00")
+        for (index, chunk) in primary.writes[1...4].enumerated() {
+            let bytes = chunk.split(separator: " ").dropFirst()
+            XCTAssertEqual(bytes.count, 67)
+            XCTAssertEqual(Array(bytes.prefix(3)), ["26", "00", "0\(index)"])
+        }
+        XCTAssertTrue(primary.writes[7...10].allSatisfy { $0.split(separator: " ").dropFirst(4).allSatisfy { $0 == "00" } })
+
+        let before = primary.writes.count
         out.setAuxKeyLabels(["Undo", "Redo"])
+        drainKeyPaints(queue)
+        XCTAssertEqual(paintedKeys(primary.writes.dropFirst(before)), ["01"], "only the changed key")
+    }
+
+    /// Labels replaced before their turn never go out, and the ring light
+    /// doesn't wait for the rest of the keys.
+    func testIntuos4BluetoothPaintsLatestLabelsBetweenOtherWrites() throws {
+        let (out, primary, queue) = try output(0x00BC, bluetooth: true)
+        let gate = DispatchSemaphore(value: 0)
+        queue.perform { gate.wait() }
+        out.setAuxKeyLabels(["A", "B", "C"])
+        out.setAuxKeyLabels(["D", "E", "F"])
+        gate.signal()
+        drainKeyPaints(queue)
+        XCTAssertEqual(paintedKeys(primary.writes), ["00", "01", "02"], "each key once")
+
+        let before = primary.writes.count
+        queue.perform { gate.wait() }
+        out.setAuxKeyLabels(["G", "H", "I"])
+        queue.perform { [out] in out.setRingLED(index: 1) }
+        gate.signal()
+        drainKeyPaints(queue)
+        let after = Array(primary.writes.dropFirst(before))
+        let ring = try XCTUnwrap(after.firstIndex { $0.hasPrefix("feature 20 05 ") })
+        XCTAssertLessThan(ring, after.count - 6, "ahead of the last key")
+        XCTAssertEqual(paintedKeys(after), ["00", "01", "02"])
+    }
+
+    /// Turning, waking, and stopping reach the displays over Bluetooth too,
+    /// with the level sent alone.
+    func testIntuos4BluetoothTurnRestoreAndStop() throws {
+        let (out, primary, queue) = try output(0x00BC, bluetooth: true)
+        out.setAuxKeyLabels(["Undo", "Redo"])
+        out.setKeyDisplayBrightness(12)
+        drainKeyPaints(queue)
+        XCTAssertTrue(primary.writes.contains("feature 20 04 0a 14 0c 00 00 00 00"))
+
+        var before = primary.writes.count
+        queue.perform { usleep(20_000) }
         out.setKeyOLEDsRotated180(true)
-        q2.drain()
-        XCTAssertEqual(primary.writes, [])
+        out.setAuxKeyLabels(["Redo", "Undo"])
+        drainKeyPaints(queue)
+        XCTAssertEqual(paintedKeys(primary.writes.dropFirst(before)), ["00", "01"], "each key once")
+
+        before = primary.writes.count
+        out.restoreKeyDisplays()
+        drainKeyPaints(queue)
+        XCTAssertEqual(primary.writes[before], "feature 20 04 0a 14 0c 00 00 00 00", "the level comes first")
+        XCTAssertEqual(paintedKeys(primary.writes.dropFirst(before)), ["00", "01"])
+
+        before = primary.writes.count
+        out.setAuxKeyLabels(["1", "2", "3", "4", "5", "6", "7", "8"])
+        out.stop()
+        drainKeyPaints(queue)
+        XCTAssertEqual(primary.writes.last, "feature 20 04 0a 14 00 00 00 00 00")
+        XCTAssertLessThan(primary.writes.count - before, 8 * 6, "keys still waiting aren't painted")
     }
 
     /// Labels that follow a turn paint once, already turned, rather than

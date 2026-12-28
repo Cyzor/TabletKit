@@ -437,13 +437,9 @@ extension WacomDeviceRegistry {
             // with other BT Classic entries in this registry.
             //
             // The session connects it as 0x00BC, whose row switches it on.
-            //
-            // No hasKeyOLEDs: the Bluetooth image format is 1-bit with a bit
-            // scramble (`76543210`→`GECA6420`, per the kernel's sysfs ABI
-            // doc), and WacomOutputProtocol only writes USB's 4-bit format.
             productID: 0x00BD, name: "Intuos4 WL (PTK-540WL) BT",  // ⚠ from libwacom
             format: .intuosV1, maxX: 40640, maxY: 25400, maxPressure: 2047,
-            buttonCount: 8, hasTouchRing: true, hasEraser: true, tiltMaxDegrees: 64.0,
+            buttonCount: 8, hasTouchRing: true, hasKeyOLEDs: true, hasEraser: true, tiltMaxDegrees: 64.0,
             seizeUSB: false, confidence: .crossReferenced, activeWidthMM: 203, activeHeightMM: 127),
 
         // MARK: Intuos5 and first-generation Intuos Pro (intuosV1)

@@ -62,6 +62,11 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
     private var keyOLEDsRotated180 = false
     /// 0–15; 0 turns the displays off. 10 is the kernel's default.
     private var keyDisplayLevel: UInt8 = 10
+    /// Bluetooth only: what the displays should show, painted a key at a time.
+    private var wantedKeyLabels: [String] = []
+    private var keyPaintQueued = false
+    /// Set off the queue, so an image already going out can end early.
+    private let isStopping = OSAllocatedUnfairLock(initialState: false)
 
     private static let maxPendingVendorWrites = 64
     /// Intuos5 and Intuos Pro gen 1 pack the slot and both luminances into one byte.
@@ -229,7 +234,7 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
             } else {
                 // Intuos4. Best effort until the interface that declares
                 // feature reports registers.
-                let buf = Self.intuos4LEDReport(slot: slot, keyDisplayLevel: spec.hasKeyOLEDs ? keyDisplayLevel : nil)
+                let buf = Self.intuos4LEDReport(slot: slot, keyDisplayLevel: spec.hasKeyOLEDs ? keyDisplayLevel : nil, isBluetooth: isBluetooth)
                 write(.feature, buf, to: capable ?? primary, tag: "\(name) Intuos4 LED slot=\(index)", bestEffort: capable == nil)
             }
         case .xencelabs:
@@ -295,6 +300,11 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
         queue.perform { [self] in
             guard spec.hasKeyOLEDs, rotated != keyOLEDsRotated180 else { return }
             keyOLEDsRotated180 = rotated
+            if isBluetooth {
+                sentKeyLabels = []
+                queueKeyPaint()
+                return
+            }
             let shown = sentKeyLabels
             sentKeyLabels = []
             // Labels sent with the turn are queued already. They paint first,
@@ -311,19 +321,23 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
     /// and every label again.
     package func restoreKeyDisplays() {
         queue.perform { [self] in
-            guard spec.hasKeyOLEDs, !isBluetooth else { return }
-            let shown = sentKeyLabels
+            guard spec.hasKeyOLEDs else { return }
+            let shown = isBluetooth ? wantedKeyLabels : sentKeyLabels
             sentKeyLabels = []
             sendRingLED()
             sendKeyDisplays(shown)
         }
     }
 
-    /// Renders each changed label to its key's display, USB only: Bluetooth
-    /// takes another image format. An image is about 1 KB of feature
-    /// reports, so unchanged keys are skipped.
+    /// Renders each changed label to its key's display. An image is about
+    /// 1 KB of feature reports over USB, so unchanged keys are skipped.
     private func sendKeyDisplays(_ labels: [String]) {
-        guard let primary, !isBluetooth else { return }
+        guard let primary else { return }
+        if isBluetooth {
+            wantedKeyLabels = Array(labels.prefix(8))
+            queueKeyPaint()
+            return
+        }
         for (index, label) in labels.enumerated() where index < 8 {
             let previous = index < sentKeyLabels.count ? sentKeyLabels[index] : nil
             guard previous != label else { continue }
@@ -341,12 +355,48 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
         }
     }
 
+    /// An image takes about 0.2 s over Bluetooth. Each key gets its own turn
+    /// on the queue, so ring light changes go out in between and newer labels
+    /// replace ones not painted yet.
+    private func queueKeyPaint() {
+        guard !keyPaintQueued else { return }
+        keyPaintQueued = true
+        queue.perform { [self] in
+            keyPaintQueued = false
+            paintNextKey()
+        }
+    }
+
+    /// Paints the first key whose label changed, then queues the next.
+    private func paintNextKey() {
+        guard let primary, !isStopping.withLock({ $0 }),
+            let index = wantedKeyLabels.indices.first(where: {
+                $0 >= sentKeyLabels.count || sentKeyLabels[$0] != wantedKeyLabels[$0]
+            })
+        else { return }
+        let label = wantedKeyLabels[index]
+        // Every key before `index` is painted, so a new entry goes at the end.
+        if index < sentKeyLabels.count { sentKeyLabels[index] = label } else { sentKeyLabels.append(label) }
+
+        let bitmap = IntuosOLEDImageEncoder.renderTextLabel(label, antialiased: false)
+        if let packed = IntuosOLEDImageEncoder.packMonochrome(bitmap, rotated180: keyOLEDsRotated180) {
+            write(.feature, WacomOutputProtocol.imageStartPayload(), to: primary, tag: "Intuos4 BT OLED key\(index) start", bestEffort: true)
+            for chunk in WacomOutputProtocol.keyImagePayloadsBluetooth(image: packed, buttonID: index) {
+                if isStopping.withLock({ $0 }) { break }
+                write(.feature, chunk, to: primary, tag: "Intuos4 BT OLED key\(index) chunk", bestEffort: true)
+            }
+            write(.feature, WacomOutputProtocol.imageStopPayload(), to: primary, tag: "Intuos4 BT OLED key\(index) stop", bestEffort: true)
+        }
+        queueKeyPaint()
+    }
+
     /// Report 0x20: `[0x20, 0x04 | slot, ring, ring while pressed, key
     /// displays, 0…]`, with the kernel's ring luminances. The key display
     /// byte is a 0–15 level plus 0x10 to turn the displays on; a nil level
-    /// (no key displays) sends the kernel's 10.
-    static func intuos4LEDReport(slot: UInt8, keyDisplayLevel: UInt8?) -> [UInt8] {
-        let displays = keyDisplayLevel.map { $0 == 0 ? 0 : 0x10 | $0 } ?? 10
+    /// (no key displays) sends the kernel's 10. Over Bluetooth the level goes
+    /// alone, the only form tried on a real PTK-540WL.
+    static func intuos4LEDReport(slot: UInt8, keyDisplayLevel: UInt8?, isBluetooth: Bool = false) -> [UInt8] {
+        let displays = keyDisplayLevel.map { $0 == 0 || isBluetooth ? $0 : 0x10 | $0 } ?? 10
         return [0x20, 0x04 | (slot & 0x03), 10, 20, displays, 0, 0, 0, 0]
     }
 
@@ -538,6 +588,7 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
 
     /// Queued behind any writes still pending; returns at once.
     package func stop() {
+        isStopping.withLock { $0 = true }
         queue.perform { [self] in
             batteryPoll?.cancel()
             batteryPoll = nil
@@ -551,7 +602,7 @@ package final class TabletOutput: RingLEDControl, LabelControl, DisplayPanelCont
     /// slot. Once the host stops, nothing dims the labels, and these OLEDs
     /// burn in.
     private func darkenKeyDisplays() {
-        guard spec.hasKeyOLEDs, !isBluetooth, let primary else { return }
+        guard spec.hasKeyOLEDs, let primary else { return }
         let buf = Self.intuos4LEDReport(slot: UInt8(ledIndex & 0x03), keyDisplayLevel: 0)
         write(.feature, buf, to: capable ?? primary, tag: "\(spec.name) Intuos4 key displays off", bestEffort: true)
     }

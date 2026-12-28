@@ -71,6 +71,9 @@ Report `0x20`, 9 bytes:
 The tablet switches between the two luminances itself. (kernel; the key
 display byte observed, PTK-640)
 
+Over Bluetooth, a public project tested on a PTK-540WL sends the key display
+level without the `0x10`. TabletKit does the same.
+
 ## Cintiq 24HD and 21UX2
 
 Report `0x20`, 9 bytes, driving both rings:
@@ -98,8 +101,14 @@ them over feature reports (`wacom_led_putimage()` in `wacom_sys.c`):
 ```
 
 Over USB each image is 1024 bytes of 4-bit grayscale in the kernel's
-row-interleaved order. Bluetooth uses a different command and a 1-bit,
-bit-scrambled encoding. (kernel; no Intuos4 on hand)
+row-interleaved order. (kernel; observed, PTK-640)
+
+Bluetooth uses command `0x26` with 64-byte chunks, 256 bytes per image, in
+black and white. Each 16 bytes hold two rows, right to left. A byte covers
+four columns with two bits each, from the lowest: the upper pixel, then the
+one below it. This differs from the bit order in the kernel's documentation.
+An image takes about 0.2 s. (learned from a public project tested on a
+PTK-540WL; no Intuos4 on hand)
 
 Intuos5 and Intuos Pro have no key displays.
 
