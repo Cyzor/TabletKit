@@ -160,11 +160,17 @@ package enum IntuosOLEDImageEncoder: Sendable {
         return CTLineGetBoundsWithOptions(line, [])
     }
 
-    /// Ascent plus descent. The 1.2 em line box would cost a couple of font
-    /// sizes on a 32 px display.
-    private static func lineHeight(at size: CGFloat) -> CGFloat {
+    /// Room one line needs above and below its baseline: Helvetica's ascent
+    /// and descent, or more where the ink of another font, as in Japanese,
+    /// goes past them. The 1.2 em line box would cost a couple of font sizes
+    /// on a 32 px display.
+    private static func extent(of text: String, size: CGFloat) -> (ascent: CGFloat, descent: CGFloat) {
         let font = CTFontCreateWithName("Helvetica" as CFString, size, nil)
-        return CTFontGetAscent(font) + CTFontGetDescent(font)
+        let (ascent, descent) = (CTFontGetAscent(font), CTFontGetDescent(font))
+        guard let line = makeLine(text, size: size) else { return (ascent, descent) }
+        let ink = CTLineGetBoundsWithOptions(line, .useGlyphPathBounds)
+        guard !ink.isNull, !ink.isEmpty else { return (ascent, descent) }
+        return (max(ascent, ink.maxY), max(descent, -ink.minY))
     }
 
     /// The largest size at which `lines` fit inside the margins, or nil.
@@ -174,7 +180,8 @@ package enum IntuosOLEDImageEncoder: Sendable {
         let availHeight = CGFloat(height) - margin * 2
         for size in stride(from: maxFontSize, through: minFontSize, by: -1) {
             let widest = lines.map { bounds(of: $0, size: size).width }.max() ?? 0
-            let blockHeight = lineHeight(at: size) * CGFloat(lines.count)
+            let extents = lines.map { extent(of: $0, size: size) }
+            let blockHeight = extents.reduce(0) { $0 + $1.ascent + $1.descent }
                 + lineGap * CGFloat(lines.count - 1)
             if widest <= availWidth, blockHeight <= availHeight {
                 return size
@@ -233,17 +240,17 @@ package enum IntuosOLEDImageEncoder: Sendable {
     /// Draws `lines` top down, each centered on its own. `centeredByInk`
     /// settles the final placement.
     private static func draw(_ lines: [String], at size: CGFloat, in context: CGContext) {
-        let lineHeight = lineHeight(at: size)
         // CGContext's origin is bottom left.
-        var baseline = CGFloat(height) - margin - lineHeight
+        var top = CGFloat(height) - margin
         for text in lines {
             guard let line = makeLine(text, size: size) else { continue }
             let box = CTLineGetBoundsWithOptions(line, [])
+            let (ascent, descent) = extent(of: text, size: size)
             context.textPosition = CGPoint(
                 x: (CGFloat(width) - box.width) / 2 - box.origin.x,
-                y: baseline - box.origin.y)
+                y: top - ascent)
             CTLineDraw(line, context)
-            baseline -= lineHeight + lineGap
+            top -= ascent + descent + lineGap
         }
     }
 

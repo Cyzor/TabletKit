@@ -182,6 +182,21 @@ final class IntuosOLEDImageEncoderTests: XCTestCase {
         }
     }
 
+    /// Japanese characters are taller than Helvetica's; the upper line used
+    /// to lose its top edge.
+    func testJapaneseLabelsAreNotClipped() {
+        for label in ["画面を切り替え", "ディスプレイ切り替え", "右クリック", "消しゴム"] {
+            for antialiased in [true, false] {
+                let buffer = IntuosOLEDImageEncoder.renderTextLabel(label, antialiased: antialiased)
+                guard let box = inkBox(buffer) else {
+                    XCTFail("\(label) should render"); continue
+                }
+                XCTAssertTrue(box.y0 > 0 && box.y1 < h - 1, "\(label) should keep top and bottom margins")
+                XCTAssertTrue(box.x0 > 0 && box.x1 < w - 1, "\(label) should keep side margins")
+            }
+        }
+    }
+
     /// Width of each line's ink, split at the blank row.
     private func lineBandWidths(_ buffer: [UInt8], _ box: (x0: Int, x1: Int, y0: Int, y1: Int)) -> [Int]? {
         guard let blank = blankRowsInside(buffer, box).first else { return nil }
