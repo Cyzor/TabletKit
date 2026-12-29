@@ -219,7 +219,7 @@ package struct IntuosV2Decoder: TabletReportDecoder {
                 if toolChanged {
                     state.lastSerial = serial
                     state.lastToolCode = toolCode
-                    let isMouse = (toolCode & 0x000F) == 0x0006
+                    let isMouse = ToolCatalog.isMouse(toolCode)
                     state.toolIsMouse = isMouse
                     results.append(
                         .toolEnter(
@@ -247,7 +247,7 @@ package struct IntuosV2Decoder: TabletReportDecoder {
         // Position only. The descriptor declares byte [16] as hover distance,
         // and a KC-100 capture moves it with height alone, so it's no wheel.
         // The tablet sends no mouse buttons on any report.
-        if (state.currentToolCode & 0x000F) == 0x0006 && state.currentToolCode != 0 {
+        if ToolCatalog.isMouse(state.currentToolCode) {
             let wheelDelta = 0
             results.append(
                 .pen(

@@ -143,6 +143,29 @@ final class Intuos3DecoderTests: XCTestCase {
         XCTAssertEqual(released.map(\.weakSignalHeld), [false])
     }
 
+    /// The Intuos3's mice end in 7, not 6, and still enter as mice.
+    func testMouseCodesEnterAsMice() {
+        for (code, isMouse) in [(0x0007, true), (0x0017, true), (0x0097, true), (0x0096, true), (0x0823, false), (0x082B, false)] {
+            var st = Intuos3Decoder.State()
+            let enter = makePen(status: 0xC2, xHigh: UInt8(code >> 4 & 0xFF), xLow: UInt8(code & 0xF) << 4, tiltY: 0)
+            guard case .toolEnter(let id)? = decode(enter, state: &st).first else { return XCTFail("no tool") }
+            XCTAssertEqual(id.toolCode, UInt16(code))
+            XCTAssertEqual(id.isMouse, isMouse, String(code, radix: 16))
+        }
+    }
+
+    /// The 0x08 mouse packet's side buttons, held through an in-range-only frame.
+    func testMouseSideButtons() {
+        var st = Intuos3Decoder.State()
+        for (byte, expected) in [(UInt8(0x40), [true, false]), (0x20, [false, true]), (0x1C, [false, false])] {
+            let point = pens(decode(makePen(status: 0xF0, tiltY: byte), state: &st))[0]
+            XCTAssertEqual([point.penButton4, point.penButton5], expected)
+        }
+        _ = decode(makePen(status: 0xF0, tiltY: 0x40), state: &st)
+        let held = pens(decode(makePen(status: 0x20), state: &st))[0]
+        XCTAssertTrue(held.penButton4 && held.weakSignalHeld)
+    }
+
     // MARK: - Proximity exit: no guard on prevInProximity
 
     func testProximityExitAlwaysEmitsFrameEvenWhenPrevInProximityFalse() {

@@ -152,8 +152,8 @@ public struct ToolIdentity: Sendable, Equatable {
     public let toolCode: UInt16
     /// True for the eraser end: bit 3 of the tool code.
     public let isEraser: Bool
-    /// True for cordless mouse and cursor tools: tool codes whose low four
-    /// bits are 6 (the KC-100 reports `0x0806`).
+    /// True for cordless mouse and lens cursor tools: the KC-100 reports
+    /// `0x0806`, the Intuos3's mouse `0x0017`.
     public let isMouse: Bool
 
     /// Creates a value with the given fields; optional ones default to absent.

@@ -49,7 +49,7 @@ enum IntuosPenPacket {
 
     /// A mouse packet as a point: subtype 0x06 (KC-100 cordless mouse,
     /// Intuos3 cursor) or 0x08 (2D cursor, 4D mouse). Nil for any other
-    /// subtype.
+    /// subtype. Only the Intuos3's 0x08 mouse has side buttons (`isIntuos3`).
     ///
     /// A mouse lifted out of range sends weak packets first, with the button
     /// bytes blank whatever is pressed (status 0x2C, PTH-850 with a KC-100).
@@ -57,9 +57,10 @@ enum IntuosPenPacket {
     /// so (`weakSignalHeld`), since the tablet can send them long after a
     /// release.
     static func mousePoint(
-        _ report: HIDReport, subtype: UInt8, x: Int, y: Int, spec: DigitizerSpec, last: TabletPoint?
+        _ report: HIDReport, subtype: UInt8, x: Int, y: Int, spec: DigitizerSpec, last: TabletPoint?,
+        isIntuos3: Bool = false
     ) -> TabletPoint? {
-        var primary: Bool, secondary: Bool, middle: Bool, wheelDelta: Int
+        var primary: Bool, secondary: Bool, middle: Bool, fourth: Bool, fifth: Bool, wheelDelta: Int
         switch subtype {
         case 0x06:
             let buttons = report[6]
@@ -67,20 +68,25 @@ enum IntuosPenPacket {
             primary = (buttons & 0x01) != 0
             secondary = (buttons & 0x04) != 0
             middle = (buttons & 0x02) != 0
+            fourth = (buttons & 0x08) != 0
+            fifth = (buttons & 0x10) != 0
             wheelDelta = Int((wheel & 0x80) >> 7) - Int((wheel & 0x40) >> 6)
         case 0x08:
             let buttons = report[8]
             primary = (buttons & 0x04) != 0
             secondary = (buttons & 0x10) != 0
             middle = (buttons & 0x08) != 0
+            fourth = isIntuos3 && (buttons & 0x40) != 0
+            fifth = isIntuos3 && (buttons & 0x20) != 0
             wheelDelta = Int(buttons & 0x01) - Int((buttons & 0x02) >> 1)
         default:
             return nil
         }
         var held = false
         if report[1] & 0xC0 == 0, let last {
-            held = last.penButton1 || last.penButton2 || last.mouseMiddleButton
+            held = last.holdsMouseButton
             (primary, secondary, middle) = (last.penButton1, last.penButton2, last.mouseMiddleButton)
+            (fourth, fifth) = (last.penButton4, last.penButton5)
             wheelDelta = 0
         }
         var point = TabletPoint(
@@ -89,7 +95,8 @@ enum IntuosPenPacket {
             tiltX: 0, tiltY: 0, rotation: 0.0,
             penButton1: primary, penButton2: secondary,
             eraser: false, inProximity: true, hoverDistance: Int(report[9]) >> 2,
-            mouseMiddleButton: middle, mouseWheelDelta: wheelDelta)
+            mouseMiddleButton: middle, mouseWheelDelta: wheelDelta,
+            penButton4: fourth, penButton5: fifth)
         point.weakSignalHeld = held
         return point
     }
@@ -98,8 +105,14 @@ enum IntuosPenPacket {
     static func heldMousePoint(_ last: TabletPoint) -> TabletPoint {
         var point = last
         point.mouseWheelDelta = 0
-        point.weakSignalHeld = last.penButton1 || last.penButton2 || last.mouseMiddleButton
+        point.weakSignalHeld = last.holdsMouseButton
         point.hoverDistance = IntuosV1Decoder.maxHoverDistance
         return point
+    }
+}
+
+extension TabletPoint {
+    fileprivate var holdsMouseButton: Bool {
+        penButton1 || penButton2 || mouseMiddleButton || penButton4 || penButton5
     }
 }

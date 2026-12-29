@@ -176,7 +176,8 @@ package struct Intuos3Decoder: TabletReportDecoder {
         state.lastY = y
 
         if let mouse = IntuosPenPacket.mousePoint(
-            report, subtype: subtype, x: x, y: y, spec: spec, last: state.lastMouse)
+            report, subtype: subtype, x: x, y: y, spec: spec, last: state.lastMouse,
+            isIntuos3: true)
         {
             state.lastMouse = mouse
             results.append(.pen(mouse))
@@ -218,7 +219,7 @@ package struct Intuos3Decoder: TabletReportDecoder {
         state.lastSerial = serial
         state.currentToolCode = toolCode
         state.isEraser = (toolCode & 0x0008) != 0
-        state.toolIsMouse = (toolCode & 0x000F) == 0x0006
+        state.toolIsMouse = ToolCatalog.isMouse(toolCode)
         state.lastMouse = nil
 
         return [

@@ -95,7 +95,7 @@ extension IntuosV2Decoder {
         let (serial, toolCode): (UInt32, UInt16) = report.count >= 107
             ? state.resolveIdentity(serial: report.le32(at: 99), toolCode: foldToolID(report.le32(at: 103)))
             : (0, 0)
-        let isMouse = (toolCode & 0x000F) == 0x0006
+        let isMouse = ToolCatalog.isMouse(toolCode)
         let isArtPen = ToolCatalog.isArtPen(toolCode)
         let toolIsEraser = (toolCode & 0x0008) != 0
 

@@ -393,6 +393,20 @@ final class IntuosV1DecoderExtendedTests: XCTestCase {
         XCTAssertEqual(point([0x02, 0xEC, 0x20, 0xBF, 0x27, 0xD2, 0x00, 0x1F, 0xC0, 0xEE])?.penButton1, false)
     }
 
+    func testMouseSideButtons() {
+        var st = IntuosV1Decoder.State()
+        func point(_ status: UInt8, _ buttons: UInt8) -> TabletPoint? {
+            decode([0x02, status, 0x20, 0xBF, 0x27, 0xD2, buttons, 0x1F, 0xC0, 0xEE], state: &st)
+                .compactMap { if case .pen(let p) = $0 { return p } else { return nil } }.first
+        }
+        XCTAssertEqual(point(0xEC, 0x08).map { [$0.penButton4, $0.penButton5] }, [true, false])
+        XCTAssertEqual(point(0xEC, 0x10).map { [$0.penButton4, $0.penButton5] }, [false, true])
+        let weak = point(0x2C, 0)
+        XCTAssertEqual(weak?.penButton5, true)
+        XCTAssertEqual(weak?.weakSignalHeld, true)
+        XCTAssertEqual(point(0xEC, 0x07).map { [$0.penButton4, $0.penButton5] }, [false, false])
+    }
+
     // MARK: - Mouse subtype 0x08 (2D cursor)
 
     func testMouseSubtype08ButtonsAndWheel() {

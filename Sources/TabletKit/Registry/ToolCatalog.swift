@@ -1195,6 +1195,12 @@ public enum ToolCatalog: Sendable {
         toolCode == 0x0804 || toolCode == 0x1804
     }
 
+    /// Whether this is a mouse or lens cursor. Most codes end in 6; the Intuos
+    /// 2 and 3's mice, and the Intuos3's lens cursor, end in 7.
+    package static func isMouse(_ toolCode: UInt16) -> Bool {
+        toolCode & 0x000F == 0x0006 || toolCode == 0x0007 || toolCode == 0x0017 || toolCode == 0x0097
+    }
+
     /// Whether this tool is known to have no tilt sensor. Such pens leave
     /// the tilt bytes empty, which decode as the pen lying flat, so decoders
     /// report no tilt for them. Unknown tool code → false.

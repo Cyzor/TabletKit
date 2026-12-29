@@ -324,7 +324,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         state.lastSerial = serial
         state.currentToolCode = toolCode
         state.isEraser = (toolCode & 0x0008) != 0
-        state.toolIsMouse = (toolCode & 0x000F) == 0x0006
+        state.toolIsMouse = ToolCatalog.isMouse(toolCode)
         // A new tool's rotation packets wait for its own pen packet.
         state.lastPenPacket = nil
         state.lastMouse = nil
