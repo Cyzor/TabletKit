@@ -101,6 +101,14 @@ final class IntuosV2USBDecoderTests: XCTestCase {
         XCTAssertEqual(weak.last?.eraser, true)
     }
 
+    func testWeakFrameKeepsHeldButton() {
+        var state = IntuosV2Decoder.State()
+        XCTAssertEqual(penPoints(decode(make0x10(status: 0x64), state: &state)).last?.penButton2, true)
+        XCTAssertEqual(penPoints(decode(make0x10(status: 0x40), state: &state)).last?.penButton2, true)
+        XCTAssertEqual(penPoints(decode(make0x10(status: 0x60), state: &state)).last?.penButton2, false)
+        XCTAssertEqual(penPoints(decode(make0x10(status: 0x40), state: &state)).last?.penButton2, false)
+    }
+
     // MARK: - 0x10 pen path: tool identity
 
     func testToolEnterOnFirstSightOfToolCode() {

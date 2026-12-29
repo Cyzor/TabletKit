@@ -253,6 +253,7 @@ package struct IntuosV3Decoder: TabletReportDecoder {
             // only from a `.toolEnter`.
             state.lastSerial = 0
             state.lastToolCode = 0
+            state.heldButtons = 0
             return [
                 .pen(
                     TabletPoint(
@@ -373,19 +374,20 @@ package struct IntuosV3Decoder: TabletReportDecoder {
         state.lastTiltX = tiltX
         state.lastTiltY = tiltY
         state.hasValidTiltFrame = true
+        let buttons = state.sideButtons(status)
 
         var point = TabletPoint(
             x: x, y: y, maxX: spec.maxX, maxY: spec.maxY,
             pressure: pressure, maxPressure: spec.maxPressure,
             tiltX: tiltX, tiltY: tiltY, rotation: rotation,
-            penButton1: (status & 0x02) != 0,
-            penButton2: (status & 0x04) != 0,
+            penButton1: (buttons & 0x02) != 0,
+            penButton2: (buttons & 0x04) != 0,
             eraser: (status & 0x20) != 0,
             inProximity: true,
             hoverDistance: hoverDistance)
         // IntuosV3 extended reports carry a third pen barrel button at bit 3
         // of the status byte. The 0x1F standard report has no equivalent.
-        point.penButton3 = (status & 0x08) != 0
+        point.penButton3 = (buttons & 0x08) != 0
         results.append(.pen(point))
         return results
     }
@@ -622,6 +624,7 @@ package struct IntuosV3Decoder: TabletReportDecoder {
             state.lastToolCode = 0
             state.bleEraser = false
             state.bleAnnouncedEraser = false
+            state.heldButtons = 0
             // The held rotation belongs to the pen that left; replayed onto
             // the next pen's filler frames, it passed that pen off as a
             // twisted Art Pen.
@@ -768,17 +771,18 @@ package struct IntuosV3Decoder: TabletReportDecoder {
             results.append(.toolEnter(Self.bleIdentity(
                 serial: state.lastSerial, tipCode: state.lastToolCode, eraser: state.bleEraser)))
         }
+        let sideButtons = state.sideButtons(status)
         var blePoint = TabletPoint(
             x: x, y: y, maxX: spec.maxX, maxY: spec.maxY,
             pressure: pressure, maxPressure: spec.maxPressure,
             tiltX: tiltX, tiltY: tiltY, rotation: rotation,
-            penButton1: (status & 0x02) != 0,
-            penButton2: (status & 0x04) != 0,
+            penButton1: (sideButtons & 0x02) != 0,
+            penButton2: (sideButtons & 0x04) != 0,
             eraser: state.bleEraser,
             inProximity: true, hoverDistance: 0)
         // Same third barrel button as the USB extended report — see the
         // comment on decodeExtendedPenReport's equivalent assignment.
-        blePoint.penButton3 = (status & 0x08) != 0
+        blePoint.penButton3 = (sideButtons & 0x08) != 0
         results.append(.pen(blePoint))
         return results
     }
@@ -899,7 +903,18 @@ extension IntuosV3Decoder {
         package var bleEraser: Bool = false
         /// Over Bluetooth, whether the last identity announced was the eraser.
         package var bleAnnouncedEraser: Bool = false
+        /// Side buttons (status bits 1-3) at the last close reading.
+        package var heldButtons: UInt8 = 0
 
         package init() {}
+
+        /// The side buttons down, as status bits 1-3. A frame without the
+        /// close reading (bit 6) never names one, so it repeats the last
+        /// close frame's: read as released, it let go of a held button as
+        /// the pen rose, 67 ms before it left range.
+        mutating func sideButtons(_ status: UInt8) -> UInt8 {
+            if status & 0x4E != 0 { heldButtons = status & 0x0E }
+            return heldButtons
+        }
     }
 }

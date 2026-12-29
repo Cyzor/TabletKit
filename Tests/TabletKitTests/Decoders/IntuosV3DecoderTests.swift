@@ -887,6 +887,47 @@ final class IntuosV3DecoderTests: XCTestCase {
         XCTAssertEqual(p.last?.eraser, true)
     }
 
+    func testRealCaptureBLEHighHoverKeepsHeldButton() {
+        // A PTK-870 pen lifted with its side button down. The frames after
+        // the first lose the close reading, and the button bit with it.
+        let lift: [[UInt8]] = [
+            [26, 66, 128, 196, 59, 86, 16, 182, 6, 0, 0, 4, 232, 93, 61, 121, 129, 120, 0, 0],
+            [26, 2, 0, 128, 59, 86, 16, 182, 6, 0, 0, 0, 0, 0, 64, 255, 185, 120, 0, 0],
+            [26, 2, 0, 128, 98, 86, 64, 233, 5, 0, 0, 0, 0, 0, 32, 255, 141, 123, 0, 0],
+        ]
+        var st = IntuosV3Decoder.State()
+        for frame in lift {
+            XCTAssertEqual(pens(decodeBLE(frame, state: &st)).last?.penButton2, true)
+        }
+        // Close again without the button: let go meanwhile.
+        var close = lift[0]
+        close[3] = 0xC0
+        var back = st
+        XCTAssertEqual(pens(decodeBLE(close, state: &back)).last?.penButton2, false)
+        XCTAssertEqual(pens(decodeBLE(lift[1], state: &back)).last?.penButton2, false)
+        // Out of range, and the next approach starts with nothing held.
+        var exit = lift[2]
+        exit[3] = 0
+        XCTAssertEqual(pens(decodeBLE(exit, state: &st)).last?.penButton2, false)
+        XCTAssertEqual(pens(decodeBLE(lift[1], state: &st)).last?.penButton2, false)
+    }
+
+    func testUSBStubKeepsHeldButtons() {
+        for (bit, held) in [(UInt8(2), \TabletPoint.penButton1), (4, \.penButton2), (8, \.penButton3)] {
+            var st = IntuosV3Decoder.State()
+            func button(_ status: UInt8) -> Bool? {
+                pens(decode(make0x1E(status: status, x: 20000, y: 15000), state: &st)).last?[keyPath: held]
+            }
+            XCTAssertEqual(button(0xC0 | bit), true)
+            XCTAssertEqual(button(0x80), true, "a stub names no buttons")
+            XCTAssertEqual(button(0xC0), false)
+            XCTAssertEqual(button(0x80), false)
+            XCTAssertEqual(button(0xC0 | bit), true)
+            XCTAssertEqual(button(0x00), false)
+            XCTAssertEqual(button(0x80), false, "a new approach holds nothing")
+        }
+    }
+
     func testRealCaptureBLEProximityExitOnZeroStatus() {
         var st = IntuosV3Decoder.State()
         let inRange: [UInt8] = [

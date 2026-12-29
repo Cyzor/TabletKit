@@ -457,6 +457,17 @@ final class IntuosV2BTDecoderTests: XCTestCase {
         XCTAssertFalse(state.prevInProximity)
     }
 
+    func testWeakFrameKeepsHeldButton() {
+        // Held, weak, let go, weak.
+        var state = IntuosV2Decoder.State()
+        var bytes = make361(frame0Flags: 0xE4)
+        for (i, flags) in [UInt8(0xC0), 0xE0, 0xC0].enumerated() { bytes[1 + 14 * (i + 1)] = flags }
+        let held = decode(bytes, state: &state).compactMap { r -> Bool? in
+            if case .pen(let p) = r { return p.penButton2 } else { return nil }
+        }
+        XCTAssertEqual(held, [true, true, false, false])
+    }
+
     /// A real PTH-860 report (2026-10-01): an eraser hovering (flags 0xF0,
     /// Invert without Eraser) and weak frames (0xC0, neither bit). Reading
     /// only 0x08 showed all of them as the pen.

@@ -197,6 +197,7 @@ extension IntuosV2Decoder {
                 pressure: rawPressure,
                 button1: (flags & 0x02) != 0, button2: (flags & 0x04) != 0,
                 maxPressure: spec.maxPressure)
+            if inRange { state.heldButtons = (barrel1, barrel2) }
                 let tiltX = inRange ? rawTiltX : state.lastTiltX
                 let tiltY = inRange ? rawTiltY : state.lastTiltY
                 if inRange {
@@ -231,8 +232,8 @@ extension IntuosV2Decoder {
                         x: x, y: y, maxX: spec.maxX, maxY: spec.maxY,
                         pressure: pressure, maxPressure: spec.maxPressure,
                         tiltX: tiltX, tiltY: tiltY, rotation: rotation,
-                        penButton1: barrel1,
-                        penButton2: barrel2,
+                        penButton1: state.heldButtons.0,
+                        penButton2: state.heldButtons.1,
                         eraser: isEraser,
                         inProximity: true,
                         hoverDistance: hoverDistance)))

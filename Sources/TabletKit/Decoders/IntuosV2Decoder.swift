@@ -183,10 +183,10 @@ package struct IntuosV2Decoder: TabletReportDecoder {
                     pressure: 0, maxPressure: spec.maxPressure,
                     tiltX: state.lastTiltX, tiltY: state.lastTiltY,
                     rotation: state.lastRotation,
-                    penButton1: false, penButton2: false,
-                    // Held like tilt: a hard-coded false flipped the
-                    // eraser to the pen on every weak frame at the
-                    // edge of range.
+                    // Held like tilt, since weak frames name neither the
+                    // buttons nor the eraser. False let go of a held button
+                    // and flipped the eraser to the pen at the edge of range.
+                    penButton1: state.heldButtons.0, penButton2: state.heldButtons.1,
                     eraser: state.isEraser, inProximity: true, hoverDistance: 0)
                 point.weakSignal = follow > 0
                 point.weakSignalHeld = held
@@ -270,6 +270,7 @@ package struct IntuosV2Decoder: TabletReportDecoder {
             tip: (status & 0x01) != 0, pressure: report.le16(at: 8) & 0x1FFF,
             button1: (status & 0x02) != 0, button2: (status & 0x04) != 0,
             maxPressure: spec.maxPressure)
+        state.heldButtons = (button1, button2)
         // The PTH-660 descriptor declares tilt as [-64, 63] degrees,
         // matching the Bluetooth path. /127.0 is the fallback for families
         // whose descriptor hasn't been checked.
@@ -544,6 +545,8 @@ extension IntuosV2Decoder {
         package var prevInProximity: Bool = false
         /// Whether the eraser end is in range, held through weak frames.
         package var isEraser: Bool = false
+        /// The two side buttons at the last in-range frame, held the same way.
+        package var heldButtons = (false, false)
         /// Whether the tool in range is a mouse.
         package var toolIsMouse: Bool = false
         /// Last ExpressKey byte from the Bluetooth `0x80` container.
@@ -588,6 +591,7 @@ extension IntuosV2Decoder {
             exitFrameCount = 0
             prevInProximity = false
             isEraser = false
+            heldButtons = (false, false)
             lastTiltX = 0
             lastTiltY = 0
             hasValidTiltFrame = false
