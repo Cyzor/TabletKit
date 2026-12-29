@@ -580,3 +580,8 @@ API breakage: var VendorDeviceProfile.productStringRegex has been removed
 
 # Package-level touch state, replaced when Wacom24HDTDecoder was rewritten.
 API breakage: var Wacom24HDTDecoder.State.wacom24HDTRemainingContacts has been removed
+
+# 0.7.0: both types are package-only now. Every separate touch sensor is opened
+# exclusively, so the quirk went; labels can skip antialiasing for Bluetooth.
+API breakage: var TabletQuirks.seizesTouchSensor has been removed
+API breakage: func IntuosOLEDImageEncoder.renderTextLabel(_:) has been renamed to func renderTextLabel(_:antialiased:)
