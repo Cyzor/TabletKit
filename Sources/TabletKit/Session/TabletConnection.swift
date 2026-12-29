@@ -68,7 +68,11 @@ package final class TabletConnection: @unchecked Sendable {
         self.onReport = onReport
         self.accepts = accepts
         let primary = self.primary
-        let ret = primary.open(seize: seize) { report, ns in onReport(primary, report, ns) }
+        let isTouchscreen = isTouchscreen(primary)
+        var ret = isTouchscreen ? seizeTouchscreen(primary, onReport) : primary.open(seize: seize) { report, ns in onReport(primary, report, ns) }
+        if isTouchscreen, ret != kIOReturnSuccess {
+            ret = primary.open(seize: false) { report, ns in onReport(primary, report, ns) }
+        }
         let name = spec.name
         guard ret == kIOReturnSuccess else {
             logger.error("\(name, privacy: .public) (0x\(String(self.spec.productID, radix: 16, uppercase: true), privacy: .public)): failed to open (seize=\(self.seize, privacy: .public)) — \(ret, privacy: .public). Is another tablet driver running?")
@@ -119,7 +123,30 @@ package final class TabletConnection: @unchecked Sendable {
     /// Adds a sibling interface of the same tablet.
     @MainActor
     package func register(_ interface: any HIDInterface) {
+        if isTouchscreen(interface), accepts?(interface) ?? true { return attachTouchSensor(interface) }
         register(interface, alreadyOpen: false)
+    }
+
+    /// Whether `interface` is a pen display's touchscreen on the pen's own
+    /// product ID, as on the Cintiq Pro 17, 22, and 27.
+    private func isTouchscreen(_ interface: any HIDInterface) -> Bool {
+        spec.isPenDisplay && interface.usagePairs.contains { $0.page == 0x0D && $0.usage == 0x04 }
+            && !interface.usagePairs.contains { $0.page == 0x0D && $0.usage == 0x02 }
+    }
+
+    /// The system opened it without options, and a second open from the same
+    /// client ignores seize, so this closes it first.
+    private func seizeTouchscreen(
+        _ interface: any HIDInterface, _ onReport: @escaping @Sendable (any HIDInterface, HIDReport, UInt64) -> Void
+    ) -> IOReturn {
+        interface.close()
+        let ret = interface.open(seize: true) { report, ns in onReport(interface, report, ns) }
+        if ret == kIOReturnSuccess {
+            logger.info("\(self.spec.name, privacy: .public): seized touch sensor")
+        } else {
+            logger.error("\(self.spec.name, privacy: .public): failed to seize touch sensor — \(ret, privacy: .public)")
+        }
+        return ret
     }
 
     @MainActor
@@ -161,23 +188,13 @@ package final class TabletConnection: @unchecked Sendable {
         }
     }
 
-    /// Adds a touch sensor that arrives as its own USB device, seizing it
-    /// first: macOS otherwise also treats it as a touchscreen, and moves the
-    /// cursor to each touch.
+    /// Adds a touch sensor, a USB device of its own or an interface of the
+    /// tablet's, seizing it first: macOS otherwise also treats it as a
+    /// touchscreen, and moves the cursor to each touch.
     @MainActor
     package func attachTouchSensor(_ interface: any HIDInterface) {
-        guard let onReport else { return register(interface) }
-        // The system opened it without options, and a second open from the
-        // same client ignores seize, so close it first.
-        interface.close()
-        let ret = interface.open(seize: true) { report, ns in onReport(interface, report, ns) }
-        if ret == kIOReturnSuccess {
-            logger.info("\(self.spec.name, privacy: .public): seized touch sensor")
-            register(interface, alreadyOpen: true)
-        } else {
-            logger.error("\(self.spec.name, privacy: .public): failed to seize touch sensor — \(ret, privacy: .public)")
-            register(interface)
-        }
+        let seized = onReport.map { seizeTouchscreen(interface, $0) == kIOReturnSuccess } ?? false
+        register(interface, alreadyOpen: seized)
     }
 
     /// Adds the separate interface some Cintiqs take LED writes on.

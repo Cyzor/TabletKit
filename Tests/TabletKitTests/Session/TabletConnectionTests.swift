@@ -27,7 +27,7 @@ final class TabletConnectionTests: XCTestCase {
 
     private func interface(
         productID: Int, usagePage: Int, transport: String = "USB", descriptor: [UInt8] = [],
-        replies: [UInt8: [ReplayRecording.Reply]] = [:]
+        usagePairs: [HIDUsagePair] = [], replies: [UInt8: [ReplayRecording.Reply]] = [:]
     ) -> ReplayInterface {
         var r = ReplayRecording.Interface()
         r.vendorID = 0x056A
@@ -35,6 +35,7 @@ final class TabletConnectionTests: XCTestCase {
         r.usagePage = usagePage
         r.transport = transport
         r.reportDescriptor = descriptor
+        r.usagePairs = usagePairs
         r.featureReplies = replies
         return ReplayInterface(r)
     }
@@ -277,6 +278,35 @@ final class TabletConnectionTests: XCTestCase {
             connection.close()
             connection.output.drain()
         }
+    }
+
+    /// A touchscreen on the pen's own product ID is seized too, whichever
+    /// interface arrives first. The usages are the linuxwacom corpus's.
+    func testTouchscreenBesideThePenIsSeized() throws {
+        let penUsages = [HIDUsagePair(page: 0x01, usage: 0x80), .init(page: 0x0D, usage: 0x02), .init(page: 0xFF0D, usage: 0x02)]
+        let touchUsages = [HIDUsagePair(page: 0x0D, usage: 0x04), .init(page: 0x0D, usage: 0x0E), .init(page: 0xFF00, usage: 0x04)]
+        for productID in [0x03C0, 0x03C4, 0x03CB, 0x03D0, 0x03EC, 0x03F0] {
+            let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: productID))
+            for touchFirst in [false, true] {
+                let pen = interface(productID: productID, usagePage: 0x01, usagePairs: penUsages)
+                let touch = interface(productID: productID, usagePage: 0x0D, usagePairs: touchUsages)
+                let (connection, _) = connect(touchFirst ? touch : pen, spec: spec)
+                connection.register(touchFirst ? pen : touch)
+                XCTAssertTrue(touch.isOpen && touch.seized, "\(spec.name), touch first: \(touchFirst)")
+                XCTAssertTrue(pen.isOpen && !pen.seized, "\(spec.name), touch first: \(touchFirst)")
+                connection.close()
+                connection.output.drain()
+            }
+        }
+    }
+
+    /// Finger touch on a tablet without a screen is never a touchscreen.
+    func testTabletTouchIsNotSeized() throws {
+        let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x0358))
+        let (connection, _) = connect(interface(productID: 0x0358, usagePage: 0x01), spec: spec)
+        let touch = interface(productID: 0x0358, usagePage: 0x0D, usagePairs: [.init(page: 0x0D, usage: 0x04)])
+        connection.register(touch)
+        XCTAssertTrue(touch.isOpen && !touch.seized)
     }
 
     /// A Cintiq's own touch sensor takes its Device Mode write, again after
