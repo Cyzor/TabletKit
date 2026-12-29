@@ -33,7 +33,6 @@ final class TabletQuirksTests: XCTestCase {
         XCTAssertEqual(graphire.usbIdleReport?.liveReportIDs, [0x02])
         XCTAssertNotNil(WacomDeviceRegistry.spec(for: 0x0013)?.quirks.usbIdleReport)
 
-        XCTAssertTrue(TabletQuirks.defaults(for: .cintiqV1).seizesTouchSensor)
         XCTAssertEqual(TabletQuirks.defaults(for: .intuos3), TabletQuirks())
     }
 

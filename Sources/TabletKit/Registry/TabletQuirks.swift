@@ -27,9 +27,6 @@ package struct TabletQuirks: Sendable, Equatable {
     /// Re-enumerates shortly after connecting, so init has to be sent again
     /// to the new interface.
     package var reinitOnReenumeration = false
-    /// A touch sensor enumerating as its own device must be seized, or macOS
-    /// also treats it as a touchscreen.
-    package var seizesTouchSensor = false
     /// Over USB, a report that means "not switched on yet" when it repeats.
     package var usbIdleReport: IdleReportRule?
     /// Over USB, a mode switch that can be ignored without an error, so it's
@@ -106,8 +103,6 @@ package struct TabletQuirks: Sendable, Equatable {
             q.reinitOnReenumeration = true
         case .ucLogic:
             q.answersSerialQuery = false
-        case .cintiqV1:
-            q.seizesTouchSensor = true
         case .descriptor:
             q.readsDescriptorPens = true
         case .graphire:

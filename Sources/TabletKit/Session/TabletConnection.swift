@@ -162,11 +162,11 @@ package final class TabletConnection: @unchecked Sendable {
     }
 
     /// Adds a touch sensor that arrives as its own USB device, seizing it
-    /// first where the format needs that: on CintiqV1 its touchscreen
-    /// collection otherwise also reaches macOS.
+    /// first: macOS otherwise also treats it as a touchscreen, and moves the
+    /// cursor to each touch.
     @MainActor
     package func attachTouchSensor(_ interface: any HIDInterface) {
-        guard spec.quirks.seizesTouchSensor, let onReport else { return register(interface) }
+        guard let onReport else { return register(interface) }
         // The system opened it without options, and a second open from the
         // same client ignores seize, so close it first.
         interface.close()

@@ -263,6 +263,22 @@ final class TabletConnectionTests: XCTestCase {
         XCTAssertEqual(ble.writes, [])
     }
 
+    /// Every touch sensor with its own product ID is seized, whatever its
+    /// tablet's format, or macOS moves the cursor to each touch.
+    func testEveryTouchSensorIsSeized() throws {
+        let specs = WacomDeviceRegistry.knownDevices.filter { $0.touchCompanionPID != nil }
+        XCTAssertTrue(specs.contains { $0.productID == 0x03B2 })
+        for spec in specs {
+            let pen = interface(productID: spec.productID, usagePage: 0x0D)
+            let (connection, _) = connect(pen, spec: spec, seize: true)
+            let sensor = interface(productID: try XCTUnwrap(spec.touchCompanionPID), usagePage: 0x0D)
+            connection.attachTouchSensor(sensor)
+            XCTAssertEqual(sensor.seized, true, spec.name)
+            connection.close()
+            connection.output.drain()
+        }
+    }
+
     /// A Cintiq's own touch sensor takes its Device Mode write, again after
     /// sleep, and gets its earlier mode back on close.
     func testTouchSensorModeIsSavedAndRestored() throws {
