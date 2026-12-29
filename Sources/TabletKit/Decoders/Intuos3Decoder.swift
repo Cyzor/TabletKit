@@ -122,6 +122,7 @@ package struct Intuos3Decoder: TabletReportDecoder {
         // the position and side buttons with the tip up, as the kernel does.
         if (status & 0xFE) == 0x20 {
             guard state.prevInProximity else { return [] }
+            if let mouse = state.lastMouse { return [.pen(IntuosPenPacket.heldMousePoint(mouse))] }
             return [
                 .pen(
                     TabletPoint(
@@ -138,6 +139,7 @@ package struct Intuos3Decoder: TabletReportDecoder {
             state.prevInProximity = false
             state.toolIsMouse = false
             state.lastPenButtons = (false, false)
+            state.lastMouse = nil
             return [
                 .pen(
                     TabletPoint(
@@ -173,10 +175,14 @@ package struct Intuos3Decoder: TabletReportDecoder {
         state.lastX = x
         state.lastY = y
 
-        if let mouse = IntuosPenPacket.mousePoint(report, subtype: subtype, x: x, y: y, spec: spec) {
+        if let mouse = IntuosPenPacket.mousePoint(
+            report, subtype: subtype, x: x, y: y, spec: spec, last: state.lastMouse)
+        {
+            state.lastMouse = mouse
             results.append(.pen(mouse))
             return results
         }
+        state.lastMouse = nil
 
         // Pen path — same pressure and tilt encoding as IntuosV1.
         let pressure = IntuosPenPacket.pressure(
@@ -213,6 +219,7 @@ package struct Intuos3Decoder: TabletReportDecoder {
         state.currentToolCode = toolCode
         state.isEraser = (toolCode & 0x0008) != 0
         state.toolIsMouse = (toolCode & 0x000F) == 0x0006
+        state.lastMouse = nil
 
         return [
             .toolEnter(
@@ -241,6 +248,8 @@ extension Intuos3Decoder {
         package var isEraser: Bool = false
         /// Whether the tool in range is a mouse.
         package var toolIsMouse: Bool = false
+        /// The mouse's last point this time in range, whose buttons weak frames keep.
+        package var lastMouse: TabletPoint?
         /// Side buttons, held through in-range-only frames.
         package var lastPenButtons: (Bool, Bool) = (false, false)
 

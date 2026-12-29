@@ -126,6 +126,23 @@ final class Intuos3DecoderTests: XCTestCase {
         XCTAssertEqual(held.map(\.penButton2), [false])
     }
 
+    /// A mouse button stays held through in-range-only frames, and the point
+    /// says so, but a low-confidence frame (0xAC) is ordinary data and releases it.
+    func testInRangeOnlyHoldsMouseButton() {
+        var st = Intuos3Decoder.State()
+        var bytes = makePen(status: 0xEC, xHigh: 0x10)
+        bytes[6] = 0x01
+        XCTAssertEqual(pens(decode(bytes, state: &st)).map(\.penButton1), [true])
+        let held = pens(decode(makePen(status: 0x20), state: &st))
+        XCTAssertEqual(held.map(\.penButton1), [true])
+        XCTAssertEqual(held.map(\.weakSignalHeld), [true])
+        bytes[1] = 0xAC
+        bytes[6] = 0
+        let released = pens(decode(bytes, state: &st))
+        XCTAssertEqual(released.map(\.penButton1), [false])
+        XCTAssertEqual(released.map(\.weakSignalHeld), [false])
+    }
+
     // MARK: - Proximity exit: no guard on prevInProximity
 
     func testProximityExitAlwaysEmitsFrameEvenWhenPrevInProximityFalse() {

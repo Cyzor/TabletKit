@@ -116,6 +116,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
                 state.lastAirbrushWheel = nil
                 state.lastRotation = 0
                 state.lastPenPacket = nil
+                state.lastMouse = nil
                 return [
                     .pen(
                         TabletPoint(
@@ -153,6 +154,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
                 state.lastAirbrushWheel = nil
                 state.lastRotation = 0
                 state.lastPenPacket = nil
+                state.lastMouse = nil
                 return [
                     .pen(
                         TabletPoint(
@@ -166,6 +168,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
             // Mid-stroke, lift the tip and set hover to its maximum, but hold
             // the position and side buttons. Otherwise report nothing.
             guard state.prevInProximity else { return [] }
+            if let mouse = state.lastMouse { return [.pen(IntuosPenPacket.heldMousePoint(mouse))] }
             return [
                 .pen(
                     TabletPoint(
@@ -224,10 +227,14 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         state.lastX = x
         state.lastY = y
 
-        if let mouse = IntuosPenPacket.mousePoint(report, subtype: subtype, x: x, y: y, spec: spec) {
+        if let mouse = IntuosPenPacket.mousePoint(
+            report, subtype: subtype, x: x, y: y, spec: spec, last: state.lastMouse)
+        {
+            state.lastMouse = mouse
             results.append(.pen(mouse))
             return results
         }
+        state.lastMouse = nil
 
         // Airbrush second packet (kernel `wacom_intuos_general()` type 0x0a):
         // wheel + tilt, no pressure or buttons. Interleaved with normal pen
@@ -320,6 +327,7 @@ package struct IntuosV1Decoder: TabletReportDecoder {
         state.toolIsMouse = (toolCode & 0x000F) == 0x0006
         // A new tool's rotation packets wait for its own pen packet.
         state.lastPenPacket = nil
+        state.lastMouse = nil
 
         var results: [DecodeResult] = [
             .toolEnter(
@@ -463,6 +471,8 @@ extension IntuosV1Decoder {
         package var toolAnnouncedOutOfRange: Bool = false
         /// Whether the tool in range is a mouse.
         package var toolIsMouse: Bool = false
+        /// The mouse's last point this time in range, whose buttons weak frames keep.
+        package var lastMouse: TabletPoint?
         /// Active BPT3 touch contacts by slot. Containers carry only changes.
         package var bpt3TouchSlots: [Int: TouchContact] = [:]
         /// Consecutive weak frames. The pen leaves at `proximityExitFrames`.

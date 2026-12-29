@@ -87,7 +87,8 @@ public struct TabletPoint: Sendable {
     /// stops reporting after one has left; it sends no exit of its own.
     public var weakSignal: Bool = false
     /// A weak frame whose position jumped too far to trust, so the point
-    /// repeats the last position instead.
+    /// repeats the last position instead. Or a mouse's frame that can't say
+    /// which buttons are down, so the point repeats the ones that were.
     public var weakSignalHeld: Bool = false
 
     /// Creates a value with the given fields; optional ones default to absent.

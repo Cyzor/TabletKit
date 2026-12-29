@@ -365,6 +365,34 @@ final class IntuosV1DecoderExtendedTests: XCTestCase {
         XCTAssertEqual(height(0x64), 25)
     }
 
+    /// From a PTH-850 capture: a KC-100 lifted out of range and brought back
+    /// with its left button held throughout. Weak frames blank the button.
+    func testMouseKeepsItsButtonThroughWeakFrames() {
+        var st = IntuosV1Decoder.State()
+        func point(_ bytes: [UInt8]) -> TabletPoint? {
+            decode(bytes, state: &st).compactMap { if case .pen(let p) = $0 { return p } else { return nil } }.first
+        }
+        let near: [UInt8] = [0x02, 0xEC, 0x20, 0xBF, 0x27, 0xD2, 0x01, 0x1F, 0xC0, 0xEE]
+        XCTAssertEqual(point(near)?.penButton1, true)
+        let weak = point([0x02, 0x2C, 0x20, 0x25, 0x27, 0x7A, 0, 0, 0, 0xFF])
+        XCTAssertEqual(weak?.penButton1, true)
+        XCTAssertEqual(weak?.weakSignalHeld, true)
+        let inRangeOnly = point([0x02, 0x20, 0x20, 0x05, 0x27, 0x07, 0, 0, 0, 0xFC])
+        XCTAssertEqual(inRangeOnly?.penButton1, true)
+        XCTAssertEqual(inRangeOnly?.weakSignalHeld, true)
+        XCTAssertEqual(inRangeOnly?.hoverDistance, IntuosV1Decoder.maxHoverDistance)
+        let exit = point([0x02, 0x80, 0, 0, 0, 0, 0, 0, 0, 0])
+        XCTAssertEqual(exit?.inProximity, false)
+        XCTAssertEqual(exit?.penButton1, false)
+        // A new approach starts with nothing held.
+        let approach = point([0x02, 0x2C, 0x20, 0x25, 0x27, 0x7A, 0, 0, 0, 0xFF])
+        XCTAssertEqual(approach?.penButton1, false)
+        XCTAssertEqual(approach?.weakSignalHeld, false)
+        XCTAssertEqual(point(near)?.penButton1, true)
+        // A full report with the button up releases it.
+        XCTAssertEqual(point([0x02, 0xEC, 0x20, 0xBF, 0x27, 0xD2, 0x00, 0x1F, 0xC0, 0xEE])?.penButton1, false)
+    }
+
     // MARK: - Mouse subtype 0x08 (2D cursor)
 
     func testMouseSubtype08ButtonsAndWheel() {

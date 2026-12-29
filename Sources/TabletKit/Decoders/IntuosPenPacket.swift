@@ -50,10 +50,16 @@ enum IntuosPenPacket {
     /// A mouse packet as a point: subtype 0x06 (KC-100 cordless mouse,
     /// Intuos3 cursor) or 0x08 (2D cursor, 4D mouse). Nil for any other
     /// subtype.
+    ///
+    /// A mouse lifted out of range sends weak packets first, with the button
+    /// bytes blank whatever is pressed (status 0x2C, PTH-850 with a KC-100).
+    /// Those keep the buttons of `last`, the mouse's previous point, and say
+    /// so (`weakSignalHeld`), since the tablet can send them long after a
+    /// release.
     static func mousePoint(
-        _ report: HIDReport, subtype: UInt8, x: Int, y: Int, spec: DigitizerSpec
+        _ report: HIDReport, subtype: UInt8, x: Int, y: Int, spec: DigitizerSpec, last: TabletPoint?
     ) -> TabletPoint? {
-        let primary: Bool, secondary: Bool, middle: Bool, wheelDelta: Int
+        var primary: Bool, secondary: Bool, middle: Bool, wheelDelta: Int
         switch subtype {
         case 0x06:
             let buttons = report[6]
@@ -71,12 +77,29 @@ enum IntuosPenPacket {
         default:
             return nil
         }
-        return TabletPoint(
+        var held = false
+        if report[1] & 0xC0 == 0, let last {
+            held = last.penButton1 || last.penButton2 || last.mouseMiddleButton
+            (primary, secondary, middle) = (last.penButton1, last.penButton2, last.mouseMiddleButton)
+            wheelDelta = 0
+        }
+        var point = TabletPoint(
             x: x, y: y, maxX: spec.maxX, maxY: spec.maxY,
             pressure: 0, maxPressure: spec.maxPressure,
             tiltX: 0, tiltY: 0, rotation: 0.0,
             penButton1: primary, penButton2: secondary,
             eraser: false, inProximity: true, hoverDistance: Int(report[9]) >> 2,
             mouseMiddleButton: middle, mouseWheelDelta: wheelDelta)
+        point.weakSignalHeld = held
+        return point
+    }
+
+    /// `last` again, for a report that says only that the mouse is in range.
+    static func heldMousePoint(_ last: TabletPoint) -> TabletPoint {
+        var point = last
+        point.mouseWheelDelta = 0
+        point.weakSignalHeld = last.penButton1 || last.penButton2 || last.mouseMiddleButton
+        point.hoverDistance = IntuosV1Decoder.maxHoverDistance
+        return point
     }
 }
