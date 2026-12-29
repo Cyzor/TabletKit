@@ -62,7 +62,7 @@ The older DTH-1620 shares the name and panel size. Tell them apart by touch rang
 
 ## Cintiq Touch
 
-Every Cintiq with touch has its touch sensor as a separate USB device with its own product ID.
+On most Cintiqs with touch, through the DTH-167, the touch sensor is a separate USB device with its own product ID. The Cintiq Pro 17, 22, and 27 have it on a second interface of the pen's product ID. (descriptor)
 
 - **27QHD Touch** (pen `0x032B`, touch `0x032C`) and **Cintiq Pro 16** (pen `0x03B2`, touch `0x03B3`) send a standard touch-screen collection that their descriptors fully describe. Parse it from the descriptor. The 27QHD Touch doesn't send the kernel's `WACOM_27QHDT` layout. (observed)
 - **Cintiq Pro 24** (DTH-2420) also sends a standard collection on report `0x88`, but declares no contact ID. Use the slot position as the ID. (observed, descriptor)
