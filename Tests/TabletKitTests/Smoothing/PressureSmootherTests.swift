@@ -56,6 +56,30 @@ final class PressureSmootherTests: XCTestCase {
         XCTAssertLessThan(lightResidual, firmResidual)
     }
 
+    /// Each quarter of the strength range should calm a light stroke by a
+    /// clear step, rather than all of it arriving near the top.
+    func testStrengthSpreadsEvenlyAcrossItsRange() {
+        func residualAmplitude(strength: Double) -> Double {
+            var s = PressureSmoother()
+            s.smoothingStrength = strength
+            var lowest = 1.0, highest = 0.0
+            for i in 0..<200 {
+                let raw = 0.05 + (i % 2 == 0 ? 0.01 : -0.01)
+                let out = s.applySmoothing(rawPressure: raw, strokeStarting: i == 0, dt: 1.0 / 200.0)
+                if i > 100 {
+                    lowest = min(lowest, out)
+                    highest = max(highest, out)
+                }
+            }
+            return (highest - lowest) / 0.02
+        }
+        let residuals = [0, 0.25, 0.5, 0.75, 1].map(residualAmplitude)
+        for (weaker, stronger) in zip(residuals, residuals.dropFirst()) {
+            XCTAssertGreaterThan(weaker - stronger, 0.05, "\(residuals)")
+        }
+        XCTAssertLessThan(residuals[2], 0.75, "half strength should already show")
+    }
+
     func testResetClearsHistoryButPreservesStrength() {
         var s = PressureSmoother()
         s.smoothingStrength = 0.6
