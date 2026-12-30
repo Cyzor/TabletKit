@@ -62,12 +62,13 @@ public struct PressureSmoother: Sendable {
             hasSmoothedPressure = true
             return rawPressure
         }
-        // Cutoff interpolates from a strength-scaled floor at pressure ≈ 0
-        // up to the ceiling (near-passthrough) at pressure = 1, regardless
-        // of strength — firm pressure is left alone.
+        // Cutoff runs from the floor at pressure 0 and full strength up to the
+        // ceiling (near-passthrough) at pressure 1 or zero strength, in equal
+        // ratios: the filter responds to ratios, so equal steps in hertz would
+        // leave nearly all the effect at the top of the strength range.
         let cutoff =
             Self.minCutoffCeiling
-            - (1.0 - rawPressure) * smoothingStrength * (Self.minCutoffCeiling - Self.minCutoffFloor)
+            * pow(Self.minCutoffFloor / Self.minCutoffCeiling, smoothingStrength * (1.0 - rawPressure))
         let alpha = Self.alpha(forCutoff: cutoff, dt: dt)
         smoothedPressure += alpha * (rawPressure - smoothedPressure)
         return smoothedPressure
