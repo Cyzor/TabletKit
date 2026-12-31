@@ -95,7 +95,9 @@ largest contact of a resting palm reaches 19–39, with smaller ones at its
 edges. (kernel; observed, PTH-850)
 
 Ignore the `0x81` mask and a lifted finger can stay down for the rest of
-the session. Nobody has mapped which key sets which pad bit.
+the session. On the CTH-680, the pad bits run top left,
+bottom left, top right, bottom right from bit 0, by an owner's account; no
+capture confirms it. (unverified)
 
 The rest of a finger's `[1]` tells where its touch stands: `0xC4` in the first
 report, `0x90` or `0x94` while it stays, and `0x20` at lift, which repeats the
@@ -117,7 +119,8 @@ coordinates in a 480 × 320 space, and the four ExpressKeys in `[1]`
 
 - Graphire, Volito, and Graphire 4 beyond the CTE-650: kernel only.
 - 20-byte Bamboo touch report: no capture.
-- ExpressKey order in the 64-byte container.
+- ExpressKey order in the 64-byte container, beyond an owner's account of the
+  CTH-680.
 
 ## Tests
 

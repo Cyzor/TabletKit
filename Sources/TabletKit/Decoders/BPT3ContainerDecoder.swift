@@ -30,8 +30,8 @@ import Foundation
 ///            [5] = width, [6] = height, except on Intuos5: [5] = area,
 ///            and [6] stays near 50–100 whatever touches it
 /// Pad msg:   [1] bits 0x01/0x02/0x04/0x08 = express keys
-///            (physical key ordering unverified — captures show the four
-///            bits firing but not which physical key is which)
+///            On the CTH-680, per an owner: top left, bottom left, top
+///            right, bottom right. No capture shows which key is which.
 /// ```
 ///
 /// Containers carry only changed contacts, so the caller keeps the slots
