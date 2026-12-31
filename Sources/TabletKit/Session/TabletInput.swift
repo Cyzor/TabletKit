@@ -20,7 +20,7 @@ private let logger = Logger(subsystem: "com.cyzor.tabletkit", category: "input")
 /// Call from the input executor only.
 package struct TabletInput {
     /// The tablet's spec. A wireless receiver takes on its paired tablet's
-    /// touch capability when the tablet is named.
+    /// touch capability when the tablet is named, but keeps its own format.
     package private(set) var spec: TabletSpec
     package let isBluetooth: Bool
     package let isWireless: Bool
@@ -60,6 +60,8 @@ package struct TabletInput {
     }
 
     private var decoder: DeviceDecoder
+    /// The format `decoder` reads: `spec`'s, or a receiver's paired tablet's.
+    private var decoderFormat: ReportFormat
     /// The pen reports the interfaces' descriptors declare, with
     /// ``TabletQuirks/readsDescriptorPens``. Ahead of `decoder`.
     private var descriptorPens = DescriptorPenDecoder()
@@ -103,6 +105,7 @@ package struct TabletInput {
         self.isBluetooth = isBluetooth
         self.isWireless = isWireless
         decoder = DeviceDecoder(format: spec.format, digitizer: spec.digitizerSpec, family: spec.family)
+        decoderFormat = spec.format
         idleWatcher = spec.quirks.usbIdleReport.map(IdleReportWatcher.init)
         if !isBluetooth, spec.quirks.usbPenScanSwitch != nil { senseOnlyWatcher = SenseOnlyWatcher() }
     }
@@ -223,7 +226,15 @@ package struct TabletInput {
             updated.hasFingerTouch = true
             updated.maxTouchContacts = decoder.digitizer.maxTouchContacts
         }
-        decoder.digitizer = updated
+        // A receiver relays its tablet's own reports. The Bamboos and the 2013
+        // Intuos don't share the layout of the rest of the kit's tablets.
+        let format = pairedSpec.format == .bamboo ? .bamboo : spec.format
+        if format == decoderFormat {
+            decoder.digitizer = updated
+        } else {
+            decoder = DeviceDecoder(format: format, digitizer: updated, family: pairedSpec.family)
+            decoderFormat = format
+        }
         spec = Self.applyingTouchCapability(pairedSpec, to: spec)
         pairedProductID = paired
         logger.info("\(name, privacy: .public): paired tablet 0x\(String(paired, radix: 16, uppercase: true), privacy: .public) — maxX=\(pairedSpec.maxX, privacy: .public) maxY=\(pairedSpec.maxY, privacy: .public) maxPressure=\(pairedSpec.maxPressure, privacy: .public)")
@@ -270,6 +281,12 @@ package struct TabletInput {
     /// decoder. A pen whose announcement is missed sends no tool event, so
     /// the consumer's current pen carries over.
     private mutating func decode(_ report: HIDReport) -> [TabletEvent] {
+        // The receiver's own link status, whichever tablet's format it relays.
+        if isWireless, report.count > 0, report[0] == 0x80 {
+            return decodeWirelessReport(report: report).compactMap {
+                if case .wireless(let status) = $0 { .device(.wireless(status)) } else { nil }
+            }
+        }
         if report.count > 0, var fixed = fixedTouchDecoders[report[0]] {
             // A hand-specified layout wins over a derived one.
             fixed.digitizer = decoder.digitizer

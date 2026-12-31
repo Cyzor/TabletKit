@@ -180,6 +180,40 @@ final class TabletInputTests: XCTestCase {
         XCTAssertEqual(pads(feed(&keys, offline)).map { $0.buttons.contains(true) }, [false])
     }
 
+    /// A receiver relays each tablet's own reports, so a 2013 Intuos reads
+    /// the same as over its cable, and an Intuos5 paired next reads as itself.
+    /// The reports are made up; no recording has one of these on a receiver.
+    func testReceiverReadsItsTabletsOwnPenLayout() throws {
+        func pens(_ events: [TabletEvent]) -> [TabletPoint] {
+            events.compactMap { if case .pen(let p) = $0 { p } else { nil } }
+        }
+        func status(_ link: UInt8, _ productID: Int) -> [UInt8] {
+            [0x80, link, 0, 0, 0, 0x1F, UInt8(productID >> 8), UInt8(productID & 0xFF)]
+        }
+        let touching: [UInt8] = [0x02, 0xE3, 0x30, 0x2A, 0x5E, 0x1A, 0xF4, 0x01, 0x10, 0]
+        for productID in [0x00DE, 0x0302, 0x0303, 0x030E, 0x0323] {
+            let spec = try XCTUnwrap(WacomDeviceRegistry.spec(for: productID))
+            var cable = TabletInput(spec: spec, isBluetooth: false, isWireless: false)
+            var kit = TabletInput(
+                spec: try XCTUnwrap(WacomDeviceRegistry.spec(for: 0x0084)), isBluetooth: false, isWireless: true)
+            XCTAssertEqual(feed(&kit, status(1, productID)).effects,
+                           [.pairedTablet(productID: productID), .resendInit(.wirelessLinkUp)], spec.name)
+            let expected = try XCTUnwrap(pens(feed(&cable, touching).events).last)
+            let point = try XCTUnwrap(pens(feed(&kit, touching).events).last, spec.name)
+            XCTAssertEqual([point.x, point.y, point.pressure], [10800, 6750, 500], spec.name)
+            XCTAssertEqual(point.maxX, expected.maxX)
+            XCTAssertTrue(point.penButton1)
+
+            let lost = pens(feed(&kit, status(0, productID)).events)
+            XCTAssertEqual(lost.map(\.inProximity), [false], "a dropped link releases the pen")
+            XCTAssertTrue(pens(feed(&kit, touching).events).isEmpty, "and holds it back until the next one")
+
+            _ = feed(&kit, status(1, 0x0028))
+            let intuos5 = try XCTUnwrap(pens(feed(&kit, [0x02, 0xE0, 0x10, 0x00, 0x10, 0x00, 216, 241, 0, 0]).events).last)
+            XCTAssertEqual([intuos5.x, intuos5.y], [0x2000, 0x2000])
+        }
+    }
+
     /// The receiver's battery reading starts on the report after the one
     /// that names the tablet.
     func testReceiverReportsItsTabletsBattery() throws {

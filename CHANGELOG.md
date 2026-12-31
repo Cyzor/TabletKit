@@ -69,6 +69,8 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 - Intuos Pro (2025) over Bluetooth names the eraser end correctly.
 - The 2026 Intuos's Lite Pen has its name; it was called a mouse.
 - A held pen releases when a wireless link is lost.
+- Bamboo and 2013 Intuos pens through the ACK-40401 receiver, which were read
+  in the Intuos5 layout.
 - The second Intuos2 6×8 (0x0047) accepts its own pens and has its family's
   pressure dead zone.
 - Touch sensors with a product ID of their own switch on again after sleep
